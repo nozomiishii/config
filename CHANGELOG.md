@@ -1,5 +1,24 @@
 # Changelog
 
+## [1.2.0](https://github.com/nozomiishii/config/compare/v1.1.0...v1.2.0) (2026-12-26)
+
+### Features
+
+- add Fumadocs documentation site prototype ([#3220](https://github.com/nozomiishii/config/issues/3220)) ([ab563f9](https://github.com/nozomiishii/config/commit/ab563f984501b305d740478158d1e6aae1735d26))
+- add storybook and vrt base configs and workflows ([#3227](https://github.com/nozomiishii/config/issues/3227)) ([bf7fb67](https://github.com/nozomiishii/config/commit/bf7fb676652e2c3f63b3d8d48488a8665b49c958))
+- add Storybook and VRT setup for docs app ([#3234](https://github.com/nozomiishii/config/issues/3234)) ([ca6667b](https://github.com/nozomiishii/config/commit/ca6667bfbbd6359164d55305a830c96432d78bcb))
+
+### Bug Fixes
+
+- narrow basePreview parameter types and allow VRT screenshot writes ([#3231](https://github.com/nozomiishii/config/issues/3231)) ([11a20a6](https://github.com/nozomiishii/config/commit/11a20a6ac9558a2ff882ec4018558119ac0c0bf2))
+
+### Miscellaneous
+
+- document csf4 and allowWrite design notes ([#3233](https://github.com/nozomiishii/config/issues/3233)) ([0226239](https://github.com/nozomiishii/config/commit/0226239c68b5e2da7ec5b47bc20271fdb3c8605a))
+- ignore .gitignore and .git in remark script ([#3228](https://github.com/nozomiishii/config/issues/3228)) ([a07a53f](https://github.com/nozomiishii/config/commit/a07a53f8f47ed2b2771519b9074fd7301cd42ce4))
+- inline single-use Cloudflare deploy actions and simplify access verify ([#3232](https://github.com/nozomiishii/config/issues/3232)) ([70bdfd2](https://github.com/nozomiishii/config/commit/70bdfd22f773aeb7b28a6e1bb37719cfaee49c2b))
+- update shared CI remark behavior in doc ([#3230](https://github.com/nozomiishii/config/issues/3230)) ([17400c4](https://github.com/nozomiishii/config/commit/17400c4bd32ba113d2ccead612163bc76e226fb8))
+
 ## [1.1.0](https://github.com/nozomiishii/config/compare/v1.0.1...v1.1.0) (2026-12-25)
 
 ### Features
