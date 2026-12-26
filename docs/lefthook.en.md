@@ -34,12 +34,18 @@ pre-push:
 
 All fragments live under `node_modules/@nozomiishii/config/dist/lefthook/`. `recommended.yaml` loads all four entries below.
 
-| Fragment | Hook | Action | Required CLI |
-| --- | --- | --- | --- |
-| `hooks/commit-msg/commitlint.yaml` | `commit-msg` | Validate commit messages with `commitlint` | `@commitlint/cli` |
-| `hooks/post-merge/update-node-modules.yaml` | `post-merge` | Reinstall dependencies when lockfiles change (pnpm, bun, npm, yarn) | None |
-| `hooks/pre-commit/remark.yaml` | `pre-commit` | Lint staged `.md` files with `remark` | `remark-cli` |
-| `hooks/pre-commit/yaml.yaml` | `pre-commit` | Reject new `.yml` files in favor of `.yaml` | None |
+- `hooks/commit-msg/commitlint.yaml` (`commit-msg`)
+  - Validates commit messages with `commitlint`.
+  - Required CLI: `@commitlint/cli`
+- `hooks/post-merge/update-node-modules.yaml` (`post-merge`)
+  - Reinstalls dependencies when lockfiles change (pnpm, bun, npm, yarn).
+  - Required CLI: None
+- `hooks/pre-commit/remark.yaml` (`pre-commit`)
+  - Lints staged `.md` files with `remark`.
+  - Required CLI: `remark-cli`
+- `hooks/pre-commit/yaml.yaml` (`pre-commit`)
+  - Rejects new `.yml` files in favor of `.yaml`.
+  - Required CLI: None
 
 ## Common Pitfalls
 
@@ -70,10 +76,11 @@ Pick either `recommended.yaml` or an explicit list of individual fragments.
 
 Lefthook's built-in sharing feature is [`remotes`](https://lefthook.dev/configuration/remotes/) pointing at a Git repo; npm package resolution in `extends` (such as `@nozomiishii/config/lefthook`) is not yet supported ([evilmartians/lefthook#1356](https://github.com/evilmartians/lefthook/issues/1356), tracked in [#3206](https://github.com/nozomiishii/config/issues/3206)).
 
-| Approach | Status | Reason |
-| --- | --- | --- |
-| `extends` with `node_modules/...` | Adopted | Tracks `@nozomiishii/config` updates via Renovate automatically and works offline |
-| `remotes` pointing at Git | Deferred | Lacks built-in Renovate manager support (requiring a custom regex manager or branch `refetch_frequency`) and requires network access during fetches |
+- Adopted: `extends` with `node_modules/...`
+  - Tracks `@nozomiishii/config` updates via Renovate automatically and works offline.
+- Deferred: `remotes` pointing at Git
+  - Lacks built-in Renovate manager support, requiring a custom regex manager or branch `refetch_frequency`.
+  - Requires network access during fetches.
 
 ### When to Revisit
 

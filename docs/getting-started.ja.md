@@ -14,16 +14,22 @@ aliases:
 
 `@nozomiishii/config` に加えて、使う設定に対応する CLI だけを導入します（`lefthook` は `mise.toml` の `[tools]`、それ以外は `devDependencies`）。不要な CLI を入れる必要はありません。
 
-| 設定 | 追加する CLI | 導入する目安 |
-| --- | --- | --- |
-| commitlint | `@commitlint/cli`（`devDependencies`） | コミットメッセージを検査したい |
-| ESLint | `eslint`・`typescript`（`devDependencies`） | JS / TS のコードがある |
-| lefthook | `lefthook`（`mise.toml` の `[tools]`） | Git hook を自動で動かしたい |
-| oxfmt | `oxfmt`（`devDependencies`） | コードや設定ファイルを整形したい |
-| remark | `remark-cli`（`devDependencies`） | Markdown の書式を検査したい |
-| Storybook | `storybook`・フレームワーク（例: `@storybook/tanstack-react`）（`devDependencies`） | UI カタログ・Storybook を使いたい |
-| TSConfig | `typescript`（`devDependencies`） | TypeScript を使っている |
-| Vitest（Storybook VRT） | `vitest`・`@vitest/browser-playwright`・`playwright`（`devDependencies`） | Storybook の VRT・A11y 自動テストを回したい |
+- commitlint: コミットメッセージを検査したい
+  - `devDependencies`: `@commitlint/cli`
+- ESLint: JS / TS のコードがある
+  - `devDependencies`: `eslint`・`typescript`
+- lefthook: Git hook を自動で動かしたい
+  - `mise.toml` の `[tools]`: `lefthook`
+- oxfmt: コードや設定ファイルを整形したい
+  - `devDependencies`: `oxfmt`
+- remark: Markdown の書式を検査したい
+  - `devDependencies`: `remark-cli`
+- Storybook: UI カタログ・Storybook を使いたい
+  - `devDependencies`: `storybook`・フレームワーク（例: `@storybook/tanstack-react`）
+- TSConfig: TypeScript を使っている
+  - `devDependencies`: `typescript`
+- Vitest（Storybook VRT）: Storybook の VRT・A11y 自動テストを回したい
+  - `devDependencies`: `vitest`・`@vitest/browser-playwright`・`playwright`
 
 ```bash
 # 例: 全ツールを入れる場合

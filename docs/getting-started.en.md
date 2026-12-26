@@ -10,16 +10,22 @@ tags:
 
 Install `@nozomiishii/config` alongside only the CLI tools for the configs you use (`lefthook` in `mise.toml` `[tools]`, all others in `devDependencies`). Unused tools do not need to be installed.
 
-| Config | CLI to add | When to enable |
-| --- | --- | --- |
-| commitlint | `@commitlint/cli` (`devDependencies`) | Validate commit messages |
-| ESLint | `eslint`, `typescript` (`devDependencies`) | Repository has JS / TS source code |
-| lefthook | `lefthook` (`mise.toml` `[tools]`) | Run Git hooks automatically |
-| oxfmt | `oxfmt` (`devDependencies`) | Format code and config files |
-| remark | `remark-cli` (`devDependencies`) | Lint Markdown documents |
-| Storybook | `storybook` and framework package (e.g. `@storybook/tanstack-react`) (`devDependencies`) | Build a UI catalog with Storybook |
-| TSConfig | `typescript` (`devDependencies`) | Repository uses TypeScript |
-| Vitest (Storybook VRT) | `vitest`, `@vitest/browser-playwright`, `playwright` (`devDependencies`) | Run Storybook VRT & a11y checks |
+- commitlint: Validate commit messages
+  - `devDependencies`: `@commitlint/cli`
+- ESLint: Repository has JS / TS source code
+  - `devDependencies`: `eslint`, `typescript`
+- lefthook: Run Git hooks automatically
+  - `mise.toml` `[tools]`: `lefthook`
+- oxfmt: Format code and config files
+  - `devDependencies`: `oxfmt`
+- remark: Lint Markdown documents
+  - `devDependencies`: `remark-cli`
+- Storybook: Build a UI catalog with Storybook
+  - `devDependencies`: `storybook` and framework package (e.g. `@storybook/tanstack-react`)
+- TSConfig: Repository uses TypeScript
+  - `devDependencies`: `typescript`
+- Vitest (Storybook VRT): Run Storybook VRT & a11y checks
+  - `devDependencies`: `vitest`, `@vitest/browser-playwright`, `playwright`
 
 ```bash
 # Example: install all tools

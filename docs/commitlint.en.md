@@ -17,12 +17,41 @@ export default { extends: ["@nozomiishii/config/commitlint"] };
 
 ## Default Rules
 
-| Rule | Behavior | Example (OK / NG) | Reason |
-| --- | --- | --- | --- |
-| `type-enum` | Allows only `feat`, `fix`, `chore`, and `revert` | OK: `feat: add login` / NG: `docs: update` | Keeps release notes and categories minimal and consistent |
-| `scope-empty` | Disallows scopes | OK: `fix: typo` / NG: `fix(ui): typo` | Avoids inconsistent scope names in single-package or small repos |
-| `commit-message-ascii-only` | Allows ASCII characters only across header, body, and footer | OK: `chore: update deps` / NG: `chore: 依存更新` | Standardizes commit messages and PR titles in English |
-| `breaking-change-requires-bang` | Requires `!` for breaking changes | OK: `feat!: drop v1` / NG: `BREAKING CHANGE:` only | GitHub squash commits collapse footers so `!` keeps breaking changes visible |
+### `type-enum`
+
+Allows only `feat`, `fix`, `chore`, and `revert`. Keeps release notes and categories minimal and consistent.
+
+```text
+OK: feat: add login
+NG: docs: update
+```
+
+### `scope-empty`
+
+Disallows scopes. Avoids inconsistent scope names in single-package or small repositories.
+
+```text
+OK: fix: typo
+NG: fix(ui): typo
+```
+
+### `commit-message-ascii-only`
+
+Allows ASCII characters only across header, body, and footer. Standardizes commit messages and PR titles in English.
+
+```text
+OK: chore: update deps
+NG: chore: 依存更新
+```
+
+### `breaking-change-requires-bang`
+
+Requires `!` for breaking changes. GitHub squash commits collapse footers, so `!` keeps breaking changes visible in the subject.
+
+```text
+OK: feat!: drop v1
+NG: feat: drop v1 (with BREAKING CHANGE: in footer only)
+```
 
 ## Overriding Rules
 

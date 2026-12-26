@@ -31,67 +31,70 @@ export { default } from "@nozomiishii/config/remark";
 
 ## Rejected Alternatives
 
-| Alternative | Reason Rejected |
-| --- | --- |
-| ESLint (`@eslint/markdown` + custom plugins) | Consolidates config into `eslint.config.ts`, but Oxlint does not support `@eslint/markdown` and shared CI would need ESLint just for Markdown |
-| `markdownlint-cli2` + custom rules | Built-in `MD029` cannot forbid ordered lists outright, and AST-based custom rules are harder to write than in remark |
-| Custom `defineConfig` wrapper with `overrides` | `unified-engine` rejects root `overrides` ([unifiedjs/unified-engine#56](https://github.com/unifiedjs/unified-engine/issues/56)); subdirectory `.remarkrc.js` and inline comments are simpler to maintain |
+- ESLint (`@eslint/markdown` + custom plugins)
+  - Consolidates config into `eslint.config.ts`, but Oxlint does not support `@eslint/markdown`.
+  - Shared CI would need ESLint just for Markdown.
+- `markdownlint-cli2` + custom rules
+  - Built-in `MD029` cannot forbid ordered lists outright, and AST-based custom rules are harder to write than in remark.
+- Custom `defineConfig` wrapper with `overrides`
+  - `unified-engine` rejects root `overrides` ([unifiedjs/unified-engine#56](https://github.com/unifiedjs/unified-engine/issues/56)).
+  - Subdirectory `.remarkrc.js` files and inline comments are simpler to maintain.
 
 ## Enabled Rules
 
-| Rule | Export | Requirement | Implementation |
-| --- | --- | --- | --- |
-| [`fenced-code-flag`](#fenced-code-flag) | `remarkLintFencedCodeFlag` | Require language flags on fenced code blocks | Official plugin |
-| [`heading-increment`](#heading-increment) | `remarkLintHeadingIncrement` | Disallow skipping heading levels (e.g. `##` to `####`) | Official plugin |
-| [`no-multiple-toplevel-headings`](#no-multiple-toplevel-headings) | `remarkLintNoMultipleToplevelHeadings` | Disallow multiple `#` headings per file | Official plugin |
-| [`no-ordered-list`](#no-ordered-list) | `noOrderedList` | Disallow ordered lists (`1.`, `2.`) | Custom rule |
-| [`no-strong`](#no-strong) | `noStrong` | Disallow bold text (`**...**`, `__...__`) | Custom rule |
-| [`no-em-dash`](#no-em-dash) | `noEmDash` | Disallow em dashes (`—`) | Custom rule |
-| [`no-raw-encoded-url`](#no-raw-encoded-url) | `noRawEncodedUrl` | Disallow raw percent-encoded URLs | Custom rule |
+| Rule | Requirement |
+| --- | --- |
+| [`fenced-code-flag`](#fenced-code-flag) | Require language flags on fenced code blocks |
+| [`heading-increment`](#heading-increment) | Disallow skipping heading levels |
+| [`no-multiple-toplevel-headings`](#no-multiple-toplevel-headings) | Disallow multiple `#` headings per file |
+| [`no-ordered-list`](#no-ordered-list) | Disallow ordered lists |
+| [`no-strong`](#no-strong) | Disallow bold text |
+| [`no-em-dash`](#no-em-dash) | Disallow em dashes (`—`) |
+| [`no-raw-encoded-url`](#no-raw-encoded-url) | Disallow raw percent-encoded URLs |
 
 ### `fenced-code-flag`
 
-Requires a language identifier such as `ts`, `bash`, or `text` on fenced code blocks ([`remark-lint-fenced-code-flag`](https://github.com/remarkjs/remark-lint/tree/main/packages/remark-lint-fenced-code-flag)).
+Official plugin (export: `remarkLintFencedCodeFlag`). Requires a language identifier such as `ts`, `bash`, or `text` on fenced code blocks ([`remark-lint-fenced-code-flag`](https://github.com/remarkjs/remark-lint/tree/main/packages/remark-lint-fenced-code-flag)).
 
 - Ensures previews and editors apply the right syntax highlighting.
 
 ### `heading-increment`
 
-Disallows skipping heading levels such as jumping directly from `##` to `####` ([`remark-lint-heading-increment`](https://github.com/remarkjs/remark-lint/tree/main/packages/remark-lint-heading-increment)).
+Official plugin (export: `remarkLintHeadingIncrement`). Disallows skipping heading levels such as jumping directly from `##` to `####` ([`remark-lint-heading-increment`](https://github.com/remarkjs/remark-lint/tree/main/packages/remark-lint-heading-increment)).
 
 - Keeps document outlines and tables of contents structurally sound.
 - Documents starting at `##` or containing multiple `##` headings are valid.
 
 ### `no-multiple-toplevel-headings`
 
-Disallows having two or more `#` headings in a single file ([`remark-lint-no-multiple-toplevel-headings`](https://github.com/remarkjs/remark-lint/tree/main/packages/remark-lint-no-multiple-toplevel-headings)).
+Official plugin (export: `remarkLintNoMultipleToplevelHeadings`). Disallows having two or more `#` headings in a single file ([`remark-lint-no-multiple-toplevel-headings`](https://github.com/remarkjs/remark-lint/tree/main/packages/remark-lint-no-multiple-toplevel-headings)).
 
 - Keeps document hierarchy focused on a single top-level topic.
 - Files without a `#` heading are valid.
 
 ### `no-ordered-list`
 
-Disallows ordered lists (`1.`, `2.`, `1)`) in favor of bullet lists (`-`).
+Custom rule (export: `noOrderedList`). Disallows ordered lists (`1.`, `2.`, `1)`) in favor of bullet lists (`-`).
 
 - Top-to-bottom reading order already communicates sequence without redundant numbers.
 - Inserting, deleting, or reordering items avoids renumbering diffs.
 
 ### `no-strong`
 
-Disallows bold formatting (`**...**`, `__...__`).
+Custom rule (export: `noStrong`). Disallows bold formatting (`**...**`, `__...__`).
 
 - Bold spans encourage skimming past surrounding context.
 - Express structure and emphasis with headings, lists, and tables instead.
 
 ### `no-em-dash`
 
-Disallows em dashes (`—`).
+Custom rule (export: `noEmDash`). Disallows em dashes (`—`).
 
 - Stands out as a common generated-prose tic and reads awkwardly in Japanese technical writing. Use headings, lists, or punctuation instead.
 
 ### `no-raw-encoded-url`
 
-Disallows bare percent-encoded URLs such as `https://.../%E3%81%82` in favor of labeled Markdown links (`[label](URL)`).
+Custom rule (export: `noRawEncodedUrl`). Disallows bare percent-encoded URLs such as `https://.../%E3%81%82` in favor of labeled Markdown links (`[label](URL)`).
 
 - Readers and reviewers cannot tell where an encoded URL points without opening it.
 
@@ -109,14 +112,16 @@ export default {
 
 ## Ignore Configuration
 
-Each repository excludes `.gitignore` entries and `.git` via `--ignore-path .gitignore --ignore-pattern .git` in `package.json`. Repositories that use `.remarkignore` or do not have a root `.gitignore` drop `--ignore-path .gitignore`.
-
 By default, `remark-cli` (`unified-engine`) skips `node_modules` during folder traversal and auto-discovers `.remarkignore`, so `.gitignore` and `.git` are not ignored unless specified. Choose one of the following based on your repository setup:
 
-| Repository Setup | `package.json` Ignore Flags | Where Exclusions Live |
-| --- | --- | --- |
-| Root `.gitignore` exists and `.remarkignore` is unused | `--ignore-path .gitignore --ignore-pattern .git` | Root `.gitignore` |
-| Uses `.remarkignore` or lacks a root `.gitignore` | `--ignore-pattern .git` | `.remarkignore` (if present) |
+- Root `.gitignore` exists and `.remarkignore` is unused
+  - Pass `--ignore-path .gitignore --ignore-pattern .git` in `package.json`.
+  - Keep exclusion patterns in the root `.gitignore`.
+- Uses `.remarkignore` or lacks a root `.gitignore`
+  - Pass `--ignore-pattern .git` only in `package.json`.
+  - Keep exclusion patterns in `.remarkignore` (if present).
+
+### Ignore Caveats
 
 - Passing `--ignore-path` disables automatic `.remarkignore` discovery.
   - When switching to `.remarkignore`, copy any patterns from `.gitignore` that should stay ignored.

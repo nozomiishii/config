@@ -31,12 +31,10 @@ export default defineConfig([...node({ typescript: { tsconfigRootDir: import.met
 
 `import-x/extensions` is left disabled so `tsc` owns extension validation.
 
-| Target | Policy |
-| --- | --- |
-| Standard TypeScript / bundler projects | Do not enforce in ESLint (checked by `tsc`) |
-| ESM executed directly by Node.js (`bin/**/*.js`, etc.) | Enable per-file in the consumer's `eslint.config.ts` |
-
-Enable the rule only for files executed directly as Node.js ESM:
+- Standard TypeScript / bundler projects
+  - Do not enforce in ESLint; let `tsc` validate extensions.
+- ESM executed directly by Node.js (`bin/**/*.js`, etc.)
+  - Enable per-file in the consumer's `eslint.config.ts`.
 
 ```ts
 {
@@ -60,12 +58,14 @@ Enable the rule only for files executed directly as Node.js ESM:
 
 ### Rejected Alternatives (Import Extensions)
 
-| Alternative | Reason Rejected |
-| --- | --- |
-| Work around with `import-x/extensions` options (`"": "never"`, `pathGroupOverrides`, resolver order) | Relies on unofficial loopholes or tool-specific names; changing resolver order disables validation |
-| Switch `import-x/extensions` to `js: "always"` | Has an autofix bug that writes nonexistent paths on directory imports ([eslint-plugin-import-x#413](https://github.com/un-ts/eslint-plugin-import-x/issues/413)) |
-| Use `n/file-extension-in-import` | Cannot autofix `.js` + `.d.ts` pairs and is not included in the plugin's recommended preset ([eslint-plugin-n#39](https://github.com/eslint-community/eslint-plugin-n/issues/39)) |
-| Forbid `.js` extensions via `no-restricted-syntax` | Custom selector maintenance cost outweighs the benefit |
+- Work around with `import-x/extensions` options (`"": "never"`, `pathGroupOverrides`, resolver order)
+  - Relies on unofficial loopholes or tool-specific names; changing resolver order disables validation.
+- Switch `import-x/extensions` to `js: "always"`
+  - Has an autofix bug that writes nonexistent paths on directory imports ([eslint-plugin-import-x#413](https://github.com/un-ts/eslint-plugin-import-x/issues/413)).
+- Use `n/file-extension-in-import`
+  - Cannot autofix `.js` + `.d.ts` pairs and is not included in the plugin's recommended preset ([eslint-plugin-n#39](https://github.com/eslint-community/eslint-plugin-n/issues/39)).
+- Forbid `.js` extensions via `no-restricted-syntax`
+  - Custom selector maintenance cost outweighs the benefit.
 
 ### Caveats (Import Extensions)
 
@@ -91,11 +91,12 @@ Sum the provided values.
 
 To align with [`unicorn/no-asterisk-prefix-in-documentation-comments`](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/no-asterisk-prefix-in-documentation-comments.md) (included in `eslint-plugin-unicorn` recommended), `src/eslint/rules/jsdoc.ts` adjusts three rules under `lib/`, `libs/`, and `utils/`:
 
-| Rule | Setting | Purpose |
-| --- | --- | --- |
-| `jsdoc/require-asterisk-prefix` | `["warn", "never"]` | Prevent `eslint-plugin-jsdoc` autofix from adding `*` |
-| `jsdoc/check-alignment` | `"off"` | Avoid an autofix loop against `unicorn` |
-| `jsdoc/no-multi-asterisks` | `["warn", { preventAtMiddleLines: false }]` | Avoid flagging `**` inside middle lines |
+- `jsdoc/require-asterisk-prefix`: `["warn", "never"]`
+  - Prevents `eslint-plugin-jsdoc` autofix from adding `*`.
+- `jsdoc/check-alignment`: `"off"`
+  - Avoids an autofix loop against `unicorn`.
+- `jsdoc/no-multi-asterisks`: `["warn", { preventAtMiddleLines: false }]`
+  - Avoids flagging `**` inside middle lines.
 
 Leaving `jsdoc/check-alignment` enabled causes an autofix infinite loop:
 
@@ -110,9 +111,8 @@ Leaving `jsdoc/check-alignment` enabled causes an autofix infinite loop:
 
 ### Rejected Alternatives (JSDoc)
 
-| Alternative | Reason Rejected |
-| --- | --- |
-| Disable `unicorn/no-asterisk-prefix-in-documentation-comments` and keep leading `*` | Fits editor `/**` autocomplete, but prose editing and copy-paste ergonomics were prioritized |
+- Disable `unicorn/no-asterisk-prefix-in-documentation-comments` and keep leading `*`
+  - Fits editor `/**` autocomplete, but prose editing and copy-paste ergonomics were prioritized.
 
 ### Writing Caveats (JSDoc)
 

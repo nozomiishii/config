@@ -32,9 +32,16 @@ export default defineConfig({
 
 ## 含まれる設定
 
-| オプション | 値 | 理由 |
-| --- | --- | --- |
-| `ignorePatterns` | `"**/routeTree.gen.ts"` | TanStack Router が route 変更のたびに自動生成・上書きするため |
-| `ignorePatterns` | `"*.md"`・`"*.mdx"` | Markdown の検査は `remark` で行うため（[remark](/ja/docs/remark)） |
-| `ignorePatterns` | `"**/.claude/settings.json"` | Claude Code がフォーマットを上書きするため |
-| `sortPackageJson` | `{ sortScripts: true }` | `package.json` のキーと `scripts` をアルファベット順に揃えるため |
+### `ignorePatterns`
+
+- `"**/routeTree.gen.ts"`
+  - TanStack Router が route 変更のたびに自動生成・上書きするため除外します。
+- `"*.md"`・`"*.mdx"`
+  - Markdown の検査は `remark` で行うため除外します（[remark](/ja/docs/remark)）。
+- `"**/.claude/settings.json"`
+  - Claude Code がフォーマットを上書きするため除外します。
+
+### `sortPackageJson`
+
+- `{ sortScripts: true }`
+  - `package.json` のキーと `scripts` をアルファベット順に揃えます。

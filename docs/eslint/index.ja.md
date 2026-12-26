@@ -36,12 +36,10 @@ export default defineConfig([...node({ typescript: { tsconfigRootDir: import.met
 
 `@nozomiishii/config/eslint` では、`import-x/extensions`（相対 import の拡張子ルール）を有効にせず、拡張子の妥当性チェックは `tsc` に任せています。
 
-| 対象 | 扱い |
-| --- | --- |
-| 通常の TypeScript / バンドラ構成 | ESLint で強制しない（`tsc` の設定で検査する） |
-| Node.js が直接実行する ESM（`bin/**/*.js` 等） | 拡張子が必須なため、対象リポジトリの `eslint.config.ts` で個別に有効化する |
-
-Node.js が直接実行する ESM があるリポジトリでは、次のように該当ファイルだけルールを足します。
+- 通常の TypeScript / バンドラ構成
+  - ESLint で強制せず、`tsc` の設定で検査します。
+- Node.js が直接実行する ESM（`bin/**/*.js` 等）
+  - 拡張子が必須なため、対象リポジトリの `eslint.config.ts` で個別に有効化します。
 
 ```ts
 {
@@ -65,12 +63,14 @@ Node.js が直接実行する ESM があるリポジトリでは、次のよう�
 
 ### 見送った代替案（import 拡張子）
 
-| 案 | 見送った理由 |
-| --- | --- |
-| `import-x/extensions` の設定で回避する（空文字キー `"": "never"`・`pathGroupOverrides`・resolver 優先順変更） | 非公式な抜け道や特定ツール名の埋め込みになり、resolver 変更では拡張子あり・なしのどちらも通って検査が機能しなくなる |
-| `import-x/extensions` を `js: "always"` に切り替える | ディレクトリ import の自動修正で存在しないパスを書くバグがある（[eslint-plugin-import-x#413](https://github.com/un-ts/eslint-plugin-import-x/issues/413)） |
-| `n/file-extension-in-import` を使う | `.js` + `.d.ts` ペアを自動修正できず、プラグイン側も recommended 入りを見送っている（[eslint-plugin-n#39](https://github.com/eslint-community/eslint-plugin-n/issues/39)） |
-| `no-restricted-syntax` で `.js` 付きだけ禁止する | 独自 selector の保守コストに見合わない |
+- `import-x/extensions` の設定で回避する（空文字キー `"": "never"`・`pathGroupOverrides`・resolver 優先順変更）
+  - 非公式な抜け道や特定ツール名の埋め込みになり、resolver 変更では拡張子あり・なしのどちらも通って検査が機能しなくなります。
+- `import-x/extensions` を `js: "always"` に切り替える
+  - ディレクトリ import の自動修正で存在しないパスを書くバグがあります（[eslint-plugin-import-x#413](https://github.com/un-ts/eslint-plugin-import-x/issues/413)）。
+- `n/file-extension-in-import` を使う
+  - `.js` + `.d.ts` ペアを自動修正できず、プラグイン側も recommended 入りを見送っています（[eslint-plugin-n#39](https://github.com/eslint-community/eslint-plugin-n/issues/39)）。
+- `no-restricted-syntax` で `.js` 付きだけ禁止する
+  - 独自 selector の保守コストに見合いません。
 
 ### 注意点（import 拡張子）
 
@@ -96,11 +96,12 @@ Node.js が直接実行する ESM があるリポジトリでは、次のよう�
 
 `eslint-plugin-unicorn` の recommended に含まれる [`unicorn/no-asterisk-prefix-in-documentation-comments`](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/no-asterisk-prefix-in-documentation-comments.md) に合わせ、`src/eslint/rules/jsdoc.ts`（`lib/`・`libs/`・`utils/` 配下）で次の 3 つを調整しています。
 
-| ルール | 設定値 | 役割 |
-| --- | --- | --- |
-| `jsdoc/require-asterisk-prefix` | `["warn", "never"]` | `eslint-plugin-jsdoc` の自動修正が `*` を足さないようにする |
-| `jsdoc/check-alignment` | `"off"` | `unicorn` との自動修正の無限ループを防ぐ |
-| `jsdoc/no-multi-asterisks` | `["warn", { preventAtMiddleLines: false }]` | 中間行の `**` を多重アスタリスクと誤認しないようにする |
+- `jsdoc/require-asterisk-prefix`: `["warn", "never"]`
+  - `eslint-plugin-jsdoc` の自動修正が `*` を足さないようにします。
+- `jsdoc/check-alignment`: `"off"`
+  - `unicorn` との自動修正の無限ループを防ぎます。
+- `jsdoc/no-multi-asterisks`: `["warn", { preventAtMiddleLines: false }]`
+  - 中間行の `**` を多重アスタリスクと誤認しないようにします。
 
 `jsdoc/check-alignment` が有効のままだと、次のように自動修正がぶつかって無限ループします。
 
@@ -115,9 +116,8 @@ Node.js が直接実行する ESM があるリポジトリでは、次のよう�
 
 ### 見送った案（JSDoc）
 
-| 案 | 見送った理由 |
-| --- | --- |
-| `unicorn/no-asterisk-prefix-in-documentation-comments` を `"off"` にして行頭 `*` を残す | エディタの `/**` 補完とは相性が良いが、文章の書きやすさとコピペのしやすさを優先した |
+- `unicorn/no-asterisk-prefix-in-documentation-comments` を `"off"` にして行頭 `*` を残す
+  - エディタの `/**` 補完とは相性が良いですが、文章の書きやすさとコピペのしやすさを優先しました。
 
 ### 書くときの注意点（JSDoc）
 

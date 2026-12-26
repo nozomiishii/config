@@ -17,11 +17,13 @@ aliases:
 
 [.github/.release-please-config.json](https://github.com/nozomiishii/config/blob/main/.github/.release-please-config.json) は標準 JSON のみ対応でコメントを書けない（[公式スキーマ](https://github.com/googleapis/release-please/blob/main/schemas/config.json) が `additionalProperties: false`）ため、各項目の理由をここに残します。
 
-| 設定キー | 値 | 理由 |
-| --- | --- | --- |
-| `include-component-in-tag` | `false` | 既定の `true` だとタグ名が `@nozomiishii/config-v1.0.0` になる。単一パッケージなので `v1.0.0` に揃えるため明示的に `false` にしている |
-| `pull-request-title-pattern` | `"chore: release ${version}"` | [commitlint のルール](/ja/docs/commitlint)（scope 禁止）に合わせ、既定の `chore(main): ...` から scope を外すため |
-| `bootstrap-sha` | 起点のコミット SHA | 過去の履歴を遡りすぎて大量のコミットを再集計したり、GitHub API のレート制限に引っかかったりするのを防ぐため |
+- `include-component-in-tag: false`
+  - 既定の `true` だとタグ名が `@nozomiishii/config-v1.0.0` になります。
+  - 単一パッケージなので `v1.0.0` に揃えるため明示的に `false` にしています。
+- `pull-request-title-pattern: "chore: release ${version}"`
+  - [commitlint のルール](/ja/docs/commitlint)（scope 禁止）に合わせ、既定の `chore(main): ...` から scope を外しています。
+- `bootstrap-sha`（起点のコミット SHA）
+  - 過去の履歴を遡りすぎて大量のコミットを再集計したり、GitHub API のレート制限に引っかかったりするのを防ぎます。
 
 ## npm 公開の流れ
 

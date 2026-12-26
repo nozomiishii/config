@@ -42,11 +42,12 @@ Repository root
 
 ## Rejected Alternatives
 
-| Alternative | Reason Rejected |
-| --- | --- |
-| Separate npm packages per tool | Multiplies workflows, config files, releases, and Renovate PRs by 8x for a solo maintainer |
-| Bundle CLIs and ship wrapper `bin` scripts | Hides consumer CLI versions and config resolution, making integration with shared CI harder |
-| Require all CLIs without `peerDependenciesMeta` | Triggers unnecessary warnings or installs in repos that only use TSConfig or oxfmt |
+- Separate npm packages per tool
+  - Multiplies workflows, config files, releases, and Renovate PRs by 8x for a solo maintainer.
+- Bundle CLIs and ship wrapper `bin` scripts
+  - Hides consumer CLI versions and config resolution, making integration with shared CI harder.
+- Require all CLIs without `peerDependenciesMeta`
+  - Triggers unnecessary warnings or installs in repos that only use TSConfig or oxfmt.
 
 ## Caveats
 

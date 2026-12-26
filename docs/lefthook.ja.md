@@ -33,16 +33,22 @@ pre-push:
       run: pnpm lint
 ```
 
-## 使えるフラグメント一覧
+## 使えるフラグメント
 
-すべて `node_modules/@nozomiishii/config/dist/lefthook/` の配下にあります。`recommended.yaml` は下表の 4 つをすべて読み込みます。
+すべて `node_modules/@nozomiishii/config/dist/lefthook/` の配下にあります。`recommended.yaml` は下の 4 つをすべて読み込みます。
 
-| フラグメント | 動くタイミング | やること | 必要な CLI |
-| --- | --- | --- | --- |
-| `hooks/commit-msg/commitlint.yaml` | `commit-msg` | コミットメッセージを `commitlint` で検査 | `@commitlint/cli` |
-| `hooks/post-merge/update-node-modules.yaml` | `post-merge` | lockfile が変わったら自動で依存を更新（pnpm・bun・npm・yarn 順） | なし |
-| `hooks/pre-commit/remark.yaml` | `pre-commit` | ステージした `.md` を `remark` で検査 | `remark-cli` |
-| `hooks/pre-commit/yaml.yaml` | `pre-commit` | `.yml` 拡張子の追加を止めて `.yaml` に統一 | なし |
+- `hooks/commit-msg/commitlint.yaml`（`commit-msg`）
+  - コミットメッセージを `commitlint` で検査します。
+  - 必要な CLI: `@commitlint/cli`
+- `hooks/post-merge/update-node-modules.yaml`（`post-merge`）
+  - lockfile が変わったら自動で依存を更新します（pnpm・bun・npm・yarn 順）。
+  - 必要な CLI: なし
+- `hooks/pre-commit/remark.yaml`（`pre-commit`）
+  - ステージした `.md` を `remark` で検査します。
+  - 必要な CLI: `remark-cli`
+- `hooks/pre-commit/yaml.yaml`（`pre-commit`）
+  - `.yml` 拡張子の追加を止めて `.yaml` に統一します。
+  - 必要な CLI: なし
 
 ## 設定を書くときの注意点
 
@@ -73,10 +79,11 @@ extends:
 
 Lefthook 公式の共有機能は Git リポジトリを参照する [`remotes`](https://lefthook.dev/configuration/remotes/) であり、npm パッケージ名での `extends`（例: `@nozomiishii/config/lefthook`）は未対応です（[evilmartians/lefthook#1356](https://github.com/evilmartians/lefthook/issues/1356)、追跡 Issue [#3206](https://github.com/nozomiishii/config/issues/3206)）。
 
-| 方式 | 扱い | 理由 |
-| --- | --- | --- |
-| `extends`（`node_modules/...` を直指定） | 採用 | `package.json` の `@nozomiishii/config` 更新（Renovate）に自動で連動し、オフラインでも再現できる |
-| `remotes`（Git リポジトリを直接参照） | 見送り | Renovate の組み込み manager が未対応のため、更新追従に custom regex manager かブランチ指定での `refetch_frequency` 運用が必要になり、取得・更新時に Git 通信も必要になる |
+- 採用: `extends` で `node_modules/...` を直指定する
+  - `package.json` の `@nozomiishii/config` 更新（Renovate）に自動で連動し、オフラインでも再現できます。
+- 見送り: `remotes` で Git リポジトリを直接参照する
+  - Renovate の組み込み manager が未対応のため、更新追従に custom regex manager かブランチ指定での `refetch_frequency` 運用が必要です。
+  - 取得・更新時に Git 通信も必要になります。
 
 ### 見直しのタイミング
 

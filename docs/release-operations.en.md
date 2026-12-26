@@ -12,11 +12,13 @@ Version bumps and npm publishing for `@nozomiishii/config` are automated via `re
 
 Because [.github/.release-please-config.json](https://github.com/nozomiishii/config/blob/main/.github/.release-please-config.json) only accepts strict JSON without comments (the [official schema](https://github.com/googleapis/release-please/blob/main/schemas/config.json) sets `additionalProperties: false`), the rationale for each key is recorded here.
 
-| Key | Value | Reason |
-| --- | --- | --- |
-| `include-component-in-tag` | `false` | The default `true` produces `@nozomiishii/config-v1.0.0`. Setting `false` keeps tags at `v1.0.0` for a single-package repo |
-| `pull-request-title-pattern` | `"chore: release ${version}"` | Matches the [commitlint rules](/en/docs/commitlint) (no scopes) instead of the default `chore(main): ...` |
-| `bootstrap-sha` | Initial commit SHA | Prevents scanning overly deep history and hitting GitHub API rate limits |
+- `include-component-in-tag: false`
+  - The default `true` produces `@nozomiishii/config-v1.0.0`.
+  - Setting `false` keeps tags at `v1.0.0` for a single-package repository.
+- `pull-request-title-pattern: "chore: release ${version}"`
+  - Matches the [commitlint rules](/en/docs/commitlint) (no scopes) instead of the default `chore(main): ...`.
+- `bootstrap-sha` (initial commit SHA)
+  - Prevents scanning overly deep history and hitting GitHub API rate limits.
 
 ## npm Publishing Flow
 
