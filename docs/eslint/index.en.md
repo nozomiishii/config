@@ -9,7 +9,7 @@ tags:
   - unicorn
 ---
 
-`@nozomiishii/config/eslint` provides presets for `node`, `nextjs`, and `tanstackStart`. Browse every enabled rule in the [ESLint Config Inspector](https://nozomiishii.github.io/config/eslint/).
+`@nozomiishii/config/eslint` provides presets for `node`, `nextjs`, and `tanstackStart`. Run `pnpm dev` (`eslint --inspect-config`) in this repository (`nozomiishii/config`) to browse the rules enabled by the `node` preset locally.
 
 ## Basic Setup
 
