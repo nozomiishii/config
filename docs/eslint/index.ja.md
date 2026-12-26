@@ -14,7 +14,7 @@ aliases:
   - no-asterisk-prefix
 ---
 
-`@nozomiishii/config/eslint` は用途別のプリセット（`node`・`nextjs`・`tanstackStart`）を提供します。有効なルール一覧は [ESLint Config Inspector](https://nozomiishii.github.io/config/eslint/) で検索できます。
+`@nozomiishii/config/eslint` は用途別のプリセット（`node`・`nextjs`・`tanstackStart`）を提供します。このリポジトリ（`nozomiishii/config`）内で `pnpm dev`（`eslint --inspect-config`）を実行すると、`node` プリセットで有効なルール一覧を確認できます。
 
 ## 基本セットアップ
 

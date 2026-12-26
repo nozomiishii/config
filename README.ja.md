@@ -33,7 +33,7 @@ commitlint・ESLint・lefthook・oxfmt・remark・Storybook・TypeScript・Vites
 | ツール | 参照先 | 必要な peer 依存 | 補足 |
 | --- | --- | --- | --- |
 | [commitlint](https://commitlint.js.org) | `@nozomiishii/config/commitlint` | `@commitlint/cli` | [ルール一覧](docs/commitlint.ja.md) |
-| [ESLint](https://eslint.org/) | `@nozomiishii/config/eslint` | `eslint`・`typescript` | [Config Inspector](https://nozomiishii.github.io/config/eslint/) / [トラブルシューティング](docs/eslint/troubleshooting.ja.md) |
+| [ESLint](https://eslint.org/) | `@nozomiishii/config/eslint` | `eslint`・`typescript` | [設定とルール](docs/eslint/index.ja.md) / [トラブルシューティング](docs/eslint/troubleshooting.ja.md) |
 | [lefthook](https://github.com/evilmartians/lefthook) | `node_modules/@nozomiishii/config/dist/lefthook/recommended.yaml` | なし（`mise` 等で導入） | [設定ルール](docs/lefthook.ja.md) |
 | [oxfmt](https://oxc.rs/docs/guide/usage/formatter) | `@nozomiishii/config/oxfmt` | `oxfmt` | [フォーマッタ設定](docs/oxfmt.ja.md) |
 | [remark](https://remark.js.org) | `@nozomiishii/config/remark` | `remark-cli` | [ルール一覧](docs/remark.ja.md) |
