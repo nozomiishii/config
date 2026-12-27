@@ -23,8 +23,10 @@ dist/lefthook/
 
 ## 基本設定
 
+リポジトリルートに `lefthook.yaml` を置きます（`hooks/pre-commit/yaml.yaml` は `.yml` を止めるため拡張子は `.yaml` にします）。`recommended.yaml` は `commitlint` と `remark` を動かすため、`@commitlint/cli` と `remark-cli` も一緒に導入します。`format` / `lint` ジョブは `oxfmt` / `eslint` を入れた場合だけ書きます。
+
 ```yaml
-# 全部まとめて使う場合
+# lefthook.yaml（全部まとめて使う場合）
 assert_lefthook_installed: true
 
 extends:
@@ -43,7 +45,7 @@ pre-push:
 ```
 
 ```yaml
-# 個別フラグメントだけ選ぶ場合
+# lefthook.yaml（個別フラグメントだけ選ぶ場合）
 extends:
   - node_modules/@nozomiishii/config/dist/lefthook/hooks/commit-msg/commitlint.yaml
   - node_modules/@nozomiishii/config/dist/lefthook/hooks/pre-commit/yaml.yaml

@@ -16,18 +16,18 @@ aliases:
 
 ## 使うツールと CLI を選ぶ
 
-`lefthook` は `mise.toml` の `[tools]`、それ以外は `devDependencies` に入れます。
+`lefthook` は `mise.toml` の `[tools]`、それ以外は `devDependencies` に入れます。各ツールの設定ファイル例と固有の要件は、表のリンク先ページを参照してください。
 
 | 設定 | 追加する CLI | 目安 |
 | --- | --- | --- |
-| commitlint | `@commitlint/cli` | コミットメッセージ検査 |
-| ESLint | `eslint`・`typescript` | JS / TS のコードがある |
-| lefthook | `lefthook`（`mise.toml`） | Git hook の自動実行 |
-| oxfmt | `oxfmt` | コード・設定の整形 |
-| remark | `remark-cli` | Markdown の書式検査 |
-| Storybook | `storybook`・フレームワーク（例: `@storybook/tanstack-react`） | UI カタログ |
-| TSConfig | `typescript` | TypeScript を使用 |
-| Vitest（VRT） | `vitest`・`@vitest/browser-playwright`・`playwright` | Storybook VRT・A11y テスト |
+| [commitlint](/ja/docs/commitlint) | `@commitlint/cli` | コミットメッセージ検査 |
+| [ESLint](/ja/docs/eslint) | `eslint`・`typescript` | JS / TS のコードがある |
+| [lefthook](/ja/docs/lefthook) | `lefthook`（`mise.toml`） | Git hook の自動実行 |
+| [oxfmt](/ja/docs/oxfmt) | `oxfmt` | コード・設定の整形 |
+| [remark](/ja/docs/remark) | `remark-cli` | Markdown の書式検査 |
+| [Storybook](/ja/docs/storybook) | `storybook`・フレームワーク（例: `@storybook/tanstack-react`） | UI カタログ |
+| [TSConfig](/ja/docs/tsconfig) | `typescript` | TypeScript を使用 |
+| [Vitest（VRT）](/ja/docs/storybook) | `vitest`・`@vitest/browser-playwright`・`playwright` | Storybook VRT・A11y テスト |
 
 ```bash
 # 例: 全ツールを入れる場合
@@ -93,7 +93,7 @@ lefthook install
 
 - `mise run setup`（`lefthook` 導入時）が通る
 - 導入ツールの検査（`pnpm format`・`pnpm lint`・`pnpm lint:md`・`pnpm tsc`・`pnpm exec commitlint --last`）が通る
-- `pnpm storybook:build` と `pnpm test --project storybook`（Storybook / Vitest 導入時）が通る
+- `pnpm storybook:build` と `pnpm test --run --project storybook`（Storybook / Vitest 導入時）が通る
 
 ## 関連ドキュメント
 

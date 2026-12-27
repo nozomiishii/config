@@ -28,49 +28,16 @@ English | [日本語](./README.ja.md)
 
 Shared configurations for commitlint, ESLint, lefthook, oxfmt, remark, Storybook, TypeScript, and Vitest in a single package.
 
-## Included Configs
+## Documentation
 
-| Tool | Entry / Path | Required Peer Dependency | Notes |
-| --- | --- | --- | --- |
-| [commitlint](https://commitlint.js.org) | `@nozomiishii/config/commitlint` | `@commitlint/cli` | [Rules](docs/commitlint.en.md) |
-| [ESLint](https://eslint.org/) | `@nozomiishii/config/eslint` | `eslint`, `typescript` | [Configs & Rules](docs/eslint/index.en.md) / [Troubleshooting](docs/eslint/troubleshooting.en.md) |
-| [lefthook](https://github.com/evilmartians/lefthook) | `node_modules/@nozomiishii/config/dist/lefthook/recommended.yaml` | None (install via `mise`, etc.) | [Rules & Fragments](docs/lefthook.en.md) |
-| [oxfmt](https://oxc.rs/docs/guide/usage/formatter) | `@nozomiishii/config/oxfmt` | `oxfmt` | [Formatter config](docs/oxfmt.en.md) |
-| [remark](https://remark.js.org) | `@nozomiishii/config/remark` | `remark-cli` | [Rules](docs/remark.en.md) |
-| [Storybook](https://storybook.js.org) | `@nozomiishii/config/storybook/{main,preview,manager,vitest.setup}` | `storybook` | [Storybook & Vitest](docs/storybook.en.md) |
-| [TSConfig](https://www.typescriptlang.org/tsconfig) | `@nozomiishii/config/tsconfig` | `typescript` | [Preset Rationale](docs/tsconfig.en.md) |
-| [Vitest](https://vitest.dev) | `@nozomiishii/config/vitest` | `vitest`, `@vitest/browser-playwright`, `playwright` | [Storybook & Vitest](docs/storybook.en.md) |
+Setup steps, per-tool guides, and design decisions live on the docs site.
 
-## Reusable Workflows
+- [Documentation (English)](https://config.nozomiishii.dev/en/docs)
+  - [Getting Started](https://config.nozomiishii.dev/en/docs/getting-started) (peer dependencies, scripts, AI setup skill)
+- [ドキュメント（日本語）](https://config.nozomiishii.dev/ja/docs)
+- [llms.txt](https://config.nozomiishii.dev/llms.txt) / [llms-full.txt](https://config.nozomiishii.dev/llms-full.txt)
 
-GitHub Actions reusable workflows for Storybook VRT and Cloudflare Workers deployment are also included (planned to move to [nozomiishii/workflows](https://github.com/nozomiishii/workflows) once stabilized).
-
-| Workflow | Purpose |
-| --- | --- |
-| [.github/workflows/storybook-test.yaml](.github/workflows/storybook-test.yaml) | Run Storybook VRT & a11y checks via Vitest and auto-commit updated screenshots |
-| [.github/workflows/storybook-preview.yaml](.github/workflows/storybook-preview.yaml) | Deploy per-PR Storybook preview to Cloudflare Workers, verify Access, and comment URL |
-| [.github/workflows/storybook-deploy.yaml](.github/workflows/storybook-deploy.yaml) | Deploy production Storybook to Cloudflare Workers on `main` and verify Access |
-
-## Quick Setup with AI
-
-An Agent Skill ([skills/nozomiishii-config-setup/SKILL.md (ja)](skills/nozomiishii-config-setup/SKILL.md)) is included to install only the tools and config files that fit your repository.
-
-Paste this prompt into your AI coding app to run the setup directly:
-
-```text
-Set up @nozomiishii/config in this repository.
-Follow https://github.com/nozomiishii/config/blob/main/skills/nozomiishii-config-setup/SKILL.md to select the tools and config files matching this repository, install dependencies, add config files and package.json scripts, and verify everything passes.
-```
-
-If you reuse this skill across multiple repositories, install it globally so you can invoke it (for example, `/nozomiishii-config-setup`):
-
-```bash
-npx skills add nozomiishii/config --skill nozomiishii-config-setup -g
-```
-
-## Docs
-
-Package architecture, release operations, and per-tool design decisions are documented in [docs/index.en.md](docs/index.en.md) (Japanese: [docs/index.ja.md](docs/index.ja.md)).
+Markdown sources for the docs site live in [docs/](docs/).
 
 ## License
 

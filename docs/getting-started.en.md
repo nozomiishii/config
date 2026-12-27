@@ -12,18 +12,18 @@ tags:
 
 ## Pick Tools and Peer Dependencies
 
-Put `lefthook` in `mise.toml` `[tools]` and all other CLIs in `devDependencies`.
+Put `lefthook` in `mise.toml` `[tools]` and all other CLIs in `devDependencies`. Follow each tool link for config file examples and tool-specific requirements.
 
 | Config | CLI to add | When to enable |
 | --- | --- | --- |
-| commitlint | `@commitlint/cli` | Commit message checks |
-| ESLint | `eslint`, `typescript` | JS / TS source code |
-| lefthook | `lefthook` (`mise.toml`) | Automatic Git hooks |
-| oxfmt | `oxfmt` | Formatting code and configs |
-| remark | `remark-cli` | Markdown linting |
-| Storybook | `storybook`, framework (e.g. `@storybook/tanstack-react`) | UI catalog |
-| TSConfig | `typescript` | TypeScript project |
-| Vitest (VRT) | `vitest`, `@vitest/browser-playwright`, `playwright` | Storybook VRT & a11y tests |
+| [commitlint](/en/docs/commitlint) | `@commitlint/cli` | Commit message checks |
+| [ESLint](/en/docs/eslint) | `eslint`, `typescript` | JS / TS source code |
+| [lefthook](/en/docs/lefthook) | `lefthook` (`mise.toml`) | Automatic Git hooks |
+| [oxfmt](/en/docs/oxfmt) | `oxfmt` | Formatting code and configs |
+| [remark](/en/docs/remark) | `remark-cli` | Markdown linting |
+| [Storybook](/en/docs/storybook) | `storybook`, framework (e.g. `@storybook/tanstack-react`) | UI catalog |
+| [TSConfig](/en/docs/tsconfig) | `typescript` | TypeScript project |
+| [Vitest (VRT)](/en/docs/storybook) | `vitest`, `@vitest/browser-playwright`, `playwright` | Storybook VRT & a11y tests |
 
 ```bash
 # Example: install all tools
@@ -33,7 +33,7 @@ mise use lefthook
 
 ## Quick Setup with AI
 
-Paste this prompt to configure only the matching tools using the bundled [nozomiishii-config-setup skill](https://github.com/nozomiishii/config/blob/main/skills/nozomiishii-config-setup/SKILL.md).
+Paste this prompt to configure only the matching tools using the bundled [nozomiishii-config-setup skill (ja)](https://github.com/nozomiishii/config/blob/main/skills/nozomiishii-config-setup/SKILL.md).
 
 ```text
 Set up @nozomiishii/config in this repository.
@@ -89,7 +89,7 @@ lefthook install
 
 - `mise run setup` succeeds (if `lefthook` is installed)
 - Enabled checks pass (`pnpm format`, `pnpm lint`, `pnpm lint:md`, `pnpm tsc`, `pnpm exec commitlint --last`)
-- `pnpm storybook:build` and `pnpm test --project storybook` succeed (if Storybook / Vitest is installed)
+- `pnpm storybook:build` and `pnpm test --run --project storybook` succeed (if Storybook / Vitest is installed)
 
 ## Related Docs
 

@@ -26,6 +26,8 @@ tsconfig.json (base)
 | `@nozomiishii/config/tsconfig/nextjs` | Next.js apps |
 | `@nozomiishii/config/tsconfig/tanstack-start` | TanStack Start (Vite) apps |
 
+Extend the matching preset in `tsconfig.json`.
+
 ```json
 {
   "$schema": "https://json.schemastore.org/tsconfig",

@@ -8,233 +8,33 @@ description: >-
 
 対象リポジトリに `@nozomiishii/config` を導入し、構成に合うツールだけが正しく動く状態にする。
 
-## 進める前のルール
+## 守る条件
 
 - 先に対象リポジトリのフレームワーク・パッケージマネージャ・既存設定ファイルの有無を確認する。
-- このリポジトリで実際に使うツールの CLI だけを導入し（JS/TS ツールは `devDependencies`、`lefthook` は `mise.toml` の `[tools]`）、不要なツールは入れない。
+- このリポジトリで実際に使うツールの CLI だけを導入し、不要なツールは入れない。
 - 既存の設定ファイルがある場合は、プロジェクト固有のルールや除外設定を消さないよう差分を確認してから置き換える。
+- CLI 一覧・設定ファイル例・固有の注意点はドキュメントを参照し、記憶や推測で補わない。
 
-## 使うツールと CLI を選ぶ
+## 参照するドキュメント
 
-`@nozomiishii/config` に加えて、使う設定に対応する CLI だけを導入する（`lefthook` は `mise.toml` の `[tools]`、それ以外は `devDependencies`）。
+AI エージェント向けには生 Markdown を返す `llms.txt` / `llms.mdx` を優先して取得する。
 
-| 設定 | 追加する CLI | 導入する目安 |
-| --- | --- | --- |
-| commitlint | `@commitlint/cli`（`devDependencies`） | コミットメッセージを検査したい |
-| ESLint | `eslint`、`typescript`（`devDependencies`） | JS / TS のコードがある |
-| lefthook | `lefthook`（`mise.toml` の `[tools]`） | Git hook を自動で動かしたい |
-| oxfmt | `oxfmt`（`devDependencies`） | コードや設定ファイルを整形したい |
-| remark | `remark-cli`（`devDependencies`） | Markdown の書式を検査したい |
-| Storybook | `storybook`・フレームワーク（例: `@storybook/tanstack-react`）（`devDependencies`） | UI カタログ・Storybook を使いたい |
-| TSConfig | `typescript`（`devDependencies`） | TypeScript を使っている |
-| Vitest（Storybook VRT） | `vitest`・`@vitest/browser-playwright`・`playwright`（`devDependencies`） | Storybook の VRT・A11y 自動テストを回したい |
+- ドキュメント一覧: [llms.txt](https://config.nozomiishii.dev/llms.txt)
+- 導入手順・peer 依存・推奨 `scripts`・`mise.toml`: [getting-started.md](https://config.nozomiishii.dev/llms.mdx/ja/docs/getting-started.md)（ブラウザ向け: [はじめに](https://config.nozomiishii.dev/ja/docs/getting-started)）
+- 各ツールの設定例と固有の注意点（生 Markdown）:
+  - [commitlint.md](https://config.nozomiishii.dev/llms.mdx/ja/docs/commitlint.md) / [eslint.md](https://config.nozomiishii.dev/llms.mdx/ja/docs/eslint.md) / [lefthook.md](https://config.nozomiishii.dev/llms.mdx/ja/docs/lefthook.md) / [oxfmt.md](https://config.nozomiishii.dev/llms.mdx/ja/docs/oxfmt.md) / [remark.md](https://config.nozomiishii.dev/llms.mdx/ja/docs/remark.md) / [storybook.md](https://config.nozomiishii.dev/llms.mdx/ja/docs/storybook.md) / [tsconfig.md](https://config.nozomiishii.dev/llms.mdx/ja/docs/tsconfig.md)
+- オフライン環境では、インストール済みの `node_modules/@nozomiishii/config/package.json`（`exports`・`peerDependencies`）と `dist/` から確認できる範囲のみ参照する。オンラインドキュメントへアクセスできず推奨 `scripts`・`mise.toml`・ツール固有の設定手順を確認できない場合は、推測で補わずユーザーへ確認して止める。
 
-```bash
-# 例: 全ツールを入れる場合
-pnpm add -D @nozomiishii/config @commitlint/cli eslint oxfmt remark-cli storybook @storybook/tanstack-react typescript vitest @vitest/browser-playwright playwright
-mise use lefthook
-```
+## 導入の流れ
 
-## 設定ファイルを配置する
-
-導入したツールに対応するファイルだけをリポジトリルートへ置く。
-
-### `commitlint.config.ts`
-
-```ts
-export default { extends: ["@nozomiishii/config/commitlint"] };
-```
-
-### `eslint.config.ts`
-
-プロジェクトに合うプリセットを `nextjs`・`tanstackStart`・`node` から選び、`tsconfigRootDir` に `import.meta.dirname` を渡す。
-
-```ts
-import { defineConfig, node } from "@nozomiishii/config/eslint";
-
-export default defineConfig([...node({ typescript: { tsconfigRootDir: import.meta.dirname } })]);
-```
-
-### `lefthook.yaml`
-
-`recommended.yaml` は `commitlint` と `remark` を動かすため、`@commitlint/cli` と `remark-cli` も一緒に導入する。`format` / `lint` ジョブは `oxfmt` / `eslint` を入れた場合だけ書く。一部のフックだけ使いたいときは `node_modules/@nozomiishii/config/dist/lefthook/hooks/` 配下（`commit-msg/commitlint.yaml`・`post-merge/update-node-modules.yaml`・`pre-commit/remark.yaml`・`pre-commit/yaml.yaml`）を個別に指定する（`recommended.yaml` との併用は不可。詳細は [lefthook の設定ルール](https://github.com/nozomiishii/config/blob/main/docs/lefthook.ja.md)）。
-
-```yaml
-assert_lefthook_installed: true
-
-extends:
-  - node_modules/@nozomiishii/config/dist/lefthook/recommended.yaml
-
-pre-commit:
-  parallel: true
-  jobs:
-    - name: format
-      run: pnpm format
-
-pre-push:
-  jobs:
-    - name: lint
-      run: pnpm lint
-```
-
-### `oxfmt.config.ts`
-
-```ts
-export { default } from "@nozomiishii/config/oxfmt";
-```
-
-設定を上書きする場合は `defineConfig` で展開する：
-
-```ts
-import config from "@nozomiishii/config/oxfmt";
-import { defineConfig } from "oxfmt";
-
-export default defineConfig({
-  ...config,
-});
-```
-
-### `.remarkrc.js`
-
-`package.json` に `"type": "module"` が必要（`remark-cli` は `.remarkrc.ts` を自動認識しない）。
-
-```js
-export { default } from "@nozomiishii/config/remark";
-```
-
-### `tsconfig.json`
-
-プロジェクト構成に合うバリアントを選ぶ（詳細は [TSConfig のプリセット選定理由](https://github.com/nozomiishii/config/blob/main/docs/tsconfig.ja.md)）。
-
-- `@nozomiishii/config/tsconfig`（バンドラ前提・型チェック専用）
-- `@nozomiishii/config/tsconfig/tsc`（`tsc` で JS 出力）
-- `@nozomiishii/config/tsconfig/lib`（`.d.ts` 配布ライブラリ）
-- `@nozomiishii/config/tsconfig/nextjs`（Next.js アプリ）
-- `@nozomiishii/config/tsconfig/tanstack-start`（TanStack Start / Vite アプリ）
-
-```json
-{
-  "$schema": "https://json.schemastore.org/tsconfig",
-  "extends": "@nozomiishii/config/tsconfig",
-  "include": ["src/**/*"],
-  "exclude": ["node_modules", "dist"]
-}
-```
-
-### `.storybook/main.ts`・`.storybook/preview.tsx`・`.storybook/manager.ts`
-
-公式の `defineMain`・`definePreview`・`addons.setConfig` を使い、ベース設定を展開してプロジェクト固有の設定だけを足す（詳細は [Storybook と VRT の設定](https://github.com/nozomiishii/config/blob/main/docs/storybook.ja.md)）。
-
-- 同梱アドオンの bare specifier 解決のため、利用側の `pnpm-workspace.yaml` に `publicHoistPattern: ["*storybook*"]` を追加する。
-- `msw`・`msw-storybook-addon` を同梱し、`baseMain.viteFinal` で `msw/vite`（`mode: "worker-only"`）を組み込んでいるため、`msw init` や `mockServiceWorker.js` の配置は不要。`baseMain.viteFinal` を拡張するときは `baseMain.viteFinal(config)` を呼ぶ。
-- story ファイルから `"msw"` を直接 import する場合は、間接依存に頼らず直接の依存先を明示するため利用側の `devDependencies` にも `msw` を入れる。
-- `basePreview.parameters` を上書きするときは `parameters: { ...basePreview.parameters, ... }` と展開し、`a11y.test: "error"` などが消えないようにする。
-
-```ts
-// .storybook/main.ts
-import { baseMain } from "@nozomiishii/config/storybook/main";
-import { defineMain } from "@storybook/tanstack-react/node";
-
-export default defineMain({
-  ...baseMain,
-  framework: "@storybook/tanstack-react",
-  staticDirs: ["../public"],
-});
-```
-
-```ts
-// .storybook/preview.tsx
-import { basePreview } from "@nozomiishii/config/storybook/preview";
-import { definePreview } from "@storybook/tanstack-react";
-import "../src/global.css";
-
-export default definePreview({
-  ...basePreview,
-});
-```
-
-```ts
-// .storybook/manager.ts
-import { baseManagerConfig, baseManagerTheme } from "@nozomiishii/config/storybook/manager";
-import { addons } from "storybook/manager-api";
-import { create } from "storybook/theming";
-
-addons.setConfig({
-  ...baseManagerConfig,
-  theme: create({
-    ...baseManagerTheme,
-    brandTitle: "My Storybook",
-  }),
-});
-```
-
-### `vitest.config.ts` と `.storybook/vitest.setup.ts`（Storybook VRT を使う場合）
-
-`.storybook/vitest.setup.ts` で共通の撮影フックを読み込み、`vitest.config.ts` では `storybookProject` に利用側の `playwright` を渡す。アプリ固有のプラグインや `optimizeDeps` は `mergeConfig` で合成する。`mergeConfig` は配列を結合するため、`test.browser.instances` を差し替えたい場合は展開で上書きする。
-
-```ts
-// .storybook/vitest.setup.ts
-import "@nozomiishii/config/storybook/vitest.setup";
-```
-
-```ts
-import { storybookProject } from "@nozomiishii/config/vitest";
-import tailwindcss from "@tailwindcss/vite";
-import { playwright } from "@vitest/browser-playwright";
-import { defineConfig, mergeConfig } from "vitest/config";
-
-export default defineConfig({
-  test: {
-    projects: [
-      mergeConfig(storybookProject({ provider: playwright }), {
-        plugins: [tailwindcss()],
-      }),
-    ],
-  },
-});
-```
-
-## `package.json` にスクリプトを足す
-
-導入したツールに対応するコマンドだけを `scripts` へ追加する。
-
-```json
-{
-  "scripts": {
-    "eslint": "eslint --max-warnings=0",
-    "format": "pnpm oxfmt --check .",
-    "format:fix": "pnpm oxfmt .",
-    "lint": "pnpm eslint .",
-    "lint:fix": "pnpm eslint . --fix",
-    "lint:md": "pnpm remark .",
-    "oxfmt": "oxfmt",
-    "remark": "remark --silently-ignore --no-stdout --quiet --ignore-path .gitignore --ignore-pattern .git",
-    "storybook:build": "storybook build",
-    "storybook:dev": "storybook dev",
-    "test": "vitest",
-    "tsc": "tsc"
-  }
-}
-```
-
-`.remarkignore` を使う場合やルートに `.gitignore` が無い場合は `--ignore-path .gitignore` を外す。`.remarkignore` を使うときは、除外したい `.gitignore` のパターンも `.remarkignore` へ移す。詳細は [remark の除外設定](https://github.com/nozomiishii/config/blob/main/docs/remark.ja.md) を参照する。
-
-## `mise.toml` にセットアップタスクを足す
-
-`lefthook` を導入した場合は、`mise.toml` の `[tasks.setup]` に `lefthook install` を含める。
-
-```toml
-[tasks.setup]
-description = "Install tools, dependencies, and git hooks"
-run = '''
-mise install
-pnpm install
-lefthook install
-'''
-```
+- 対象リポジトリの構成を確認し、[getting-started.md](https://config.nozomiishii.dev/llms.mdx/ja/docs/getting-started.md) の表に沿って `@nozomiishii/config` と使うツールの CLI だけを導入する。
+- 導入したツールに対応する設定ファイルだけを、各ツールページの手順どおりに配置する。
+  - ツール固有の要件（Storybook の `pnpm-workspace.yaml` や `msw` の扱い、`lefthook` のファイル名やフラグメント併用禁止など）も各ページで確認して反映する。
+- [getting-started.md](https://config.nozomiishii.dev/llms.mdx/ja/docs/getting-started.md) に沿って `package.json` の `scripts` と、必要なら `mise.toml` の `[tasks.setup]` を追加する。
+- 完了条件のコマンドを実行して動作を確かめる。
 
 ## 完了条件
 
 - `lefthook` を導入した場合は `mise run setup`（`lefthook install`）が成功している。
 - 導入したツールの検査コマンド（`pnpm format`・`pnpm lint`・`pnpm lint:md`・`pnpm tsc`・`pnpm exec commitlint --last`）がすべてエラーなく通っている。
-- Storybook / Vitest を導入した場合は `pnpm storybook:build` と `pnpm test --project storybook` が成功している。
+- Storybook / Vitest を導入した場合は `pnpm storybook:build` と `pnpm test --run --project storybook` が成功している。

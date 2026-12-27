@@ -26,51 +26,18 @@
 </div>
 <br>
 
-commitlint・ESLint・lefthook・oxfmt・remark・Storybook・TypeScript・Vitest の共有設定を 1 つのパッケージにまとめた設定集。
-
-## 含まれる設定
-
-| ツール | 参照先 | 必要な peer 依存 | 補足 |
-| --- | --- | --- | --- |
-| [commitlint](https://commitlint.js.org) | `@nozomiishii/config/commitlint` | `@commitlint/cli` | [ルール一覧](docs/commitlint.ja.md) |
-| [ESLint](https://eslint.org/) | `@nozomiishii/config/eslint` | `eslint`・`typescript` | [設定とルール](docs/eslint/index.ja.md) / [トラブルシューティング](docs/eslint/troubleshooting.ja.md) |
-| [lefthook](https://github.com/evilmartians/lefthook) | `node_modules/@nozomiishii/config/dist/lefthook/recommended.yaml` | なし（`mise` 等で導入） | [設定ルール](docs/lefthook.ja.md) |
-| [oxfmt](https://oxc.rs/docs/guide/usage/formatter) | `@nozomiishii/config/oxfmt` | `oxfmt` | [フォーマッタ設定](docs/oxfmt.ja.md) |
-| [remark](https://remark.js.org) | `@nozomiishii/config/remark` | `remark-cli` | [ルール一覧](docs/remark.ja.md) |
-| [Storybook](https://storybook.js.org) | `@nozomiishii/config/storybook/{main,preview,manager,vitest.setup}` | `storybook` | [Storybook・Vitest](docs/storybook.ja.md) |
-| [TSConfig](https://www.typescriptlang.org/tsconfig) | `@nozomiishii/config/tsconfig` | `typescript` | [プリセット選定理由](docs/tsconfig.ja.md) |
-| [Vitest](https://vitest.dev) | `@nozomiishii/config/vitest` | `vitest`・`@vitest/browser-playwright`・`playwright` | [Storybook・Vitest](docs/storybook.ja.md) |
-
-## 再利用ワークフロー
-
-Storybook の VRT と Cloudflare Workers 配信用の GitHub Actions reusable workflow も同梱しています（安定後に [nozomiishii/workflows](https://github.com/nozomiishii/workflows) へ切り出し予定）。
-
-| ワークフロー | 用途 |
-| --- | --- |
-| [.github/workflows/storybook-test.yaml](.github/workflows/storybook-test.yaml) | Vitest による全 story の VRT・A11y 検証と基準画像の自動 commit・push |
-| [.github/workflows/storybook-preview.yaml](.github/workflows/storybook-preview.yaml) | PR ごとの Storybook Preview 配信・Cloudflare Access 検証・PR コメント |
-| [.github/workflows/storybook-deploy.yaml](.github/workflows/storybook-deploy.yaml) | `main` マージ時の Storybook 本番配信・Cloudflare Access 検証 |
-
-## AI で導入する
-
-リポジトリの構成に合わせて必要なツールと設定ファイルだけを導入できる Agent Skill（[skills/nozomiishii-config-setup/SKILL.md](skills/nozomiishii-config-setup/SKILL.md)）を同梱しています。
-
-AI コーディングアプリのチャット欄へ下のプロンプトを貼ると、そのまま導入まで実行できます：
-
-```text
-このリポジトリに @nozomiishii/config を導入してください。
-https://github.com/nozomiishii/config/blob/main/skills/nozomiishii-config-setup/SKILL.md の手順に従って、このリポジトリの構成に合うツールと設定ファイルを選び、インストール・設定ファイル配置・package.json scripts 追加・動作確認まで行ってください。
-```
-
-複数のリポジトリで繰り返し使う場合は、グローバルへスキル登録しておくと `/nozomiishii-config-setup` などで呼べます：
-
-```bash
-npx skills add nozomiishii/config --skill nozomiishii-config-setup -g
-```
+commitlint・ESLint・lefthook・oxfmt・remark・Storybook・TypeScript・Vitest の共有設定を 1 つのパッケージにまとめた設定集です。
 
 ## ドキュメント
 
-パッケージ設計・リリース運用・各ツールのルール設計は [docs/index.ja.md](docs/index.ja.md) にまとめています（英語: [docs/index.en.md](docs/index.en.md)）。
+導入手順・各ツールの設定・設計の詳細はドキュメントサイトにまとめています。
+
+- [ドキュメント（日本語）](https://config.nozomiishii.dev/ja/docs)
+  - [はじめに](https://config.nozomiishii.dev/ja/docs/getting-started)（peer 依存・推奨スクリプト・AI 導入スキル）
+- [Documentation (English)](https://config.nozomiishii.dev/en/docs)
+- [llms.txt](https://config.nozomiishii.dev/llms.txt) / [llms-full.txt](https://config.nozomiishii.dev/llms-full.txt)
+
+ドキュメントサイトの Markdown ソースは [docs/](docs/) に置いています。
 
 ## ライセンス
 
