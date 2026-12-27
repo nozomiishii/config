@@ -20,7 +20,7 @@ Consumer repository
 │   ├── manager.ts       ← @nozomiishii/config/storybook/manager
 │   └── vitest.setup.ts  ← @nozomiishii/config/storybook/vitest.setup
 ├── vitest.config.ts     ← @nozomiishii/config/vitest
-└── pnpm-workspace.yaml  ← publicHoistPattern: ["*storybook*", "msw"]
+└── pnpm-workspace.yaml  ← publicHoistPattern: ["*storybook*"]
 ```
 
 ## Basic Setup
@@ -109,12 +109,11 @@ export default defineConfig({
 
 ### `pnpm-workspace.yaml`
 
-Hoists bundled addons and `msw` so bare specifiers resolve in consumer workspaces.
+Hoists bundled addons so bare specifiers resolve in consumer workspaces.
 
 ```yaml
 publicHoistPattern:
   - "*storybook*"
-  - "msw"
 ```
 
 ## VRT Workflow

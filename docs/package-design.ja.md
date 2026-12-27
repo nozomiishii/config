@@ -57,7 +57,7 @@ aliases:
 ## 注意点
 
 - ESLint プラグイン群・Storybook アドオン群（`@storybook/addon-docs` 経由の `react` / `react-dom` 含む）は `dependencies` のため、TSConfig や oxfmt だけ使うリポジトリでも依存数は増える（pnpm ストア共有でローカル負荷は小さい）。
-- Storybook / Vitest 利用側は `pnpm-workspace.yaml` に `publicHoistPattern: ["*storybook*", "msw"]` を書く。
+- Storybook / Vitest 利用側は `pnpm-workspace.yaml` に `publicHoistPattern: ["*storybook*"]` を書く。
 - `dist/lefthook/` 配下はパス直指定されるため配置変更は破壊的変更になる。
 
 ## 見直しのタイミング

@@ -52,7 +52,7 @@ Consumer (e.g. TSConfig only)
 ## Caveats
 
 - ESLint plugins and Storybook addons (including `react` / `react-dom` via `@storybook/addon-docs`) live in `dependencies`, so even TSConfig- or oxfmt-only repos download them (pnpm's shared store keeps disk overhead small).
-- Storybook / Vitest consumers must set `publicHoistPattern: ["*storybook*", "msw"]` in `pnpm-workspace.yaml`.
+- Storybook / Vitest consumers must set `publicHoistPattern: ["*storybook*"]` in `pnpm-workspace.yaml`.
 - Moving files under `dist/lefthook/` is a breaking change because consumers reference explicit paths.
 
 ## When to Revisit
