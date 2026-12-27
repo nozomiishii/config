@@ -164,7 +164,7 @@ pnpm test --project storybook --update
   - Core features (Controls, Actions, Viewport, Backgrounds, Test) are not added separately.
   - `baseMain.viteFinal` wires `msw({ mode: "worker-only" })` so consumers do not need `msw init`.
   - `msw` stays in `dependencies` rather than `peerDependencies` to prevent `msw-storybook-addon`'s required `msw: ^2.0.0` peer from auto-installing `msw@2` in packages that do not install `msw`.
-  - When stories import directly from `"msw"` (e.g., `import { http, HttpResponse } from "msw"`), also list `msw` in consumer `devDependencies` to satisfy `eslint-plugin-n`'s `n/no-extraneous-import` rule.
+  - When stories import directly from `"msw"` (e.g., `import { http, HttpResponse } from "msw"`), also declare `msw` in consumer `devDependencies` so direct dependencies are explicit instead of relying on transitive resolution.
   - Addons requiring per-repo credentials (such as `@storybook/addon-designs`) remain consumer-installed.
 - Keep `@vitest/browser-playwright` as an optional `peerDependency`.
   - `@vitest/browser-playwright` requires an exact patch match with `vitest`, so consumers pass `provider: playwright`.
