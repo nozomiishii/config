@@ -137,6 +137,8 @@
     "jiti": "2.7.0",
     "jsonc-eslint-parser": "3.3.2",
     "mockdate": "3.0.5",
+    "msw": "3.0.13",
+    "msw-storybook-addon": "3.0.4",
     "remark-frontmatter": "5.0.0",
     "remark-gfm": "4.0.1",
     "remark-lint": "10.0.1",

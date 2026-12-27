@@ -125,7 +125,8 @@ export { default } from "@nozomiishii/config/remark";
 
 公式の `defineMain`・`definePreview`・`addons.setConfig` を使い、ベース設定を展開してプロジェクト固有の設定だけを足す（詳細は [Storybook と VRT の設定](https://github.com/nozomiishii/config/blob/main/docs/storybook.ja.md)）。
 
-- 同梱アドオン内部の bare specifier 解決のため、利用側の `pnpm-workspace.yaml` に `publicHoistPattern: ["*storybook*"]` を追加する。
+- 同梱アドオンと `msw` の bare specifier 解決のため、利用側の `pnpm-workspace.yaml` に `publicHoistPattern: ["*storybook*", "msw"]` を追加する。
+- `msw-storybook-addon` と `msw/vite`（`mode: "worker-only"`）を同梱しているため、`msw init` や `mockServiceWorker.js` の配置は不要。`baseMain.viteFinal` を拡張するときは `baseMain.viteFinal(config)` を呼ぶ。
 - `basePreview.parameters` を上書きするときは `parameters: { ...basePreview.parameters, ... }` と展開し、`a11y.test: "error"` などが消えないようにする。
 
 ```ts
