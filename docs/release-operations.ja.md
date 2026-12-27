@@ -11,26 +11,39 @@ aliases:
   - bootstrap-sha
 ---
 
-`@nozomiishii/config` のバージョン更新と npm 公開は、[nozomiishii/workflows](https://github.com/nozomiishii/workflows) の `release-please.yaml` と [.github/workflows/release.yaml](https://github.com/nozomiishii/config/blob/main/.github/workflows/release.yaml) で自動化しています。
+[nozomiishii/workflows](https://github.com/nozomiishii/workflows) の `release-please.yaml` と [.github/workflows/release.yaml](https://github.com/nozomiishii/config/blob/main/.github/workflows/release.yaml) で自動化しています。
+
+```text
+main へ push
+  ↓
+Release Please（リリース PR 作成・更新）
+  ↓ リリース PR マージ
+新タグ作成（releases_created == 'true'）
+  ↓
+publish ジョブ（ref をタグ固定・npm OIDC 公開・provenance 付与）
+```
 
 ## Release Please の設定意図
 
-[.github/.release-please-config.json](https://github.com/nozomiishii/config/blob/main/.github/.release-please-config.json) は標準 JSON のみ対応でコメントを書けない（[公式スキーマ](https://github.com/googleapis/release-please/blob/main/schemas/config.json) が `additionalProperties: false`）ため、各項目の理由をここに残します。
+[.github/.release-please-config.json](https://github.com/nozomiishii/config/blob/main/.github/.release-please-config.json) はコメント不可（[公式スキーマ](https://github.com/googleapis/release-please/blob/main/schemas/config.json) が `additionalProperties: false`）のため、主要キーの理由をここへ置きます。
 
-- `include-component-in-tag: false`
-  - 既定の `true` だとタグ名が `@nozomiishii/config-v1.0.0` になります。
-  - 単一パッケージなので `v1.0.0` に揃えるため明示的に `false` にしています。
-- `pull-request-title-pattern: "chore: release ${version}"`
-  - [commitlint のルール](/ja/docs/commitlint)（scope 禁止）に合わせ、既定の `chore(main): ...` から scope を外しています。
-- `bootstrap-sha`（起点のコミット SHA）
-  - 過去の履歴を遡りすぎて大量のコミットを再集計したり、GitHub API のレート制限に引っかかったりするのを防ぎます。
+```jsonc
+// 主要キーの抜粋（コメントは説明用。実ファイルにコメントは書けません）
+{
+  "bootstrap-sha": "ad27b5e7c1c5f352574b405b1b613e9784bb399b", // 過去履歴の遡り・API 制限回避
+  "include-component-in-tag": false,                      // @nozomiishii/config-v1.0.0 ではなく v1.0.0 に揃える
+  "pull-request-title-pattern": "chore: release ${version}" // commitlint（scope 禁止）に合わせる
+}
+```
 
-## npm 公開の流れ
+`pull-request-title-pattern` の基準は [commitlint のルール](/ja/docs/commitlint) を参照してください。
 
-- リリース PR がマージされて新しいタグが作られたときだけ（`releases_created == 'true'`）、[.github/workflows/release.yaml](https://github.com/nozomiishii/config/blob/main/.github/workflows/release.yaml) の `publish` ジョブが動きます。
-- チェックアウト先は `ref: ${{ needs.release-please.outputs.tag_name }}` でリリースタグに固定し、連続マージで古いコミットが公開されるのを防ぎます。
-- 公開時の認証は長期の npm トークンを使わず、[npm Trusted Publishers（OIDC）](https://docs.npmjs.com/trusted-publishers) を利用します（`publishConfig.provenance: true`）。
+## npm 公開のポイント
+
+- 公開トリガー: `releases_created == 'true'`（タグ作成時のみ）
+- チェックアウト: `ref: ${{ needs.release-please.outputs.tag_name }}`（連続マージ時の誤公開防止）
+- 認証: 長期トークン不要の [npm Trusted Publishers（OIDC）](https://docs.npmjs.com/trusted-publishers)（`publishConfig.provenance: true`）
 
 ## リポジトリ設定の管理先
 
-ブランチ保護・squash merge・必須チェック（`CI / required`・`recommended / required`）は [nozomiishii/infra](https://github.com/nozomiishii/infra) の OpenTofu で管理しています。GitHub の管理画面や `gh api` から直接書き換えません。
+ブランチ保護・squash merge・必須チェック（`CI / required`・`recommended / required`）は [nozomiishii/infra](https://github.com/nozomiishii/infra) の OpenTofu で管理します。GitHub 画面や `gh api` から直接書き換えません。

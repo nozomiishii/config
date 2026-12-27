@@ -6,7 +6,7 @@ tags:
   - package
 ---
 
-Shared configurations for eight tools (commitlint, ESLint, lefthook, oxfmt, remark, Storybook, TSConfig, and Vitest) are distributed in a single npm package, `@nozomiishii/config`, exposed via subpath exports.
+Shared configs for eight tools ship in a single npm package, `@nozomiishii/config`.
 
 ```text
 Repository root
@@ -19,42 +19,42 @@ Repository root
 │   ├─ vitest/      ─┘
 │   ├─ lefthook/    ─┐ tsdown (copy)  → copied as-is (YAML / JSON)
 │   └─ tsconfig/    ─┘
-├─ dist/                         ← published to npm (built configs)
+├─ dist/                         ← published to npm
 ├─ skills/                       ← published to npm (AI setup skill)
-├─ docs/                         ← documentation source (Markdown only, excluded from npm)
-├─ apps/docs/                    ← documentation site (Fumadocs + TanStack Start, excluded from npm)
-├─ .github/workflows/            ← CI and reusable workflows for VRT & Storybook deployment (excluded from npm)
-└─ root config files             ← repo development only (excluded from npm)
+├─ docs/                         ← documentation source (excluded from npm)
+├─ apps/docs/                    ← docs site (Fumadocs + TanStack Start, excluded from npm)
+├─ .github/workflows/            ← CI & reusable workflows (excluded from npm)
+└─ root config files             ← repo dev only (excluded from npm)
+```
+
+## How `peerDependenciesMeta` Works
+
+```text
+Consumer (e.g. TSConfig only)
+├── typescript          ← installed     → peer version checked
+└── eslint / storybook  ← not installed → optional: true, no warnings
 ```
 
 ## Key Design Decisions
 
-- Ship a single package
-  - Splitting each tool into its own package multiplies CI workflows, releases, and Renovate PRs. Keeping them together means updates happen in one place.
-- Do not bundle CLI binaries (`bin`)
-  - Each export provides base configs or helper functions while consumers install the runtime packages they actually use (`@commitlint/cli`, `eslint`, `oxfmt`, `remark-cli`, `storybook`, `typescript`, `vitest`, `@vitest/browser-playwright`, `playwright` in `devDependencies`, and `lefthook` in `mise.toml` `[tools]` or `devDependencies`).
-  - Declaring them in `peerDependencies` with `peerDependenciesMeta` (`optional: true`) suppresses warnings for unused tools while still checking version compatibility for enabled ones.
-- Publish only `dist/` and `skills/`
-  - `"files": ["dist", "skills"]` in `package.json` limits the npm tarball to compiled configs and the Agent Skill.
-  - `tsdown` compiles `.ts` entries into `.js` + `.d.ts` so consumers can import them directly, and copies `.yaml` and `.json` assets verbatim into `dist/`.
-- Rely on the [nozomiishii-config-setup skill](https://github.com/nozomiishii/config/blob/main/skills/nozomiishii-config-setup/SKILL.md) instead of a custom CLI
-  - Skipping a scaffolding CLI keeps maintenance cost low while letting AI agents place only the files matching each consumer repository.
+- Single package keeps CI, releases, and Renovate PRs in one place.
+- No bundled CLI binaries (`bin`); consumers install only what they use (`@commitlint/cli`, `eslint`, `oxfmt`, `remark-cli`, `storybook`, `typescript`, `vitest`, `@vitest/browser-playwright`, `playwright` in `devDependencies`; `lefthook` in `mise.toml` `[tools]` or `devDependencies`).
+- `"files": ["dist", "skills"]` publishes only built configs and the [setup skill](https://github.com/nozomiishii/config/blob/main/skills/nozomiishii-config-setup/SKILL.md) (no custom scaffolding CLI).
 
 ## Rejected Alternatives
 
-- Separate npm packages per tool
-  - Multiplies workflows, config files, releases, and Renovate PRs by 8x for a solo maintainer.
-- Bundle CLIs and ship wrapper `bin` scripts
-  - Hides consumer CLI versions and config resolution, making integration with shared CI harder.
-- Require all CLIs without `peerDependenciesMeta`
-  - Triggers unnecessary warnings or installs in repos that only use TSConfig or oxfmt.
+| Alternative | Reason Rejected |
+| --- | --- |
+| Separate npm packages per tool | Multiplies workflows, releases, and Renovate PRs by 8x |
+| Bundle CLIs with wrapper `bin` | Hides CLI versions and complicates shared CI |
+| Require all CLIs without `peerDependenciesMeta` | Triggers unwanted warnings or installs for partial users |
 
 ## Caveats
 
-- Because ESLint plugins and shared Storybook addons (including `react` / `react-dom` via `@storybook/addon-docs`) live in `dependencies`, even repos using only TSConfig or oxfmt download those packages (pnpm's shared store keeps disk overhead small).
-- Repositories using the Storybook / Vitest configs must add `publicHoistPattern: ["*storybook*"]` to `pnpm-workspace.yaml` so bare specifiers inside bundled addons resolve.
-- `lefthook` YAML files are referenced via `node_modules/@nozomiishii/config/dist/lefthook/...`, so moving files under `dist/lefthook/` is a breaking change.
+- ESLint plugins and Storybook addons (including `react` / `react-dom` via `@storybook/addon-docs`) live in `dependencies`, so even TSConfig- or oxfmt-only repos download them (pnpm's shared store keeps disk overhead small).
+- Storybook / Vitest consumers must set `publicHoistPattern: ["*storybook*"]` in `pnpm-workspace.yaml`.
+- Moving files under `dist/lefthook/` is a breaking change because consumers reference explicit paths.
 
 ## When to Revisit
 
-Re-evaluate splitting packages if Oxlint replaces the ESLint plugin stack or if lightweight non-JS/TS repositories need a minimal standalone preset.
+Re-evaluate splitting if Oxlint replaces ESLint plugins or if non-JS/TS repos need a minimal preset.

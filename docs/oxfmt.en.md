@@ -6,19 +6,17 @@ tags:
   - formatter
 ---
 
-`@nozomiishii/config/oxfmt` provides a shared formatter configuration for [Oxfmt](https://oxc.rs/docs/guide/usage/formatter/config-file-reference).
+Shared formatter configuration for [Oxfmt](https://oxc.rs/docs/guide/usage/formatter/config-file-reference).
 
 ## Config File
 
-Add this to `oxfmt.config.ts`:
-
 ```ts
+// oxfmt.config.ts
 export { default } from "@nozomiishii/config/oxfmt";
 ```
 
-To extend or override options, spread the config into `defineConfig`:
-
 ```ts
+// Extending or overriding options
 import config from "@nozomiishii/config/oxfmt";
 import { defineConfig } from "oxfmt";
 
@@ -29,16 +27,24 @@ export default defineConfig({
 
 ## Included Options
 
-### `ignorePatterns`
+```ts
+import type { OxfmtConfig } from "oxfmt";
 
-- `"**/routeTree.gen.ts"`
-  - Auto-generated and overwritten by TanStack Router.
-- `"*.md"`, `"*.mdx"`
-  - Markdown checks are handled by `remark` ([remark](/en/docs/remark)).
-- `"**/.claude/settings.json"`
-  - Overwritten automatically by Claude Code.
+export default {
+  ignorePatterns: [
+    // Auto-generated and overwritten by TanStack Router
+    "**/routeTree.gen.ts",
+    // Markdown checks are handled by remark
+    "*.md",
+    "*.mdx",
+    // Overwritten automatically by Claude Code
+    "**/.claude/settings.json",
+  ],
+  sortPackageJson: {
+    // Sort package.json keys and scripts alphabetically
+    sortScripts: true,
+  },
+} satisfies OxfmtConfig;
+```
 
-### `sortPackageJson`
-
-- `{ sortScripts: true }`
-  - Keeps `package.json` keys and `scripts` deterministically sorted.
+See [remark](/en/docs/remark) for Markdown linting details.

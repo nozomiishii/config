@@ -5,51 +5,44 @@ tags:
   - index
 ---
 
-Architecture, setup instructions, and per-tool configuration rationale for `@nozomiishii/config`.
+Shared configurations for eight tools bundled into a single npm package (`@nozomiishii/config`).
 
-## Overview and Operations
+```text
+@nozomiishii/config (npm)
+├── dist/            Shared config entries (imported via subpaths)
+└── skills/          AI setup skill
 
-- [Getting Started](/en/docs/getting-started): Install only the peer dependencies you need and run the AI setup skill
-- [Setup Skill (nozomiishii-config-setup)](https://github.com/nozomiishii/config/blob/main/skills/nozomiishii-config-setup/SKILL.md): Agent Skill for installing `@nozomiishii/config` into consumer repositories
-- [Package Design](/en/docs/package-design): Why all eight tools share one package, `peerDependenciesMeta`, and `src/` vs `dist/` separation
-- [Release Operations](/en/docs/release-operations): Release Please configuration rationale and npm Trusted Publishers (OIDC) publishing flow
+Consumer repository
+├── Install only needed CLIs (lefthook in mise.toml, others in devDependencies)
+└── Spread or extend @nozomiishii/config/* in local config files
+```
 
-## Per-Tool Configs
+## Included Configs
 
-- [commitlint](/en/docs/commitlint) (`@nozomiishii/config/commitlint`)
-  - Default commit message rules and override examples
-  - Required peer dependency: `@commitlint/cli`
-  - Official docs: [commitlint](https://commitlint.js.org)
-- [ESLint](/en/docs/eslint) (`@nozomiishii/config/eslint`)
-  - Presets, severity policy, import extensions, and JSDoc formatting decisions
-  - Fix order and pre-approved fixes for common lint errors: [Troubleshooting](/en/docs/eslint/troubleshooting)
-  - Required peer dependencies: `eslint`, `typescript`
-  - Official docs: [ESLint](https://eslint.org/)
-- [lefthook](/en/docs/lefthook) (`node_modules/@nozomiishii/config/dist/lefthook/recommended.yaml`)
-  - Hook fragments, `extends` pitfalls, and sharing approach rationale
-  - Required peer dependency: None (install via `mise`, etc.)
-  - Official docs: [lefthook](https://github.com/evilmartians/lefthook)
-- [oxfmt](/en/docs/oxfmt) (`@nozomiishii/config/oxfmt`)
-  - Usage, ignore patterns, and `package.json` sorting defaults
-  - Required peer dependency: `oxfmt`
-  - Official docs: [oxfmt](https://oxc.rs/docs/guide/usage/formatter)
-- [remark](/en/docs/remark) (`@nozomiishii/config/remark`)
-  - Why `remark` is used, details of all seven rules, and local overrides
-  - Required peer dependency: `remark-cli`
-  - Official docs: [remark](https://remark.js.org)
-- [Storybook & Vitest](/en/docs/storybook) (`@nozomiishii/config/storybook/{main,preview,manager,vitest.setup}`, `@nozomiishii/config/vitest`)
-  - Basic setup, design decisions, and bundled reusable workflows
-  - Required peer dependencies: `storybook` for Storybook; `vitest`, `@vitest/browser-playwright`, and `playwright` for Vitest
-  - Official docs: [Storybook](https://storybook.js.org) / [Vitest](https://vitest.dev)
-- [TSConfig](/en/docs/tsconfig) (`@nozomiishii/config/tsconfig`)
-  - How to pick among the five presets and rationale for each option
-  - Required peer dependency: `typescript`
-  - Official docs: [TSConfig](https://www.typescriptlang.org/tsconfig)
+| Tool | Entry / Path | Required Peer Dependency | Docs |
+| --- | --- | --- | --- |
+| [commitlint](https://commitlint.js.org) | `@nozomiishii/config/commitlint` | `@commitlint/cli` | [commitlint](/en/docs/commitlint) |
+| [ESLint](https://eslint.org/) | `@nozomiishii/config/eslint` | `eslint`, `typescript` | [ESLint](/en/docs/eslint) / [Troubleshooting](/en/docs/eslint/troubleshooting) |
+| [lefthook](https://github.com/evilmartians/lefthook) | `node_modules/@nozomiishii/config/dist/lefthook/recommended.yaml` | None (`mise`, etc.) | [lefthook](/en/docs/lefthook) |
+| [oxfmt](https://oxc.rs/docs/guide/usage/formatter) | `@nozomiishii/config/oxfmt` | `oxfmt` | [oxfmt](/en/docs/oxfmt) |
+| [remark](https://remark.js.org) | `@nozomiishii/config/remark` | `remark-cli` | [remark](/en/docs/remark) |
+| [Storybook](https://storybook.js.org) | `@nozomiishii/config/storybook/{main,preview,manager,vitest.setup}` | `storybook` | [Storybook & Vitest](/en/docs/storybook) |
+| [TSConfig](https://www.typescriptlang.org/tsconfig) | `@nozomiishii/config/tsconfig` | `typescript` | [TSConfig](/en/docs/tsconfig) |
+| [Vitest](https://vitest.dev) | `@nozomiishii/config/vitest` | `vitest`, `@vitest/browser-playwright`, `playwright` | [Storybook & Vitest](/en/docs/storybook) |
 
 ## Reusable Workflows
 
-GitHub Actions reusable workflows for Storybook VRT and Cloudflare Workers deployment are also included (planned to move to [nozomiishii/workflows](https://github.com/nozomiishii/workflows) once stabilized).
+GitHub Actions reusable workflows for Storybook VRT and Cloudflare Workers deployment (planned to move to [nozomiishii/workflows](https://github.com/nozomiishii/workflows) once stabilized).
 
-- [storybook-test.yaml](https://github.com/nozomiishii/config/blob/main/.github/workflows/storybook-test.yaml): Run Storybook VRT & a11y checks via Vitest and auto-commit updated screenshots
-- [storybook-preview.yaml](https://github.com/nozomiishii/config/blob/main/.github/workflows/storybook-preview.yaml): Deploy per-PR Storybook preview to Cloudflare Workers, verify Access, and comment URL
-- [storybook-deploy.yaml](https://github.com/nozomiishii/config/blob/main/.github/workflows/storybook-deploy.yaml): Deploy production Storybook to Cloudflare Workers on `main` and verify Access
+| Workflow | Purpose |
+| --- | --- |
+| [storybook-test.yaml](https://github.com/nozomiishii/config/blob/main/.github/workflows/storybook-test.yaml) | Run Storybook VRT & a11y checks via Vitest and auto-commit updated screenshots |
+| [storybook-preview.yaml](https://github.com/nozomiishii/config/blob/main/.github/workflows/storybook-preview.yaml) | Deploy per-PR Storybook preview, verify Access, and comment URL |
+| [storybook-deploy.yaml](https://github.com/nozomiishii/config/blob/main/.github/workflows/storybook-deploy.yaml) | Deploy production Storybook on `main` and verify Access |
+
+## Overview and Operations
+
+- [Getting Started](/en/docs/getting-started): Setup steps, peer dependencies, and AI setup skill
+- [Setup Skill (nozomiishii-config-setup)](https://github.com/nozomiishii/config/blob/main/skills/nozomiishii-config-setup/SKILL.md): Agent Skill instructions for AI setup
+- [Package Design](/en/docs/package-design): Single-package design, `peerDependenciesMeta`, and `src/` vs `dist/`
+- [Release Operations](/en/docs/release-operations): Release Please settings rationale and npm OIDC publishing

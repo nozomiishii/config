@@ -6,26 +6,24 @@ tags:
   - setup
 ---
 
+```text
+[1] Install needed CLIs → [2] Add config files → [3] Add scripts / mise → [4] Verify checks
+```
+
 ## Pick Tools and Peer Dependencies
 
-Install `@nozomiishii/config` alongside only the CLI tools for the configs you use (`lefthook` in `mise.toml` `[tools]`, all others in `devDependencies`). Unused tools do not need to be installed.
+Put `lefthook` in `mise.toml` `[tools]` and all other CLIs in `devDependencies`.
 
-- commitlint: Validate commit messages
-  - `devDependencies`: `@commitlint/cli`
-- ESLint: Repository has JS / TS source code
-  - `devDependencies`: `eslint`, `typescript`
-- lefthook: Run Git hooks automatically
-  - `mise.toml` `[tools]`: `lefthook`
-- oxfmt: Format code and config files
-  - `devDependencies`: `oxfmt`
-- remark: Lint Markdown documents
-  - `devDependencies`: `remark-cli`
-- Storybook: Build a UI catalog with Storybook
-  - `devDependencies`: `storybook` and framework package (e.g. `@storybook/tanstack-react`)
-- TSConfig: Repository uses TypeScript
-  - `devDependencies`: `typescript`
-- Vitest (Storybook VRT): Run Storybook VRT & a11y checks
-  - `devDependencies`: `vitest`, `@vitest/browser-playwright`, `playwright`
+| Config | CLI to add | When to enable |
+| --- | --- | --- |
+| commitlint | `@commitlint/cli` | Commit message checks |
+| ESLint | `eslint`, `typescript` | JS / TS source code |
+| lefthook | `lefthook` (`mise.toml`) | Automatic Git hooks |
+| oxfmt | `oxfmt` | Formatting code and configs |
+| remark | `remark-cli` | Markdown linting |
+| Storybook | `storybook`, framework (e.g. `@storybook/tanstack-react`) | UI catalog |
+| TSConfig | `typescript` | TypeScript project |
+| Vitest (VRT) | `vitest`, `@vitest/browser-playwright`, `playwright` | Storybook VRT & a11y tests |
 
 ```bash
 # Example: install all tools
@@ -35,16 +33,14 @@ mise use lefthook
 
 ## Quick Setup with AI
 
-An Agent Skill ([skills/nozomiishii-config-setup/SKILL.md](https://github.com/nozomiishii/config/blob/main/skills/nozomiishii-config-setup/SKILL.md)) is bundled to detect your repository stack and configure only the matching tools.
-
-Paste this prompt into your AI coding app to run the setup directly.
+Paste this prompt to configure only the matching tools using the bundled [nozomiishii-config-setup skill](https://github.com/nozomiishii/config/blob/main/skills/nozomiishii-config-setup/SKILL.md).
 
 ```text
 Set up @nozomiishii/config in this repository.
 Follow https://github.com/nozomiishii/config/blob/main/skills/nozomiishii-config-setup/SKILL.md to select the tools and config files matching this repository, install dependencies, add config files and package.json scripts, and verify everything passes.
 ```
 
-If you reuse this skill across multiple repositories, install it globally so you can invoke it (for example, `/nozomiishii-config-setup`).
+Install it globally to invoke it across repos (e.g. `/nozomiishii-config-setup`).
 
 ```bash
 npx skills add nozomiishii/config --skill nozomiishii-config-setup -g
@@ -52,7 +48,7 @@ npx skills add nozomiishii/config --skill nozomiishii-config-setup -g
 
 ## Recommended `package.json` Scripts
 
-Add only the scripts matching the tools you installed.
+Add only the scripts for the tools you installed.
 
 ```json
 {
@@ -73,11 +69,11 @@ Add only the scripts matching the tools you installed.
 }
 ```
 
-If you use `.remarkignore` or do not have a root `.gitignore`, omit `--ignore-path .gitignore`. When using `.remarkignore`, copy any `.gitignore` patterns you still want ignored into `.remarkignore`. See [remark](/en/docs/remark) for details.
+Omit `--ignore-path .gitignore` when using `.remarkignore` or when there is no root `.gitignore` (copy needed `.gitignore` patterns into `.remarkignore`; see [remark](/en/docs/remark)).
 
 ## Add a Setup Task to `mise.toml`
 
-If you install `lefthook`, include `lefthook install` in `[tasks.setup]` in `mise.toml`.
+Include `lefthook install` in `[tasks.setup]` when using `lefthook`.
 
 ```toml
 [tasks.setup]
@@ -91,9 +87,9 @@ lefthook install
 
 ## Verification Checklist
 
-- If `lefthook` is installed, `mise run setup` (`lefthook install`) succeeds.
-- All enabled checks (`pnpm format`, `pnpm lint`, `pnpm lint:md`, `pnpm tsc`, `pnpm exec commitlint --last`) pass with zero errors.
-- If Storybook / Vitest is installed, `pnpm storybook:build` and `pnpm test --project storybook` succeed.
+- `mise run setup` succeeds (if `lefthook` is installed)
+- Enabled checks pass (`pnpm format`, `pnpm lint`, `pnpm lint:md`, `pnpm tsc`, `pnpm exec commitlint --last`)
+- `pnpm storybook:build` and `pnpm test --project storybook` succeed (if Storybook / Vitest is installed)
 
 ## Related Docs
 

@@ -9,12 +9,12 @@ aliases:
   - プリセットの選定理由
 ---
 
-`src/tsconfig/` に置いている 5 つのプリセットの選び方と、各オプションをその値にした理由をまとめています。各オプションの 1 行説明は JSON ファイル内のコメントに書いています。
+`src/tsconfig/` の 5 プリセットの選び方と設定理由です（1 行説明は JSON 内コメントに記載）。
 
 ```text
 tsconfig.json（base）
-├─ /tsc             （tsc で JS を出力）
-├─ /lib             （.d.ts を配布）
+├─ /tsc             （tsc で JS 出力）
+├─ /lib             （.d.ts 配布）
 ├─ /nextjs          （Next.js）
 └─ /tanstack-start  （TanStack Start）
 ```
@@ -23,9 +23,9 @@ tsconfig.json（base）
 
 | プリセット | 用途 |
 | --- | --- |
-| `@nozomiishii/config/tsconfig`（別名 `/base`） | バンドラ（tsdown・Vite・esbuild 等）でビルドするプロジェクト |
-| `@nozomiishii/config/tsconfig/tsc` | `tsc` 単体で JS を出力するプロジェクト |
-| `@nozomiishii/config/tsconfig/lib` | 型定義（`.d.ts`）を配布するライブラリ |
+| `@nozomiishii/config/tsconfig`（別名 `/base`） | バンドラ（tsdown・Vite・esbuild） |
+| `@nozomiishii/config/tsconfig/tsc` | `tsc` 単体で JS 出力 |
+| `@nozomiishii/config/tsconfig/lib` | `.d.ts` 配布ライブラリ |
 | `@nozomiishii/config/tsconfig/nextjs` | Next.js アプリ |
 | `@nozomiishii/config/tsconfig/tanstack-start` | TanStack Start（Vite）アプリ |
 
@@ -38,119 +38,101 @@ tsconfig.json（base）
 }
 ```
 
-## 全プリセットの共通前提
+## 共通前提
 
-- TypeScript 6.0 以降を前提にしています
-  - TS 6.0 で既定が `true` になった `strict` と `noUncheckedSideEffectImports` は重複指定していません（[TS 6.0 リリースノート](https://devblogs.microsoft.com/typescript/announcing-typescript-6-0/)、`exactOptionalPropertyTypes` との併用バグ [microsoft/TypeScript#63232](https://github.com/microsoft/TypeScript/issues/63232) は 6.0.3 で修正済み）。
-  - `noUncheckedSideEffectImports` が有効なため、CSS などのアセットを直接 import するプロジェクトでは `declare module "*.css";` の型宣言を追加します（[公式リファレンス](https://www.typescriptlang.org/tsconfig/#noUncheckedSideEffectImports)）。
-- 既定では `tsc` を型チェック専用（`noEmit: true`）にしています
-  - JS 出力はバンドラに任せ、`tsc` で出力する `/tsc` と `/lib` だけ `noEmit: false` を上書きします。
-  - `noEmit: false` と `allowImportingTsExtensions: true` は併用できないため、`/tsc` と `/lib` では `allowImportingTsExtensions: false` へ戻しています。
+- TypeScript 6.0+ 前提（既定 `true` の `strict`・`noUncheckedSideEffectImports` は省略。[TS 6.0 リリースノート](https://devblogs.microsoft.com/typescript/announcing-typescript-6-0/)、`exactOptionalPropertyTypes` 併用バグ [microsoft/TypeScript#63232](https://github.com/microsoft/TypeScript/issues/63232) は 6.0.3 で修正済み）
+- CSS 直接 import 時は `declare module "*.css";` を追加（[公式](https://www.typescriptlang.org/tsconfig/#noUncheckedSideEffectImports)）
+- 既定は型チェック専用（`noEmit: true`）。出力する `/tsc`・`/lib` のみ `noEmit: false` と `allowImportingTsExtensions: false` へ戻す
 
 ## base（`tsconfig.json`）の設計
 
-全バリアントの土台となる基本設定です。
-
 ### モジュール解決とトランスパイル
 
-- `module: "preserve"`
-  - import / export を変換せず残し、`moduleResolution: "bundler"` を自動で有効にします（[公式リファレンス](https://www.typescriptlang.org/tsconfig/module.html#preserve)）。
-- `noEmit: true`
-  - `tsc` を型チェック専用にし、JS 出力はバンドラへ任せます。
-- `allowImportingTsExtensions: true`
-  - Node ネイティブ ESM が求める `.ts` 付き相対 import（Vite 設定など）を通します。拡張子なしも引き続き有効です（[Vite#21546](https://github.com/vitejs/vite/issues/21546)・[Vite#22850](https://github.com/vitejs/vite/pull/22850)）。
-- `esModuleInterop: true`・`allowJs: true`・`resolveJsonModule: true`
-  - CommonJS・`.js`・`.json` を標準的に import できるようにします。`/lib` では `allowJs: false` で打ち消します。
-- `forceConsistentCasingInFileNames: true`
-  - macOS と Linux（CI）の間でファイル名の大文字・小文字違いによるエラーを防ぎます。
-- `moduleDetection: "force"`
-  - 全ファイルをモジュールとして扱い、別ファイル間の同名変数衝突を防ぎます（[解説](https://www.totaltypescript.com/cannot-redeclare-block-scoped-variable)）。
-- `isolatedModules: true`
-  - ファイル単位で変換するツール（tsdown・Vite・esbuild）で壊れない書き方だけ許可します。
-- `verbatimModuleSyntax: true`
-  - `import type` / `export type` を明示させ、変換後に不要な import が残るのを防ぎます。
-- `erasableSyntaxOnly: true`
-  - `enum` や runtime `namespace` など型除去だけでは消せない構文を禁止し、Node ネイティブ TS 実行や `tsgo` でも動く範囲に絞ります（[TS 5.8 リリースノート](https://devblogs.microsoft.com/typescript/announcing-typescript-5-8/)）。
+- `module: "preserve"`: `moduleResolution: "bundler"` 自動有効（[公式](https://www.typescriptlang.org/tsconfig/module.html#preserve)）
+- `noEmit: true`: JS 出力はバンドラへ任せる
+- `allowImportingTsExtensions: true`: Vite 設定等の `.ts` 相対 import を許可（拡張子なしも有効。[Vite#21546](https://github.com/vitejs/vite/issues/21546)・[Vite#22850](https://github.com/vitejs/vite/pull/22850)）
+- `esModuleInterop`・`allowJs`・`resolveJsonModule: true`: CJS / `.js` / `.json` import 用（`/lib` のみ `allowJs: false`）
+- `forceConsistentCasingInFileNames: true`: macOS と Linux CI の大文字・小文字差を防ぐ
+- `moduleDetection: "force"`: 全ファイルをモジュール化し変数衝突を防ぐ（[解説](https://www.totaltypescript.com/cannot-redeclare-block-scoped-variable)）
+- `isolatedModules: true`: 単一ファイル変換ツールで安全な構文のみ許可
+- `verbatimModuleSyntax: true`: `import type` / `export type` を明示させる
+- `erasableSyntaxOnly: true`: `enum` 等を禁止し Node ネイティブ TS や `tsgo` でも動かす（[TS 5.8](https://devblogs.microsoft.com/typescript/announcing-typescript-5-8/)）
 
 ### 型チェックの厳格さと速度
 
-- `noUncheckedIndexedAccess: true`
-  - `strict` に含まれない追加チェックです。配列やオブジェクトの添字アクセスに `undefined` を含めて安全に扱います。
-- `exactOptionalPropertyTypes: true`
-  - `strict` に含まれない追加チェックです。`x?: T` へ明示的に `undefined` を渡せないようにします。
-- `noImplicitOverride: true`
-  - 継承クラスのメソッド上書き時に `override` の明示を必須にします。
-- `skipLibCheck: true`
-  - `node_modules` 内の `.d.ts` 再検査を省いて型チェックを速くします（[解説動画](https://www.youtube.com/watch?v=zu-EgnbmcLY)）。
+- `noUncheckedIndexedAccess: true`: `strict` 外の追加チェック。添字アクセスに `undefined` を含める
+- `exactOptionalPropertyTypes: true`: `strict` 外の追加チェック。`x?: T` への明示的 `undefined` 代入を禁止
+- `noImplicitOverride: true`: 上書きメソッドに `override` を必須化
+- `skipLibCheck: true`: `node_modules` 内 `.d.ts` の再検査を省略（[解説動画](https://www.youtube.com/watch?v=zu-EgnbmcLY)）
 
 ### 対象ランタイムと標準ライブラリ
 
-- `target: "ES2025"`
-  - Node 22+ や主要モダンブラウザで対応済みの Iterator helpers・Set メソッド・`Promise.try` を使います（[Node Target Mapping](https://github.com/microsoft/TypeScript/wiki/Node-Target-Mapping)）。
-- `lib: ["ES2025", "ESNext.Disposable"]`
-  - `ESNext` 全体だと未実装 API（Temporal 等）まで通るため、`ES2025` に Node 24+ で使える `using` / `await using` 用型だけ足します（[MDN](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Symbol/dispose)・[caniuse](https://caniuse.com/wf-explicit-resource-management)）。
-  - Safari は未対応のためブラウザコードでは注意します。
+- `target: "ES2025"`: Node 22+・モダンブラウザ向け（Iterator helpers・Set メソッド・`Promise.try`。[Node Target Mapping](https://github.com/microsoft/TypeScript/wiki/Node-Target-Mapping)）
+- `lib: ["ES2025", "ESNext.Disposable"]`: 未実装 `ESNext` を避けつつ Node 24+ の `using` / `await using` 型のみ追加（[MDN](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Symbol/dispose)・[caniuse](https://caniuse.com/wf-explicit-resource-management)。Safari 未対応のためブラウザコードは注意）
 
 ## バリアントごとの差分
 
+各コードは `compilerOptions` 内の抜粋です。
+
 ### `/tsc`（`tsconfig.tsc.json`）
 
-`tsc` 単体で JS を出力する Node / CLI プロジェクト向けです。
+```jsonc
+{
+  "moduleResolution": "NodeNext",
+  "module": "NodeNext",
+  "noEmit": false,
+  "allowImportingTsExtensions": false, // noEmit: false と併用不可
+  "outDir": "${configDir}/dist",
+  "sourceMap": true
+}
+```
 
-- `module: "NodeNext"`・`moduleResolution: "NodeNext"`
-  - バンドラ前提の `preserve` から、Node 向け ESM 出力へ切り替えます。
-- `noEmit: false`
-  - JS ファイルの出力を有効にします。
-- `allowImportingTsExtensions: false`
-  - `noEmit: false` では `tsc` がエラーにするため無効へ戻します。
-- `outDir: "${configDir}/dist"`・`sourceMap: true`
-  - 出力先を `dist` に揃え、デバッグ用ソースマップを出力します。
+`tsc` 単体で Node 向け ESM を出力します。
 
 ### `/lib`（`tsconfig.lib.json`）
 
-型定義（`.d.ts`）を配布するライブラリ向けです。
+```jsonc
+{
+  "noEmit": false,
+  "allowImportingTsExtensions": false,
+  "declaration": true,
+  "isolatedDeclarations": true, // 全 export に明示的な型注釈が必要
+  "allowJs": false,             // isolatedDeclarations と併用不可 (TS5053)
+  "outDir": "${configDir}/dist"
+}
+```
 
-- `noEmit: false`・`allowImportingTsExtensions: false`
-  - 型定義の出力を有効にし、`tsc` の併用エラーを避けます。
-- `declaration: true`
-  - `.d.ts` ファイルを生成します。
-- `isolatedDeclarations: true`
-  - tsdown 等が `.d.ts` を並列に高速生成できるようにします。全 export に明示的な型注釈が必要です（[公式リファレンス](https://www.typescriptlang.org/tsconfig/isolatedDeclarations.html)）。
-- `allowJs: false`
-  - `isolatedDeclarations` と `allowJs: true` は併用不可（TS5053）のため base の許可を打ち消します。
-- `outDir: "${configDir}/dist"`
-  - 出力先を `dist` に揃えます。
-- 注意点
-  - このリポジトリ自身の `tsc` は base プリセットを使うため、`/lib` 単体の不整合は CI で自動検知されません。
+`.d.ts` を並列生成（tsdown 等）できるライブラリ向けです（[`isolatedDeclarations` 公式](https://www.typescriptlang.org/tsconfig/isolatedDeclarations.html)）。このリポジトリの `tsc` は base を使うため、`/lib` 単体の不整合は CI で自動検知されません。
 
 ### `/nextjs`（`tsconfig.nextjs.json`）
 
-Next.js アプリ向けです。
+```jsonc
+{
+  "incremental": true,           // .tsbuildinfo で差分チェックを高速化
+  "moduleResolution": "Bundler",
+  "module": "ESNext",
+  "jsx": "react-jsx",            // Next.js 必須
+  "lib": ["dom", "ESNext"],      // TS 6.0 で dom.iterable は dom に統合済み
+  "plugins": [{ "name": "next" }]
+}
+```
 
-- `incremental: true`
-  - `.tsbuildinfo` を使った差分チェックで再検査を速くします。
-- `module: "ESNext"`・`moduleResolution: "Bundler"`
-  - Next.js 公式の推奨値に合わせます。
-- `jsx: "react-jsx"`
-  - Next.js が React automatic runtime を必須とするため指定します（[Next.js writeConfigurationDefaults.ts](https://github.com/vercel/next.js/blob/canary/packages/next/src/lib/typescript/writeConfigurationDefaults.ts)）。
-- `lib: ["dom", "ESNext"]`
-  - Next.js 公式の既定に合わせてブラウザ DOM 型と `ESNext` を指定します。TS 6.0 で `dom.iterable` は `dom` に統合済みです（[比較 gist](https://gist.github.com/privatenumber/3d2e80da28f84ee30b77d53e1693378f)）。
-- `plugins: [{ "name": "next" }]`
-  - Next.js のエディタ向け型チェックプラグインを有効にします。
+Next.js 公式既定に合わせています（[writeConfigurationDefaults.ts](https://github.com/vercel/next.js/blob/canary/packages/next/src/lib/typescript/writeConfigurationDefaults.ts)・[比較 gist](https://gist.github.com/privatenumber/3d2e80da28f84ee30b77d53e1693378f)）。
 
 ### `/tanstack-start`（`tsconfig.tanstack-start.json`）
 
-TanStack Start（Vite）アプリ向けです。[公式の build-from-scratch 手順](https://tanstack.com/start/latest/docs/framework/react/build-from-scratch)を基準にしています。
+```jsonc
+{
+  "moduleResolution": "Bundler",
+  "module": "ESNext",
+  "verbatimModuleSyntax": false, // サーバー側のクライアント混入を防ぐ
+  "jsx": "react-jsx",
+  "lib": ["DOM", "DOM.Iterable", "ES2025", "ESNext.Disposable"],
+  "types": ["vite/client"]
+}
+```
 
-- `module: "ESNext"`・`moduleResolution: "Bundler"`
-  - TanStack Start・Vite 公式の推奨値に合わせます。
-  - `target` は公式の最低要件 `ES2022` を base の `ES2025` が満たすため上書きしません。出力ターゲットは Vite 側の設定が使われます（[Vite の TypeScript](https://vite.dev/guide/features.html#typescript)）。
-- `jsx: "react-jsx"`
-  - React automatic runtime を有効にします。
-- `verbatimModuleSyntax: false`
-  - サーバー側モジュールがクライアントバンドルへ混ざるのを防ぐため公式案内に従い無効にします。
-- `lib: ["DOM", "DOM.Iterable", "ES2025", "ESNext.Disposable"]`
-  - DOM 型を足しつつ、上書きで消える base の `ES2025` と `ESNext.Disposable` を補います。
-  - `ESNext.Disposable` は Playwright 等で `await using` を使うために残しています。
-- `types: ["vite/client"]`
-  - アセット import や `import.meta.env` の型を有効にします（[Vite client types](https://vite.dev/guide/features.html#client-types)）。
+[公式の build-from-scratch 手順](https://tanstack.com/start/latest/docs/framework/react/build-from-scratch) 基準です。
+
+- `target` は base の `ES2025` が最低要件 `ES2022` を満たすため未指定（出力ターゲットは [Vite 設定](https://vite.dev/guide/features.html#typescript) が決定）
+- `lib` 上書きで消える base の `ES2025` と `ESNext.Disposable`（Playwright 等の `await using` 用）を書き直している。`types: ["vite/client"]` はアセット import と `import.meta.env` 型用（[Vite client types](https://vite.dev/guide/features.html#client-types)）

@@ -9,34 +9,36 @@ tags:
   - unicorn
 ---
 
-`@nozomiishii/config/eslint` provides presets for `node`, `nextjs`, and `tanstackStart`. Run `pnpm dev` (`eslint --inspect-config`) in this repository (`nozomiishii/config`) to browse the rules enabled by the `node` preset locally.
+`@nozomiishii/config/eslint` provides `node`, `nextjs`, and `tanstackStart` presets. Run `pnpm dev` (`eslint --inspect-config`) in this repository (`nozomiishii/config`) to browse rules enabled by the `node` preset locally.
 
 ## Basic Setup
-
-Choose the preset matching your repository in `eslint.config.ts` and pass `import.meta.dirname` to `tsconfigRootDir`.
 
 ```ts
 import { defineConfig, node } from "@nozomiishii/config/eslint";
 
+// Choose from node, nextjs, or tanstackStart
 export default defineConfig([...node({ typescript: { tsconfigRootDir: import.meta.dirname } })]);
 ```
 
 ## Rule Policy
 
-- Auto-fixable rules default to `warn`; non-auto-fixable rules default to `error`.
-- Inline disable comments are turned off via `noInlineConfig: true`.
-- See [ESLint Troubleshooting](/en/docs/eslint/troubleshooting) for the recommended fix order.
+| Item | Policy |
+| --- | --- |
+| Auto-fixable / manual | `warn` if auto-fixable, `error` otherwise |
+| Inline disables | Disabled via `noInlineConfig: true` |
+| Fix order | [ESLint Troubleshooting](/en/docs/eslint/troubleshooting) |
 
 ## Do Not Enforce Import Extensions
 
-`import-x/extensions` is left disabled so `tsc` owns extension validation.
+`import-x/extensions` is disabled so `tsc` owns extension validation.
 
-- Standard TypeScript / bundler projects
-  - Do not enforce in ESLint; let `tsc` validate extensions.
-- ESM executed directly by Node.js (`bin/**/*.js`, etc.)
-  - Enable per-file in the consumer's `eslint.config.ts`.
+| Target | Policy |
+| --- | --- |
+| Standard TS / bundler projects | Do not enforce in ESLint; check via `tsc` |
+| Node.js ESM (`bin/**/*.js`, etc.) | Enable per-file in consumer `eslint.config.ts` |
 
 ```ts
+// Example for files executed directly as Node.js ESM
 {
   files: ["bin/**/*.js"],
   rules: {
@@ -48,36 +50,27 @@ export default defineConfig([...node({ typescript: { tsconfigRootDir: import.met
 
 ### Why It Is Disabled
 
-- Unavoidable warnings on generated `.js` + `.d.ts` pairs
-  - Pairs emitted by tools such as Paraglide JS (`emitTsDeclarations`) trigger warnings under `"never"` whether the extension is written or omitted ([eslint-plugin-import-x#497](https://github.com/un-ts/eslint-plugin-import-x/issues/497), [Biome#8893](https://github.com/biomejs/biome/issues/8893)).
-- `tsc` covers the required validation
-  - The base `@nozomiishii/config/tsconfig` preset allows both extensionless imports and `.ts` extensions needed by Vite native configs (`allowImportingTsExtensions: true`).
-  - `/tsc` and `/lib` set `allowImportingTsExtensions: false`, so `tsc` catches invalid `.ts` extensions.
-- Common default across major TypeScript shared configs
-  - `antfu`, `sxzz`, `@nuxt`, `eslint-config-next`, `SvelteKit`, and `eslint-config-xo` ([xojs/eslint-config-xo#119](https://github.com/xojs/eslint-config-xo/issues/119)) also leave this rule disabled.
+- Generated `.js` + `.d.ts` pairs (e.g. Paraglide JS `emitTsDeclarations`) trigger unavoidable warnings under `"never"` ([import-x#497](https://github.com/un-ts/eslint-plugin-import-x/issues/497), [Biome#8893](https://github.com/biomejs/biome/issues/8893))
+- `tsc` base allows both `.ts` and extensionless imports (`allowImportingTsExtensions: true`); `/tsc` and `/lib` set `false` to catch invalid `.ts` extensions
+- `antfu`, `sxzz`, `@nuxt`, `eslint-config-next`, `SvelteKit`, and `eslint-config-xo` ([xo#119](https://github.com/xojs/eslint-config-xo/issues/119)) also leave it disabled
 
 ### Rejected Alternatives (Import Extensions)
 
-- Work around with `import-x/extensions` options (`"": "never"`, `pathGroupOverrides`, resolver order)
-  - Relies on unofficial loopholes or tool-specific names; changing resolver order disables validation.
-- Switch `import-x/extensions` to `js: "always"`
-  - Has an autofix bug that writes nonexistent paths on directory imports ([eslint-plugin-import-x#413](https://github.com/un-ts/eslint-plugin-import-x/issues/413)).
-- Use `n/file-extension-in-import`
-  - Cannot autofix `.js` + `.d.ts` pairs and is not included in the plugin's recommended preset ([eslint-plugin-n#39](https://github.com/eslint-community/eslint-plugin-n/issues/39)).
-- Forbid `.js` extensions via `no-restricted-syntax`
-  - Custom selector maintenance cost outweighs the benefit.
+| Alternative | Reason Rejected |
+| --- | --- |
+| `import-x/extensions` workarounds (`"": "never"`, `pathGroupOverrides`, resolver order) | Unofficial loopholes, tool-specific names, or disables checks |
+| Switch to `js: "always"` | Directory import autofix bug ([import-x#413](https://github.com/un-ts/eslint-plugin-import-x/issues/413)) |
+| `n/file-extension-in-import` | Cannot autofix `.js` + `.d.ts` pairs; excluded from recommended ([n#39](https://github.com/eslint-community/eslint-plugin-n/issues/39)) |
+| Forbid `.js` via `no-restricted-syntax` | Custom selector maintenance outweighs benefit |
 
-### Caveats (Import Extensions)
+### Caveats and When to Revisit (Import Extensions)
 
-Stray `.js` extensions copied into source files, or `.ts` extensions used outside Vite configs under presets with `allowImportingTsExtensions: true` (base, `/nextjs`, `/tanstack-start`), are not caught automatically and should be flagged during code review.
-
-### When to Revisit (Import Extensions)
-
-Re-evaluate enabling the rule once `eslint-plugin-import-x` resolves both [`.d.ts` pair handling (#497)](https://github.com/un-ts/eslint-plugin-import-x/issues/497) and the [autofix bug (#413)](https://github.com/un-ts/eslint-plugin-import-x/issues/413).
+- Caveat: Stray `.js` extensions or `.ts` extensions outside Vite configs (under base, `/nextjs`, `/tanstack-start`) are not auto-detected; catch them in review.
+- Revisit: Once [import-x#497](https://github.com/un-ts/eslint-plugin-import-x/issues/497) and [#413](https://github.com/un-ts/eslint-plugin-import-x/issues/413) are fixed.
 
 ## Omit Leading Asterisks in JSDoc
 
-JSDoc comments omit leading `*` prefixes on each line to make editing and copying prose easier, matching `eslint-config-xo`.
+Leading `*` prefixes are omitted for easier prose editing and copy-paste (same setup as `eslint-config-xo`).
 
 ```ts
 /**
@@ -89,16 +82,13 @@ Sum the provided values.
 
 ### Configured Rules
 
-To align with [`unicorn/no-asterisk-prefix-in-documentation-comments`](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/no-asterisk-prefix-in-documentation-comments.md) (included in `eslint-plugin-unicorn` recommended), `src/eslint/rules/jsdoc.ts` adjusts three rules under `lib/`, `libs/`, and `utils/`:
+To align with [`unicorn/no-asterisk-prefix-in-documentation-comments`](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/no-asterisk-prefix-in-documentation-comments.md) (in `eslint-plugin-unicorn` recommended), `src/eslint/rules/jsdoc.ts` adjusts three rules under `lib/`, `libs/`, and `utils/`:
 
-- `jsdoc/require-asterisk-prefix`: `["warn", "never"]`
-  - Prevents `eslint-plugin-jsdoc` autofix from adding `*`.
-- `jsdoc/check-alignment`: `"off"`
-  - Avoids an autofix loop against `unicorn`.
-- `jsdoc/no-multi-asterisks`: `["warn", { preventAtMiddleLines: false }]`
-  - Avoids flagging `**` inside middle lines.
-
-Leaving `jsdoc/check-alignment` enabled causes an autofix infinite loop:
+| Rule | Setting | Purpose |
+| --- | --- | --- |
+| `jsdoc/require-asterisk-prefix` | `["warn", "never"]` | Prevent autofix from adding `*` |
+| `jsdoc/check-alignment` | `"off"` | Avoid autofix loop with `unicorn` |
+| `jsdoc/no-multi-asterisks` | `["warn", { preventAtMiddleLines: false }]` | Allow `**` in middle lines |
 
 ```text
        unicorn removes *    jsdoc adds space
@@ -111,15 +101,11 @@ Leaving `jsdoc/check-alignment` enabled causes an autofix infinite loop:
 
 ### Rejected Alternatives (JSDoc)
 
-- Disable `unicorn/no-asterisk-prefix-in-documentation-comments` and keep leading `*`
-  - Fits editor `/**` autocomplete, but prose editing and copy-paste ergonomics were prioritized.
+- Disabling `unicorn/no-asterisk-prefix-in-documentation-comments` to keep leading `*` fits editor `/**` autocomplete, but prose editing and copy-paste ergonomics were prioritized.
 
-### Writing Caveats (JSDoc)
+### Caveats and When to Revisit (JSDoc)
 
-- Use `-` instead of `*` for bullet lists inside JSDoc (TypeScript strips leading `* ` as decorative syntax).
-- VS Code hover popups collapse leading indentation, so `@example` snippets render flush left.
-- Avoid leading `**bold**` syntax because it renders inconsistently; use lists or clear phrasing instead.
-
-### When to Revisit (JSDoc)
-
-Re-evaluate allowing leading `*` prefixes if editor autocomplete or VS Code hover rendering friction becomes significant.
+- Use `-` instead of `*` for lists (TypeScript strips leading `* ` as decorative syntax).
+- VS Code hover collapses leading indentation, so `@example` snippets render flush left.
+- Avoid leading `**bold**`; use lists or clear phrasing instead.
+- Revisit: If editor autocomplete or VS Code hover friction becomes significant.

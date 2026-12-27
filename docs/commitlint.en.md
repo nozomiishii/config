@@ -5,13 +5,12 @@ tags:
   - commitlint
 ---
 
-`@nozomiishii/config/commitlint` extends `@commitlint/config-conventional` with four additional rules tailored to GitHub squash merges and Release Please.
+Extends `@commitlint/config-conventional` with four rules for GitHub squash merges and Release Please.
 
 ## Config File
 
-Add this to `commitlint.config.ts`:
-
 ```ts
+// commitlint.config.ts
 export default { extends: ["@nozomiishii/config/commitlint"] };
 ```
 
@@ -19,7 +18,7 @@ export default { extends: ["@nozomiishii/config/commitlint"] };
 
 ### `type-enum`
 
-Allows only `feat`, `fix`, `chore`, and `revert`. Keeps release notes and categories minimal and consistent.
+Allows only `feat`, `fix`, `chore`, and `revert` for minimal categories.
 
 ```text
 OK: feat: add login
@@ -28,7 +27,7 @@ NG: docs: update
 
 ### `scope-empty`
 
-Disallows scopes. Avoids inconsistent scope names in single-package or small repositories.
+Disallows scopes to avoid naming drift in small repositories.
 
 ```text
 OK: fix: typo
@@ -37,7 +36,7 @@ NG: fix(ui): typo
 
 ### `commit-message-ascii-only`
 
-Allows ASCII characters only across header, body, and footer. Standardizes commit messages and PR titles in English.
+Allows ASCII characters only across header, body, footer, and PR titles.
 
 ```text
 OK: chore: update deps
@@ -46,7 +45,7 @@ NG: chore: 依存更新
 
 ### `breaking-change-requires-bang`
 
-Requires `!` for breaking changes. GitHub squash commits collapse footers, so `!` keeps breaking changes visible in the subject.
+Requires `!` because GitHub squash commits collapse footers.
 
 ```text
 OK: feat!: drop v1
@@ -55,9 +54,8 @@ NG: feat: drop v1 (with BREAKING CHANGE: in footer only)
 
 ## Overriding Rules
 
-In monorepos or projects that need scopes, override only the relevant rule in `commitlint.config.ts`:
-
 ```ts
+// Example: allow scopes in a monorepo
 export default {
   extends: ["@nozomiishii/config/commitlint"],
   rules: {

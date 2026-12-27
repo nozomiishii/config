@@ -9,13 +9,22 @@ aliases:
   - lefthookフラグメント
 ---
 
-`@nozomiishii/config` の lefthook 設定（`dist/lefthook/`）は、4 つの小さなフックファイル（フラグメント）と、それらを全部まとめた `recommended.yaml` の 2 層で構成しています。全部まとめて取り込むことも、必要なフックだけ個別に選ぶこともできます。
+`node_modules/@nozomiishii/config/dist/lefthook/` 配下を 2 層構成で提供しています。利用側の `node_modules/.bin/` を呼ぶため、使うフックに対応する CLI を `devDependencies` に入れます。
 
-各フックは利用側の `node_modules/.bin/` にある CLI を直接呼び出すため、使うフックに対応する CLI を `devDependencies` に入れておきます。
+```text
+dist/lefthook/
+├── recommended.yaml                          ← 下の 4 つをすべて読込
+└── hooks/
+    ├── commit-msg/commitlint.yaml
+    ├── post-merge/update-node-modules.yaml
+    ├── pre-commit/remark.yaml
+    └── pre-commit/yaml.yaml
+```
 
 ## 基本設定
 
 ```yaml
+# 全部まとめて使う場合
 assert_lefthook_installed: true
 
 extends:
@@ -33,61 +42,62 @@ pre-push:
       run: pnpm lint
 ```
 
+```yaml
+# 個別フラグメントだけ選ぶ場合
+extends:
+  - node_modules/@nozomiishii/config/dist/lefthook/hooks/commit-msg/commitlint.yaml
+  - node_modules/@nozomiishii/config/dist/lefthook/hooks/pre-commit/yaml.yaml
+```
+
 ## 使えるフラグメント
 
-すべて `node_modules/@nozomiishii/config/dist/lefthook/` の配下にあります。`recommended.yaml` は下の 4 つをすべて読み込みます。
-
-- `hooks/commit-msg/commitlint.yaml`（`commit-msg`）
-  - コミットメッセージを `commitlint` で検査します。
-  - 必要な CLI: `@commitlint/cli`
-- `hooks/post-merge/update-node-modules.yaml`（`post-merge`）
-  - lockfile が変わったら自動で依存を更新します（pnpm・bun・npm・yarn 順）。
-  - 必要な CLI: なし
-- `hooks/pre-commit/remark.yaml`（`pre-commit`）
-  - ステージした `.md` を `remark` で検査します。
-  - 必要な CLI: `remark-cli`
-- `hooks/pre-commit/yaml.yaml`（`pre-commit`）
-  - `.yml` 拡張子の追加を止めて `.yaml` に統一します。
-  - 必要な CLI: なし
+| フラグメント | タイミング | 必要な CLI | やること |
+| --- | --- | --- | --- |
+| `hooks/commit-msg/commitlint.yaml` | `commit-msg` | `@commitlint/cli` | コミットメッセージ検査 |
+| `hooks/post-merge/update-node-modules.yaml` | `post-merge` | なし | lockfile 変更時に依存更新（pnpm・bun・npm・yarn 順） |
+| `hooks/pre-commit/remark.yaml` | `pre-commit` | `remark-cli` | ステージ済み `.md` を検査 |
+| `hooks/pre-commit/yaml.yaml` | `pre-commit` | なし | `.yml` 追加を止め `.yaml` 統一 |
 
 ## 設定を書くときの注意点
 
-Lefthook の仕様（[evilmartians/lefthook#1258](https://github.com/evilmartians/lefthook/issues/1258) 等）により、次の 2 点に気をつけます。
+Lefthook の仕様（[evilmartians/lefthook#1258](https://github.com/evilmartians/lefthook/issues/1258)）による注意点です。
 
-### `extends` のパスは `node_modules/@nozomiishii/config/dist/lefthook/` から書く
+### 相対パスではなく `node_modules/...` から書く
 
-Lefthook はネストした `extends` を辿るときも、基準ディレクトリを利用側のリポジトリルートから動かしません。相対パスで書くと見つからず、エラーも出ずに無視されます。
-
-- NG: `./hooks/commit-msg/commitlint.yaml`
-- NG: `../_shared/common.yaml`
-- OK: `node_modules/@nozomiishii/config/dist/lefthook/hooks/commit-msg/commitlint.yaml`
-
-### `recommended.yaml` と個別フラグメントを同時に書かない
-
-同じファイルが 2 経路から読み込まれると、Lefthook が `possible recursion in extends` でエラーになります。
+ネストした `extends` もリポジトリルート基準で解決され、相対パスはエラーなく無視されます。
 
 ```yaml
-# NG: recommended.yaml の中に commitlint.yaml がすでに含まれている
+# NG
+extends:
+  - ./hooks/commit-msg/commitlint.yaml
+  - ../_shared/common.yaml
+
+# OK
+extends:
+  - node_modules/@nozomiishii/config/dist/lefthook/hooks/commit-msg/commitlint.yaml
+```
+
+### `recommended.yaml` と個別フラグメントを混ぜない
+
+二重読み込みで `possible recursion in extends` になります。どちらか一方にします。
+
+```yaml
+# NG: recommended.yaml に commitlint.yaml が含まれている
 extends:
   - node_modules/@nozomiishii/config/dist/lefthook/recommended.yaml
   - node_modules/@nozomiishii/config/dist/lefthook/hooks/commit-msg/commitlint.yaml
 ```
 
-「`recommended.yaml` を丸ごと使う」か「必要なフラグメントだけ並べる」かのどちらか一方にします。
-
 ## 共有方式の選定理由と見直しのタイミング
 
-Lefthook 公式の共有機能は Git リポジトリを参照する [`remotes`](https://lefthook.dev/configuration/remotes/) であり、npm パッケージ名での `extends`（例: `@nozomiishii/config/lefthook`）は未対応です（[evilmartians/lefthook#1356](https://github.com/evilmartians/lefthook/issues/1356)、追跡 Issue [#3206](https://github.com/nozomiishii/config/issues/3206)）。
+npm パッケージ名での `extends` は未対応（[evilmartians/lefthook#1356](https://github.com/evilmartians/lefthook/issues/1356)、追跡 [#3206](https://github.com/nozomiishii/config/issues/3206)）です。
 
-- 採用: `extends` で `node_modules/...` を直指定する
-  - `package.json` の `@nozomiishii/config` 更新（Renovate）に自動で連動し、オフラインでも再現できます。
-- 見送り: `remotes` で Git リポジトリを直接参照する
-  - Renovate の組み込み manager が未対応のため、更新追従に custom regex manager かブランチ指定での `refetch_frequency` 運用が必要です。
-  - 取得・更新時に Git 通信も必要になります。
+| 方式 | 扱い | 理由 |
+| --- | --- | --- |
+| `extends`（`node_modules/...`） | 採用 | Renovate 更新に自動連動・オフライン再現可 |
+| `remotes`（[公式](https://lefthook.dev/configuration/remotes/)） | 見送り | Renovate 標準非対応（custom regex manager か `refetch_frequency` 運用）・取得時に Git 通信が必要 |
 
 ### 見直しのタイミング
 
-- [evilmartians/lefthook#1356](https://github.com/evilmartians/lefthook/issues/1356) で npm パッケージ経由の解決に対応したとき
+- [evilmartians/lefthook#1356](https://github.com/evilmartians/lefthook/issues/1356) が npm パッケージ解決に対応したとき
 - Renovate が Lefthook の `remotes` を標準サポートしたとき
-
-どちらかが解消したら、`node_modules/...` の直書きから移行を検討します。
