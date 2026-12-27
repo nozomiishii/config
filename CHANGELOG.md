@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.0](https://github.com/nozomiishii/config/compare/v1.2.0...v1.3.0) (2026-12-27)
+
+
+### Features
+
+* bundle msw-storybook-addon and integrate VRT workflow docs ([#3244](https://github.com/nozomiishii/config/issues/3244)) ([54030eb](https://github.com/nozomiishii/config/commit/54030eb39716cffd64d20029aeb3d5dd6f76e1f3))
+
 ## [1.2.0](https://github.com/nozomiishii/config/compare/v1.1.0...v1.2.0) (2026-12-27)
 
 ### Features
