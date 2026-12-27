@@ -13,6 +13,8 @@ export default {
     "*.mdx",
     // Claude Code がフォーマットを上書きするため
     "**/.claude/settings.json",
+    // mise lock が生成するロックファイルを書き換えるとハッシュ検証が壊れるため
+    "**/.mise/locks/**",
   ],
 
   sortPackageJson: {
