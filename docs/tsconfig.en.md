@@ -6,25 +6,25 @@ tags:
   - tsconfig
 ---
 
-Guide to choosing among the five presets in `src/tsconfig/` and the reasoning behind each compiler option. One-line explanations live as comments inside the JSON files.
+How to choose among the five presets in `src/tsconfig/` and why each option is set (one-line comments live in the JSON files).
 
 ```text
 tsconfig.json (base)
 ├─ /tsc             (emit JS with tsc)
-├─ /lib             (publish .d.ts declarations)
+├─ /lib             (publish .d.ts)
 ├─ /nextjs          (Next.js)
 └─ /tanstack-start  (TanStack Start)
 ```
 
 ## Choosing a Preset
 
-| Use Case | `extends` Value | Key Differences from base |
-| --- | --- | --- |
-| Bundled projects (tsdown, Vite, esbuild) | `@nozomiishii/config/tsconfig` (alias `/base`) | Typecheck only (`noEmit: true`), `module: "preserve"` |
-| Emit JS directly with `tsc` | `@nozomiishii/config/tsconfig/tsc` | `module: "NodeNext"`, `noEmit: false`, `outDir`, `sourceMap` |
-| Libraries publishing `.d.ts` | `@nozomiishii/config/tsconfig/lib` | `declaration`, `isolatedDeclarations`, `allowJs: false` |
-| Next.js apps | `@nozomiishii/config/tsconfig/nextjs` | `jsx: "react-jsx"`, DOM libs, Next.js plugin |
-| TanStack Start (Vite) apps | `@nozomiishii/config/tsconfig/tanstack-start` | `jsx: "react-jsx"`, DOM libs, `vite/client`, `verbatimModuleSyntax: false` |
+| Preset | Use Case |
+| --- | --- |
+| `@nozomiishii/config/tsconfig` (alias `/base`) | Bundlers (tsdown, Vite, esbuild) |
+| `@nozomiishii/config/tsconfig/tsc` | Emit JS with `tsc` |
+| `@nozomiishii/config/tsconfig/lib` | Libraries publishing `.d.ts` |
+| `@nozomiishii/config/tsconfig/nextjs` | Next.js apps |
+| `@nozomiishii/config/tsconfig/tanstack-start` | TanStack Start (Vite) apps |
 
 ```json
 {
@@ -37,94 +37,99 @@ tsconfig.json (base)
 
 ## Shared Assumptions
 
-- Targets TypeScript 6.0+.
-  - `strict` and `noUncheckedSideEffectImports` default to `true` in TS 6.0 and are not repeated ([TS 6.0 release notes](https://devblogs.microsoft.com/typescript/announcing-typescript-6-0/), `exactOptionalPropertyTypes` bug [microsoft/TypeScript#63232](https://github.com/microsoft/TypeScript/issues/63232) fixed in 6.0.3).
-  - Because `noUncheckedSideEffectImports` is enabled, add `declare module "*.css";` in projects that import CSS side effects directly ([reference](https://www.typescriptlang.org/tsconfig/#noUncheckedSideEffectImports)).
-- `tsc` is typecheck-only (`noEmit: true`) by default.
-  - JS emit is delegated to bundlers; only `/tsc` and `/lib` override `noEmit: false`.
-  - Because `noEmit: false` cannot be combined with `allowImportingTsExtensions: true`, `/tsc` and `/lib` reset `allowImportingTsExtensions: false`.
+- Targets TypeScript 6.0+ (`strict` and `noUncheckedSideEffectImports` default to `true` and are omitted; [TS 6.0 release notes](https://devblogs.microsoft.com/typescript/announcing-typescript-6-0/), `exactOptionalPropertyTypes` bug [microsoft/TypeScript#63232](https://github.com/microsoft/TypeScript/issues/63232) fixed in 6.0.3)
+- Add `declare module "*.css";` when importing CSS side effects directly ([reference](https://www.typescriptlang.org/tsconfig/#noUncheckedSideEffectImports))
+- Typecheck-only (`noEmit: true`) by default; only `/tsc` and `/lib` flip `noEmit: false` and `allowImportingTsExtensions: false`
 
 ## Base (`tsconfig.json`) Design
 
-Foundation inherited by every other preset.
-
 ### Module Resolution and Transpilation
 
-| Option | Value | Reason |
-| --- | --- | --- |
-| `module` | `"preserve"` | Leaves imports/exports intact and implies `moduleResolution: "bundler"` ([reference](https://www.typescriptlang.org/tsconfig/module.html#preserve)) |
-| `noEmit` | `true` | Keeps `tsc` for type checking and delegates emit to bundlers |
-| `allowImportingTsExtensions` | `true` | Allows `.ts` relative imports needed by native Node ESM configs such as Vite (extensionless imports remain valid; [Vite#21546](https://github.com/vitejs/vite/issues/21546), [Vite#22850](https://github.com/vitejs/vite/pull/22850)) |
-| `esModuleInterop`, `allowJs`, `resolveJsonModule` | `true` | Allows importing CommonJS, `.js`, and `.json` out of the box (`/lib` disables `allowJs`) |
-| `forceConsistentCasingInFileNames` | `true` | Prevents filename casing mismatches between macOS and Linux CI |
-| `moduleDetection` | `"force"` | Treats every file as a module to avoid global variable collisions ([guide](https://www.totaltypescript.com/cannot-redeclare-block-scoped-variable)) |
-| `isolatedModules` | `true` | Allows only syntax safe for single-file transpilers (tsdown, Vite, esbuild) |
-| `verbatimModuleSyntax` | `true` | Enforces explicit `import type` / `export type` so dead imports are not left behind |
-| `erasableSyntaxOnly` | `true` | Disallows non-erasable syntax such as `enum` or runtime `namespace` for native Node TS execution and `tsgo` ([TS 5.8 release notes](https://devblogs.microsoft.com/typescript/announcing-typescript-5-8/)) |
+- `module: "preserve"`: implies `moduleResolution: "bundler"` ([reference](https://www.typescriptlang.org/tsconfig/module.html#preserve))
+- `noEmit: true`: leave JS emit to bundlers
+- `allowImportingTsExtensions: true`: allow `.ts` relative imports for Vite configs; extensionless imports stay valid ([Vite#21546](https://github.com/vitejs/vite/issues/21546), [Vite#22850](https://github.com/vitejs/vite/pull/22850))
+- `esModuleInterop`, `allowJs`, `resolveJsonModule: true`: CJS / `.js` / `.json` imports (`/lib` sets `allowJs: false`)
+- `forceConsistentCasingInFileNames: true`: prevent macOS vs Linux CI casing bugs
+- `moduleDetection: "force"`: treat every file as a module to avoid global collisions ([guide](https://www.totaltypescript.com/cannot-redeclare-block-scoped-variable))
+- `isolatedModules: true`: restrict to syntax safe for single-file transpilers
+- `verbatimModuleSyntax: true`: require explicit `import type` / `export type`
+- `erasableSyntaxOnly: true`: forbid `enum` etc. for native Node TS and `tsgo` ([TS 5.8](https://devblogs.microsoft.com/typescript/announcing-typescript-5-8/))
 
 ### Strictness and Speed
 
-| Option | Value | Reason |
-| --- | --- | --- |
-| `noUncheckedIndexedAccess` | `true` | Extra safety beyond `strict`; includes `undefined` on array/object index reads |
-| `exactOptionalPropertyTypes` | `true` | Extra safety beyond `strict`; disallows explicitly passing `undefined` to `x?: T` |
-| `noImplicitOverride` | `true` | Requires explicit `override` on overridden class methods |
-| `skipLibCheck` | `true` | Skips re-checking `.d.ts` files inside `node_modules` for faster checks ([video](https://www.youtube.com/watch?v=zu-EgnbmcLY)) |
+- `noUncheckedIndexedAccess: true`: extra check beyond `strict`; include `undefined` on index reads
+- `exactOptionalPropertyTypes: true`: extra check beyond `strict`; forbid passing `undefined` explicitly to `x?: T`
+- `noImplicitOverride: true`: require `override` on overridden methods
+- `skipLibCheck: true`: skip re-checking `node_modules` `.d.ts` files ([video](https://www.youtube.com/watch?v=zu-EgnbmcLY))
 
 ### Target Runtime and Standard Library
 
-| Option | Value | Reason |
-| --- | --- | --- |
-| `target` | `"ES2025"` | Enables Iterator helpers, Set methods, and `Promise.try` supported in Node 22+ and modern browsers ([Node Target Mapping](https://github.com/microsoft/TypeScript/wiki/Node-Target-Mapping)) |
-| `lib` | `["ES2025", "ESNext.Disposable"]` | Avoids pulling unfinished `ESNext` APIs (such as Temporal) while adding `using` / `await using` types usable in Node 24+ ([MDN](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Symbol/dispose), [caniuse](https://caniuse.com/wf-explicit-resource-management); note Safari lacks support in browser code) |
+- `target: "ES2025"`: Iterator helpers, Set methods, and `Promise.try` for Node 22+ and modern browsers ([Node Target Mapping](https://github.com/microsoft/TypeScript/wiki/Node-Target-Mapping))
+- `lib: ["ES2025", "ESNext.Disposable"]`: skip unfinished `ESNext` APIs while adding Node 24+ `using` / `await using` types ([MDN](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Symbol/dispose), [caniuse](https://caniuse.com/wf-explicit-resource-management); Safari lacks support in browser code)
 
 ## Variant Differences
 
+Each snippet shows the `compilerOptions` overrides.
+
 ### `/tsc` (`tsconfig.tsc.json`)
 
-For Node / CLI projects emitting JavaScript directly with `tsc`.
+```jsonc
+{
+  "moduleResolution": "NodeNext",
+  "module": "NodeNext",
+  "noEmit": false,
+  "allowImportingTsExtensions": false, // incompatible with noEmit: false
+  "outDir": "${configDir}/dist",
+  "sourceMap": true
+}
+```
 
-| Option | Value | Reason |
-| --- | --- | --- |
-| `module`, `moduleResolution` | `"NodeNext"` | Switches from bundler-oriented `preserve` to Node ESM emit |
-| `noEmit` | `false` | Enables emitting JavaScript files |
-| `allowImportingTsExtensions` | `false` | Disabled because `tsc` rejects it when `noEmit: false` |
-| `outDir`, `sourceMap` | `"${configDir}/dist"`, `true` | Emits into `dist` alongside source maps for debugging |
+Emits Node ESM directly with `tsc`.
 
 ### `/lib` (`tsconfig.lib.json`)
 
-For libraries publishing `.d.ts` type declarations.
+```jsonc
+{
+  "noEmit": false,
+  "allowImportingTsExtensions": false,
+  "declaration": true,
+  "isolatedDeclarations": true, // requires explicit types on exports
+  "allowJs": false,             // incompatible with isolatedDeclarations (TS5053)
+  "outDir": "${configDir}/dist"
+}
+```
 
-| Option | Value | Reason |
-| --- | --- | --- |
-| `noEmit`, `allowImportingTsExtensions` | `false` | Enables declaration emit without triggering `tsc` conflicts |
-| `declaration` | `true` | Generates `.d.ts` declaration files |
-| `isolatedDeclarations` | `true` | Lets tools such as tsdown emit `.d.ts` files in parallel (requires explicit types on exports; [reference](https://www.typescriptlang.org/tsconfig/isolatedDeclarations.html)) |
-| `allowJs` | `false` | Overrides base because `isolatedDeclarations` and `allowJs: true` conflict (TS5053) |
-| `outDir` | `"${configDir}/dist"` | Emits into `dist` |
-
-- Caveat: This repository runs `tsc` against the base preset, so `/lib`-only regressions are not caught automatically in CI.
+For libraries emitting `.d.ts` in parallel with tools like tsdown ([`isolatedDeclarations` reference](https://www.typescriptlang.org/tsconfig/isolatedDeclarations.html)). This repo runs `tsc` on the base preset, so `/lib`-only regressions are not caught automatically in CI.
 
 ### `/nextjs` (`tsconfig.nextjs.json`)
 
-For Next.js applications.
+```jsonc
+{
+  "incremental": true,           // speed up checks with .tsbuildinfo
+  "moduleResolution": "Bundler",
+  "module": "ESNext",
+  "jsx": "react-jsx",            // required by Next.js
+  "lib": ["dom", "ESNext"],      // dom.iterable merged into dom in TS 6.0
+  "plugins": [{ "name": "next" }]
+}
+```
 
-| Option | Value | Reason |
-| --- | --- | --- |
-| `incremental` | `true` | Speeds up repeated type checks with `.tsbuildinfo` |
-| `module`, `moduleResolution` | `"ESNext"`, `"Bundler"` | Matches Next.js official recommendations |
-| `jsx` | `"react-jsx"` | Required by Next.js for the React automatic runtime ([Next.js writeConfigurationDefaults.ts](https://github.com/vercel/next.js/blob/canary/packages/next/src/lib/typescript/writeConfigurationDefaults.ts)) |
-| `lib` | `["dom", "ESNext"]` | Matches Next.js defaults (`dom.iterable` is merged into `dom` in TS 6.0; [comparison gist](https://gist.github.com/privatenumber/3d2e80da28f84ee30b77d53e1693378f)) |
-| `plugins` | `[{ "name": "next" }]` | Enables Next.js editor type-checking plugin |
+Matches Next.js defaults ([writeConfigurationDefaults.ts](https://github.com/vercel/next.js/blob/canary/packages/next/src/lib/typescript/writeConfigurationDefaults.ts), [comparison gist](https://gist.github.com/privatenumber/3d2e80da28f84ee30b77d53e1693378f)).
 
 ### `/tanstack-start` (`tsconfig.tanstack-start.json`)
 
-For TanStack Start (Vite) applications, aligned with the [official build-from-scratch guide](https://tanstack.com/start/latest/docs/framework/react/build-from-scratch).
+```jsonc
+{
+  "moduleResolution": "Bundler",
+  "module": "ESNext",
+  "verbatimModuleSyntax": false, // avoid pulling server modules into client bundles
+  "jsx": "react-jsx",
+  "lib": ["DOM", "DOM.Iterable", "ES2025", "ESNext.Disposable"],
+  "types": ["vite/client"]
+}
+```
 
-| Option | Value | Reason |
-| --- | --- | --- |
-| `module`, `moduleResolution` | `"ESNext"`, `"Bundler"` | Matches TanStack Start / Vite recommendations (`target` inherits `ES2025`, satisfying the `ES2022` minimum; Vite controls emit target; [Vite TypeScript](https://vite.dev/guide/features.html#typescript)) |
-| `jsx` | `"react-jsx"` | Enables the React automatic runtime |
-| `verbatimModuleSyntax` | `false` | Follows official guidance to avoid pulling server modules into client bundles |
-| `lib` | `["DOM", "DOM.Iterable", "ES2025", "ESNext.Disposable"]` | Adds DOM types while preserving base `ES2025` and `ESNext.Disposable` (used for `await using` in Playwright, etc.) |
-| `types` | `["vite/client"]` | Enables asset import and `import.meta.env` types ([Vite client types](https://vite.dev/guide/features.html#client-types)) |
+Aligned with the [official build-from-scratch guide](https://tanstack.com/start/latest/docs/framework/react/build-from-scratch).
+
+- `target` inherits `ES2025`, satisfying `ES2022` minimum ([Vite](https://vite.dev/guide/features.html#typescript) controls emit target)
+- Re-declares base `ES2025` and `ESNext.Disposable` (for `await using`, e.g. Playwright) because `lib` overrides replace base; `types: ["vite/client"]` adds asset and `import.meta.env` types ([Vite client types](https://vite.dev/guide/features.html#client-types))

@@ -10,20 +10,24 @@ aliases:
   - getting-started
 ---
 
+```text
+[1] 必要な CLI だけ導入 → [2] 設定ファイル配置 → [3] scripts / mise 追加 → [4] 検査コマンド確認
+```
+
 ## 使うツールと CLI を選ぶ
 
-`@nozomiishii/config` に加えて、使う設定に対応する CLI だけを導入します（`lefthook` は `mise.toml` の `[tools]`、それ以外は `devDependencies`）。不要な CLI を入れる必要はありません。
+`lefthook` は `mise.toml` の `[tools]`、それ以外は `devDependencies` に入れます。
 
-| 設定 | 追加する CLI | 導入する目安 |
+| 設定 | 追加する CLI | 目安 |
 | --- | --- | --- |
-| commitlint | `@commitlint/cli`（`devDependencies`） | コミットメッセージを検査したい |
-| ESLint | `eslint`・`typescript`（`devDependencies`） | JS / TS のコードがある |
-| lefthook | `lefthook`（`mise.toml` の `[tools]`） | Git hook を自動で動かしたい |
-| oxfmt | `oxfmt`（`devDependencies`） | コードや設定ファイルを整形したい |
-| remark | `remark-cli`（`devDependencies`） | Markdown の書式を検査したい |
-| Storybook | `storybook`・フレームワーク（例: `@storybook/tanstack-react`）（`devDependencies`） | UI カタログ・Storybook を使いたい |
-| TSConfig | `typescript`（`devDependencies`） | TypeScript を使っている |
-| Vitest（Storybook VRT） | `vitest`・`@vitest/browser-playwright`・`playwright`（`devDependencies`） | Storybook の VRT・A11y 自動テストを回したい |
+| commitlint | `@commitlint/cli` | コミットメッセージ検査 |
+| ESLint | `eslint`・`typescript` | JS / TS のコードがある |
+| lefthook | `lefthook`（`mise.toml`） | Git hook の自動実行 |
+| oxfmt | `oxfmt` | コード・設定の整形 |
+| remark | `remark-cli` | Markdown の書式検査 |
+| Storybook | `storybook`・フレームワーク（例: `@storybook/tanstack-react`） | UI カタログ |
+| TSConfig | `typescript` | TypeScript を使用 |
+| Vitest（VRT） | `vitest`・`@vitest/browser-playwright`・`playwright` | Storybook VRT・A11y テスト |
 
 ```bash
 # 例: 全ツールを入れる場合
@@ -33,16 +37,14 @@ mise use lefthook
 
 ## AI エージェントで導入する
 
-リポジトリの構成に合わせて必要なツールと設定ファイルだけを導入できる Agent Skill（[skills/nozomiishii-config-setup/SKILL.md](https://github.com/nozomiishii/config/blob/main/skills/nozomiishii-config-setup/SKILL.md)）を同梱しています。
-
-AI コーディングアプリのチャット欄へ下のプロンプトを貼ると、そのまま導入まで実行できます。
+[導入スキル（nozomiishii-config-setup）](https://github.com/nozomiishii/config/blob/main/skills/nozomiishii-config-setup/SKILL.md) を使うと、構成に合う設定だけ自動で配置できます。チャット欄へそのまま貼って実行できます。
 
 ```text
 このリポジトリに @nozomiishii/config を導入してください。
 https://github.com/nozomiishii/config/blob/main/skills/nozomiishii-config-setup/SKILL.md の手順に従って、このリポジトリの構成に合うツールと設定ファイルを選び、インストール・設定ファイル配置・package.json scripts 追加・動作確認まで行ってください。
 ```
 
-複数のリポジトリで繰り返し使う場合は、グローバルへスキル登録しておくと `/nozomiishii-config-setup` などで呼べます。
+繰り返し使う場合はグローバル登録します（`/nozomiishii-config-setup` で呼べます）。
 
 ```bash
 npx skills add nozomiishii/config --skill nozomiishii-config-setup -g
@@ -50,7 +52,7 @@ npx skills add nozomiishii/config --skill nozomiishii-config-setup -g
 
 ## `package.json` の推奨スクリプト
 
-導入したツールに対応するコマンドだけを `scripts` へ追加します。
+導入したツールに対応する行だけ追加します。
 
 ```json
 {
@@ -71,11 +73,11 @@ npx skills add nozomiishii/config --skill nozomiishii-config-setup -g
 }
 ```
 
-`.remarkignore` を使う場合やルートに `.gitignore` が無い場合は `--ignore-path .gitignore` を外します。`.remarkignore` を使うときは、除外したい `.gitignore` のパターンも `.remarkignore` へ移します。詳細は [remark](/ja/docs/remark) を参照してください。
+`.remarkignore` を使う場合やルートに `.gitignore` が無い場合は `--ignore-path .gitignore` を外します（`.remarkignore` 使用時は `.gitignore` の必要パターンも移します。詳細は [remark](/ja/docs/remark)）。
 
 ## `mise.toml` にセットアップタスクを足す
 
-`lefthook` を導入した場合は、`mise.toml` の `[tasks.setup]` に `lefthook install` を含めます。
+`lefthook` を使う場合は `[tasks.setup]` に `lefthook install` を含めます。
 
 ```toml
 [tasks.setup]
@@ -89,9 +91,9 @@ lefthook install
 
 ## 完了の目安
 
-- `lefthook` を導入した場合は `mise run setup`（`lefthook install`）が成功している。
-- 導入したツールの検査コマンド（`pnpm format`・`pnpm lint`・`pnpm lint:md`・`pnpm tsc`・`pnpm exec commitlint --last`）がすべてエラーなく通っている。
-- Storybook / Vitest を導入した場合は `pnpm storybook:build` と `pnpm test --project storybook` が成功している。
+- `mise run setup`（`lefthook` 導入時）が通る
+- 導入ツールの検査（`pnpm format`・`pnpm lint`・`pnpm lint:md`・`pnpm tsc`・`pnpm exec commitlint --last`）が通る
+- `pnpm storybook:build` と `pnpm test --project storybook`（Storybook / Vitest 導入時）が通る
 
 ## 関連ドキュメント
 

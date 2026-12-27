@@ -5,30 +5,57 @@ tags:
   - commitlint
 ---
 
-`@nozomiishii/config/commitlint` extends `@commitlint/config-conventional` with four additional rules tailored to GitHub squash merges and Release Please.
+Extends `@commitlint/config-conventional` with four rules for GitHub squash merges and Release Please.
 
 ## Config File
 
-Add this to `commitlint.config.ts`:
-
 ```ts
+// commitlint.config.ts
 export default { extends: ["@nozomiishii/config/commitlint"] };
 ```
 
 ## Default Rules
 
-| Rule | Behavior | Example (OK / NG) | Reason |
-| --- | --- | --- | --- |
-| `type-enum` | Allows only `feat`, `fix`, `chore`, and `revert` | OK: `feat: add login` / NG: `docs: update` | Keeps release notes and categories minimal and consistent |
-| `scope-empty` | Disallows scopes | OK: `fix: typo` / NG: `fix(ui): typo` | Avoids inconsistent scope names in single-package or small repos |
-| `commit-message-ascii-only` | Allows ASCII characters only across header, body, and footer | OK: `chore: update deps` / NG: `chore: 依存更新` | Standardizes commit messages and PR titles in English |
-| `breaking-change-requires-bang` | Requires `!` for breaking changes | OK: `feat!: drop v1` / NG: `BREAKING CHANGE:` only | GitHub squash commits collapse footers so `!` keeps breaking changes visible |
+### `type-enum`
+
+Allows only `feat`, `fix`, `chore`, and `revert` for minimal categories.
+
+```text
+OK: feat: add login
+NG: docs: update
+```
+
+### `scope-empty`
+
+Disallows scopes to avoid naming drift in small repositories.
+
+```text
+OK: fix: typo
+NG: fix(ui): typo
+```
+
+### `commit-message-ascii-only`
+
+Allows ASCII characters only across header, body, footer, and PR titles.
+
+```text
+OK: chore: update deps
+NG: chore: 依存更新
+```
+
+### `breaking-change-requires-bang`
+
+Requires `!` because GitHub squash commits collapse footers.
+
+```text
+OK: feat!: drop v1
+NG: feat: drop v1 (with BREAKING CHANGE: in footer only)
+```
 
 ## Overriding Rules
 
-In monorepos or projects that need scopes, override only the relevant rule in `commitlint.config.ts`:
-
 ```ts
+// Example: allow scopes in a monorepo
 export default {
   extends: ["@nozomiishii/config/commitlint"],
   rules: {

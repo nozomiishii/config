@@ -9,19 +9,17 @@ aliases:
   - sortPackageJson
 ---
 
-`@nozomiishii/config/oxfmt` は [Oxfmt](https://oxc.rs/docs/guide/usage/formatter/config-file-reference) 向けの共有フォーマッタ設定です。
+[Oxfmt](https://oxc.rs/docs/guide/usage/formatter/config-file-reference) 向けの共有フォーマッタ設定です。
 
 ## 設定ファイル
 
-`oxfmt.config.ts` に次の 1 行を置きます。
-
 ```ts
+// oxfmt.config.ts
 export { default } from "@nozomiishii/config/oxfmt";
 ```
 
-設定を上書きする場合は `defineConfig` で展開します。
-
 ```ts
+// 上書きする場合
 import config from "@nozomiishii/config/oxfmt";
 import { defineConfig } from "oxfmt";
 
@@ -32,9 +30,24 @@ export default defineConfig({
 
 ## 含まれる設定
 
-| オプション | 値 | 理由 |
-| --- | --- | --- |
-| `ignorePatterns` | `"**/routeTree.gen.ts"` | TanStack Router が route 変更のたびに自動生成・上書きするため |
-| `ignorePatterns` | `"*.md"`・`"*.mdx"` | Markdown の検査は `remark` で行うため（[remark](/ja/docs/remark)） |
-| `ignorePatterns` | `"**/.claude/settings.json"` | Claude Code がフォーマットを上書きするため |
-| `sortPackageJson` | `{ sortScripts: true }` | `package.json` のキーと `scripts` をアルファベット順に揃えるため |
+```ts
+import type { OxfmtConfig } from "oxfmt";
+
+export default {
+  ignorePatterns: [
+    // TanStack Router が route 変更のたびに自動生成・上書きするため
+    "**/routeTree.gen.ts",
+    // Markdown の検査は remark で行うため
+    "*.md",
+    "*.mdx",
+    // Claude Code がフォーマットを上書きするため
+    "**/.claude/settings.json",
+  ],
+  sortPackageJson: {
+    // package.json のキーと scripts をアルファベット順に整列する
+    sortScripts: true,
+  },
+} satisfies OxfmtConfig;
+```
+
+Markdown 検査の詳細は [remark](/ja/docs/remark) を参照してください。
