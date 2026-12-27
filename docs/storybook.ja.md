@@ -1,23 +1,27 @@
 ---
 title: "Storybook・Vitest"
-description: "Storybook・Vitest ブラウザ VRT・アクセシビリティ自動検査のベース設定 subpath、設計のポイント、同梱 reusable workflow をまとめています。"
+description: "Storybook・Vitest ブラウザ VRT・A11y 自動検査・MSW のベース設定 subpath、VRT の運用フロー、設計のポイント、同梱 reusable workflow をまとめています。"
 tags:
   - storybook
   - vitest
   - vrt
   - a11y
+  - msw
   - github-actions
 aliases:
   - Storybook と VRT の設定
+  - Storybook と VRT
   - baseMain
   - basePreview
   - storybookProject
+  - toMatchScreenshot
+  - -screenshots
   - storybook-test.yaml
   - storybook-preview.yaml
   - storybook-deploy.yaml
 ---
 
-Storybook・Vitest ブラウザ VRT・A11y 自動検査の共通設定を subpath で提供します。公式 API（`defineMain`・`definePreview`・`mergeConfig`）でそのまま展開して使います。
+Storybook・Vitest ブラウザ VRT・A11y 自動検査・MSW モックの共通設定を subpath で提供します。公式 API（`defineMain`・`definePreview`・`mergeConfig`）でそのまま展開して使います。
 
 ```text
 利用側リポジトリ
@@ -27,14 +31,14 @@ Storybook・Vitest ブラウザ VRT・A11y 自動検査の共通設定を subpat
 │   ├── manager.ts       ← @nozomiishii/config/storybook/manager
 │   └── vitest.setup.ts  ← @nozomiishii/config/storybook/vitest.setup
 ├── vitest.config.ts     ← @nozomiishii/config/vitest
-└── pnpm-workspace.yaml  ← publicHoistPattern: ["*storybook*"]
+└── pnpm-workspace.yaml  ← publicHoistPattern: ["*storybook*", "msw"]
 ```
 
 ## 基本セットアップ
 
 ### `.storybook/main.ts`
 
-同梱アドオン 4 件・`disableTelemetry`・`disableWhatsNewNotifications`・既定の `stories` を展開します。
+同梱アドオン 4 件・テレメトリ無効化・既定の `stories`・`msw/vite`（`mode: "worker-only"`）の `viteFinal` を展開します。
 
 ```ts
 import { baseMain } from "@nozomiishii/config/storybook/main";
@@ -48,7 +52,7 @@ export default defineMain({
 
 ### `.storybook/preview.tsx`
 
-共通アドオン 3 件・`MockDate` 固定（`2000-01-01T00:00:00.000Z`）・`a11y.test: "error"`・`controls` / `docs` / `layout` 既定値を展開します。
+共通アドオン 4 件（`addon-a11y`・`addon-docs`・`msw-storybook-addon`・`storybook-addon-pseudo-states`）・`MockDate` 固定（`2000-01-01T00:00:00.000Z`）・`a11y.test: "error"`・`controls` / `docs` / `layout` 既定値を展開します。
 
 ```tsx
 import { basePreview } from "@nozomiishii/config/storybook/preview";
@@ -116,27 +120,67 @@ export default defineConfig({
 
 ### `pnpm-workspace.yaml`
 
-同梱アドオンを利用側へ巻き上げて解決するため設定します。
+同梱アドオンと `msw` を利用側へ巻き上げて解決します。
 
 ```yaml
 publicHoistPattern:
   - "*storybook*"
+  - "msw"
 ```
+
+## VRT の運用フロー
+
+基準画像の更新は CI（[storybook-test.yaml](https://github.com/nozomiishii/config/blob/main/.github/workflows/storybook-test.yaml)）に任せ、手元では GitHub の `Files changed` で Before / After を確認します。
+
+```mermaid
+flowchart TD
+  push["PR push"] --> run["Vitest (--update) で全 story を検証"]
+  run --> err{"エラー / play 失敗 / A11y 違反あり？"}
+  err -- "あり" --> fail["画像を保存せず CI 失敗"]
+  err -- "なし" --> diff{"-screenshots/*.png に差分あり？"}
+  diff -- "なし" --> pass["追加 commit なしで完了 (Renovate は自動マージ)"]
+  diff -- "あり" --> bot["bot が PNG を自動 commit・push (Renovate は自動マージ停止)"]
+  bot --> rerun["後続 CI が差分 0 で完了"]
+  rerun --> merge["Files changed を確認して Merge"]
+```
+
+### 普段の手順
+
+- PR で見た目を変えたとき・story を足したときは、そのまま push して CI に基準画像を更新させます。
+  - 意図した変更ならそのままマージし、崩れていればコードを直して push し直します。
+  - 画像が自動 commit された PR へ続けて push する前に `git pull --rebase` を実行します。
+- story を削除・リネームしたときは、不要になった `-screenshots/` 配下の PNG も一緒に削除します。
+
+### ローカル実行
+
+```bash
+# Storybook を起動
+pnpm storybook:dev
+
+# 全 story の A11y 検査と既存基準画像との比較
+pnpm test --project storybook
+
+# ローカルで基準画像を更新（普段は CI の自動更新に任せる）
+pnpm test --project storybook --update
+```
+
+- OS 差（フォント・スクロールバー幅など）で基準画像がわずかにずれることがあるため、基準画像の更新は原則 CI に任せます。
 
 ## 設計のポイント
 
 ### アドオンと依存の分け方
 
-- 同梱アドオンは副作用のない 4 件だけ（`dependencies`）
-  - `@storybook/addon-a11y`・`@storybook/addon-docs`・`@storybook/addon-vitest`・`storybook-addon-pseudo-states`
+- 共通アドオンは `@nozomiishii/config` の `dependencies` に同梱します。
+  - `@storybook/addon-a11y`・`@storybook/addon-docs`・`@storybook/addon-vitest`・`storybook-addon-pseudo-states`・`msw-storybook-addon`（+ `msw`）
   - 本体統合済み機能（Controls・Actions・Viewport・Backgrounds・Test）は足しません。
-  - `mockServiceWorker.js` が必要な `msw-storybook-addon` や Figma 連携向けの `@storybook/addon-designs` など、個別準備が要るものは利用側で入れます。
-- `@vitest/browser-playwright` は利用側の `peerDependencies`
+  - `baseMain.viteFinal` の `msw({ mode: "worker-only" })` で `mockServiceWorker.js` を配信・出力するため、利用側の `msw init` は不要です。
+  - 外部トークンが要る `@storybook/addon-designs` など個別準備が必要なものだけ利用側で入れます。
+- `@vitest/browser-playwright` は利用側の `peerDependencies` とします。
   - `vitest` のパッチ版まで厳密一致が必要なため、利用側で `provider: playwright` を渡して組管理します。
 
 ### 拡張時の注意点
 
-- `basePreview` はネストした `parameters` を展開して上書きする
+- `basePreview` の `parameters` を上書きするときはネストも展開します。
 
 ```ts
 // NG: 浅いスプレッドで a11y.test: "error" 等が消える
@@ -155,14 +199,16 @@ definePreview({
 });
 ```
 
-- 配列を差し替えるときは `mergeConfig` を使わない
+- `baseMain.viteFinal` を拡張するときは `baseMain.viteFinal(config)` を呼びます。
+  - そのまま上書きすると `msw/vite` が外れて `mockServiceWorker.js` が 404 になります。
+- 配列を差し替えるときは `mergeConfig` を使いません。
   - `mergeConfig` は配列を結合するため、`test.browser.instances` の置き換えはオブジェクト展開で書きます。
-- `basePreview` の `satisfies` には `Renderer & { csf4: true }` を含める
-  - Storybook 11 では `TRenderer["csf4"] extends true` が無いと `layout`・`a11y.test`・`docs.toc`・`docs.canvas.sourceState` が `string` / `boolean` へ広がり型エラーになります。
+- `basePreview` の `satisfies` には `Renderer & { csf4: true }` を含めます。
+  - Storybook 11 では `TRenderer["csf4"] extends true` が無いと `layout` や `a11y.test` の型が広がり型エラーになります。
 
 ### A11y と VRT の既定値
 
-- `a11y.test` の既定値は `"error"`（全 story で `axe-core` 違反を自動検知）
+- `a11y.test` の既定値は `"error"` で、全 story の `axe-core` 違反を自動で落とします。
 
 ```tsx
 // 例外的に許容したい story だけ上書き
@@ -171,9 +217,11 @@ export const Legacy = meta.story({
 });
 ```
 
-- `test.api.allowWrite: true` を明示する
-  - `@storybook/addon-vitest` 11.1 以降は既定が `false` のため、無いと Vitest 5 で基準画像を保存できません。
-- 基準画像は `-screenshots/` に置く（先頭 `-` で TanStack Router のルート認識から自動除外）
+- `test.api.allowWrite: true` を明示します。
+  - `@storybook/addon-vitest` 11.1 以降は既定が `false` のため、無いと基準画像を保存できません。
+- `threshold: 0.2` で一致した PNG は書き換えず、失敗時（`state === "fail"`）は撮影をスキップします。
+  - ノイズ差分や壊れた DOM の保存を防ぎます。
+- 基準画像は `-screenshots/` に置きます（先頭 `-` で TanStack Router のルート認識から自動除外）。
 
 ```text
 src/routes/
@@ -181,6 +229,12 @@ src/routes/
 └── -screenshots/
     └── button.Primary.png
 ```
+
+- 自動 commit の push には GitHub App（`nozomiishii-ci`）のトークンを使います。
+  - 標準の `GITHUB_TOKEN` では後続 CI が起動せず required チェックが止まるためです。
+  - Renovate PR では差分があるときだけ bot commit が積まれ、自動で `automerge` が止まります。
+- CD で本番アプリと Storybook を同じワークフローから配信するときは、job 単位で `concurrency` group を分けます。
+  - Storybook ビルドの完了を本番アプリ配信が待たずに済むようにするためです（Storybook 側は `cancel-in-progress: true`）。
 
 ## 同梱する reusable workflow
 

@@ -1,15 +1,16 @@
 ---
 title: "Storybook & Vitest"
-description: "Subpath exports, design rationale, and bundled reusable workflows for Storybook, Vitest browser VRT, and automated accessibility checks."
+description: "Subpath exports, VRT workflow, design rationale, and bundled reusable workflows for Storybook, Vitest browser VRT, a11y checks, and MSW."
 tags:
   - storybook
   - vitest
   - vrt
   - a11y
+  - msw
   - github-actions
 ---
 
-Shared base configs for Storybook, Vitest browser VRT, and a11y checks exposed as subpaths. Extend them directly with official APIs (`defineMain`, `definePreview`, `mergeConfig`).
+Shared base configs for Storybook, Vitest browser VRT, a11y checks, and MSW mocking exposed as subpaths. Extend them directly with official APIs (`defineMain`, `definePreview`, `mergeConfig`).
 
 ```text
 Consumer repository
@@ -19,14 +20,14 @@ Consumer repository
 │   ├── manager.ts       ← @nozomiishii/config/storybook/manager
 │   └── vitest.setup.ts  ← @nozomiishii/config/storybook/vitest.setup
 ├── vitest.config.ts     ← @nozomiishii/config/vitest
-└── pnpm-workspace.yaml  ← publicHoistPattern: ["*storybook*"]
+└── pnpm-workspace.yaml  ← publicHoistPattern: ["*storybook*", "msw"]
 ```
 
 ## Basic Setup
 
 ### `.storybook/main.ts`
 
-Exports four bundled addons, `disableTelemetry`, `disableWhatsNewNotifications`, and default `stories` globs.
+Exports four bundled addons, telemetry opt-out, default `stories` globs, and a `viteFinal` hook with `msw/vite` (`mode: "worker-only"`).
 
 ```ts
 import { baseMain } from "@nozomiishii/config/storybook/main";
@@ -40,7 +41,7 @@ export default defineMain({
 
 ### `.storybook/preview.tsx`
 
-Spreads three shared addons, fixed `MockDate` (`2000-01-01T00:00:00.000Z`), `a11y.test: "error"`, and `controls` / `docs` / `layout` defaults.
+Spreads four shared addons (`addon-a11y`, `addon-docs`, `msw-storybook-addon`, `storybook-addon-pseudo-states`), fixed `MockDate` (`2000-01-01T00:00:00.000Z`), `a11y.test: "error"`, and `controls` / `docs` / `layout` defaults.
 
 ```tsx
 import { basePreview } from "@nozomiishii/config/storybook/preview";
@@ -108,27 +109,67 @@ export default defineConfig({
 
 ### `pnpm-workspace.yaml`
 
-Hoists bundled addons so bare specifiers resolve in consumer workspaces.
+Hoists bundled addons and `msw` so bare specifiers resolve in consumer workspaces.
 
 ```yaml
 publicHoistPattern:
   - "*storybook*"
+  - "msw"
 ```
+
+## VRT Workflow
+
+Let CI ([storybook-test.yaml](https://github.com/nozomiishii/config/blob/main/.github/workflows/storybook-test.yaml)) update baseline screenshots, and review Before / After diffs in GitHub `Files changed`.
+
+```mermaid
+flowchart TD
+  push["PR push"] --> run["Vitest (--update) verifies all stories"]
+  run --> err{"Error / play failure / a11y violation?"}
+  err -- "Yes" --> fail["Skip capture and fail CI"]
+  err -- "No" --> diff{"Diff on -screenshots/*.png?"}
+  diff -- "No" --> pass["Done with no extra commit (Renovate automerges)"]
+  diff -- "Yes" --> bot["Bot auto-commits & pushes PNGs (Renovate pauses)"]
+  bot --> rerun["Follow-up CI passes with 0 diffs"]
+  rerun --> merge["Review Files changed and merge"]
+```
+
+### Day-to-Day Steps
+
+- Push UI changes or new stories as usual and let CI update the baselines.
+  - Merge if expected; fix the code and push again if broken.
+  - Run `git pull --rebase` before pushing follow-up commits after a bot screenshot commit.
+- Delete the corresponding PNGs under `-screenshots/` when removing or renaming stories.
+
+### Running Locally
+
+```bash
+# Start Storybook
+pnpm storybook:dev
+
+# Run a11y checks and compare against existing baselines
+pnpm test --project storybook
+
+# Update baselines locally (prefer letting CI update them)
+pnpm test --project storybook --update
+```
+
+- OS differences (fonts, scrollbar width) can cause minor pixel diffs, so prefer letting CI update baselines.
 
 ## Key Design Decisions
 
 ### Addons and Dependencies
 
-- Bundle only four side-effect-free addons (`dependencies`)
-  - `@storybook/addon-a11y`, `@storybook/addon-docs`, `@storybook/addon-vitest`, `storybook-addon-pseudo-states`
+- Bundle shared addons in `@nozomiishii/config`'s `dependencies`.
+  - `@storybook/addon-a11y`, `@storybook/addon-docs`, `@storybook/addon-vitest`, `storybook-addon-pseudo-states`, `msw-storybook-addon` (+ `msw`)
   - Core features (Controls, Actions, Viewport, Backgrounds, Test) are not added separately.
-  - Addons needing per-repo setup, such as `msw-storybook-addon` (requires `mockServiceWorker.js`) or `@storybook/addon-designs` (for Figma), are installed by consumers.
-- Keep `@vitest/browser-playwright` in consumer `peerDependencies`
+  - `baseMain.viteFinal` wires `msw({ mode: "worker-only" })` so consumers do not need `msw init`.
+  - Addons requiring per-repo credentials (such as `@storybook/addon-designs`) remain consumer-installed.
+- Keep `@vitest/browser-playwright` in consumer `peerDependencies`.
   - Exact patch match with `vitest` is required, so consumers pass `provider: playwright`.
 
 ### Extension Caveats
 
-- Spread nested `parameters` when overriding `basePreview`
+- Spread nested `parameters` when overriding `basePreview`.
 
 ```ts
 // NG: shallow spread drops defaults like a11y.test: "error"
@@ -147,14 +188,16 @@ definePreview({
 });
 ```
 
-- Avoid `mergeConfig` when replacing arrays
+- Call `baseMain.viteFinal(config)` when customizing `viteFinal`.
+  - Overwriting it directly drops `msw/vite` and causes `mockServiceWorker.js` to 404.
+- Avoid `mergeConfig` when replacing arrays.
   - `mergeConfig` concatenates arrays; replace `test.browser.instances` with object spread.
-- Include `Renderer & { csf4: true }` in `basePreview`'s `satisfies`
-  - Without `TRenderer["csf4"] extends true` in Storybook 11, `layout`, `a11y.test`, `docs.toc`, and `docs.canvas.sourceState` widen to `string` / `boolean` and fail type checks.
+- Include `Renderer & { csf4: true }` in `basePreview`'s `satisfies`.
+  - Without `TRenderer["csf4"] extends true` in Storybook 11, `layout` and `a11y.test` widen and fail type checks.
 
 ### A11y and VRT Defaults
 
-- Default `a11y.test` to `"error"` (catches `axe-core` violations across every story)
+- Default `a11y.test` to `"error"` to fail on `axe-core` violations across every story.
 
 ```tsx
 // Override only individual stories that need exceptions
@@ -163,9 +206,11 @@ export const Legacy = meta.story({
 });
 ```
 
-- Set `test.api.allowWrite: true` explicitly
-  - `@storybook/addon-vitest` 11.1+ overrides it to `false` by default, blocking Vitest 5 baseline writes.
-- Store baselines in `-screenshots/` (leading `-` excludes them from TanStack Router discovery)
+- Set `test.api.allowWrite: true` explicitly.
+  - `@storybook/addon-vitest` 11.1+ defaults to `false`, which blocks baseline writes.
+- Skip rewriting PNGs within `threshold: 0.2` and skip capture on failures (`state === "fail"`).
+  - Prevents noisy diffs and never saves broken DOM screenshots.
+- Store baselines in `-screenshots/` (leading `-` excludes them from TanStack Router discovery).
 
 ```text
 src/routes/
@@ -173,6 +218,12 @@ src/routes/
 └── -screenshots/
     └── button.Primary.png
 ```
+
+- Push screenshot commits with the GitHub App (`nozomiishii-ci`) token instead of `GITHUB_TOKEN`.
+  - `GITHUB_TOKEN` pushes do not trigger follow-up CI, leaving required checks stuck.
+  - On Renovate PRs, bot commits are added only when visuals change, automatically pausing `automerge`.
+- Separate job-level `concurrency` groups when deploying both production app and Storybook from the same CD workflow.
+  - Prevents production deploys from waiting on Storybook builds (`cancel-in-progress: true` on Storybook).
 
 ## Bundled Reusable Workflows
 
