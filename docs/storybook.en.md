@@ -20,7 +20,7 @@ Consumer repository
 │   ├── manager.ts       ← @nozomiishii/config/storybook/manager
 │   └── vitest.setup.ts  ← @nozomiishii/config/storybook/vitest.setup
 ├── vitest.config.ts     ← @nozomiishii/config/vitest
-└── pnpm-workspace.yaml  ← publicHoistPattern: ["*storybook*"]
+└── pnpm-workspace.yaml  ← publicHoistPattern: ["*storybook*", "msw"]
 ```
 
 ## Basic Setup
@@ -109,11 +109,12 @@ export default defineConfig({
 
 ### `pnpm-workspace.yaml`
 
-Hoists bundled addons so bare specifiers resolve in consumer workspaces.
+Hoists bundled addons and `msw` so bare specifiers resolve in consumer workspaces.
 
 ```yaml
 publicHoistPattern:
   - "*storybook*"
+  - "msw"
 ```
 
 ## VRT Workflow
@@ -159,12 +160,13 @@ pnpm test --project storybook --update
 ### Addons and Dependencies
 
 - Bundle shared addons in `@nozomiishii/config`'s `dependencies`.
-  - `@storybook/addon-a11y`, `@storybook/addon-docs`, `@storybook/addon-vitest`, `storybook-addon-pseudo-states`, `msw-storybook-addon`
+  - `@storybook/addon-a11y`, `@storybook/addon-docs`, `@storybook/addon-vitest`, `storybook-addon-pseudo-states`, `msw-storybook-addon` (+ `msw`)
   - Core features (Controls, Actions, Viewport, Backgrounds, Test) are not added separately.
   - `baseMain.viteFinal` wires `msw({ mode: "worker-only" })` so consumers do not need `msw init`.
+  - `msw` stays in `dependencies` rather than `peerDependencies` to prevent `msw-storybook-addon`'s required `msw: ^2.0.0` peer from auto-installing `msw@2` in packages that do not install `msw`.
+  - When stories import directly from `"msw"` (e.g., `import { http, HttpResponse } from "msw"`), also list `msw` in consumer `devDependencies` to satisfy `eslint-plugin-n`'s `n/no-extraneous-import` rule.
   - Addons requiring per-repo credentials (such as `@storybook/addon-designs`) remain consumer-installed.
-- Keep `msw` and `@vitest/browser-playwright` as optional `peerDependencies`.
-  - Stories frequently import directly from `"msw"` (e.g., `import { http, HttpResponse } from "msw"`), so declaring `msw` in consumer `devDependencies` satisfies `eslint-plugin-n`'s `n/no-extraneous-import` rule cleanly.
+- Keep `@vitest/browser-playwright` as an optional `peerDependency`.
   - `@vitest/browser-playwright` requires an exact patch match with `vitest`, so consumers pass `provider: playwright`.
 
 ### Extension Caveats

@@ -26,7 +26,7 @@ Consumer repository
 | [lefthook](https://github.com/evilmartians/lefthook) | `node_modules/@nozomiishii/config/dist/lefthook/recommended.yaml` | None (`mise`, etc.) | [lefthook](/en/docs/lefthook) |
 | [oxfmt](https://oxc.rs/docs/guide/usage/formatter) | `@nozomiishii/config/oxfmt` | `oxfmt` | [oxfmt](/en/docs/oxfmt) |
 | [remark](https://remark.js.org) | `@nozomiishii/config/remark` | `remark-cli` | [remark](/en/docs/remark) |
-| [Storybook](https://storybook.js.org) | `@nozomiishii/config/storybook/{main,preview,manager,vitest.setup}` | `storybook`, `msw` | [Storybook & Vitest](/en/docs/storybook) |
+| [Storybook](https://storybook.js.org) | `@nozomiishii/config/storybook/{main,preview,manager,vitest.setup}` | `storybook` | [Storybook & Vitest](/en/docs/storybook) |
 | [TSConfig](https://www.typescriptlang.org/tsconfig) | `@nozomiishii/config/tsconfig` | `typescript` | [TSConfig](/en/docs/tsconfig) |
 | [Vitest](https://vitest.dev) | `@nozomiishii/config/vitest` | `vitest`, `@vitest/browser-playwright`, `playwright` | [Storybook & Vitest](/en/docs/storybook) |
 

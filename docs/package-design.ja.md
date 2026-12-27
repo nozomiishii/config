@@ -43,7 +43,7 @@ aliases:
 ## 設計のポイント
 
 - 単一パッケージに集約し、CI・リリース・Renovate PR の管理を 1 回で済ませる。
-- 実行用 CLI（`bin`）は同梱せず、使うものだけ利用側が入れる（`@commitlint/cli`・`eslint`・`msw`・`oxfmt`・`remark-cli`・`storybook`・`typescript`・`vitest`・`@vitest/browser-playwright`・`playwright` は `devDependencies`、`lefthook` は `mise.toml` の `[tools]` または `devDependencies`）。
+- 実行用 CLI（`bin`）は同梱せず、使うものだけ利用側が入れる（`@commitlint/cli`・`eslint`・`oxfmt`・`remark-cli`・`storybook`・`typescript`・`vitest`・`@vitest/browser-playwright`・`playwright` は `devDependencies`、`lefthook` は `mise.toml` の `[tools]` または `devDependencies`）。
 - `"files": ["dist", "skills"]` で公開物をビルド済み設定と [導入スキル](https://github.com/nozomiishii/config/blob/main/skills/nozomiishii-config-setup/SKILL.md) のみに絞る（専用生成 CLI は持たない）。
 
 ## 見送った案
@@ -57,7 +57,7 @@ aliases:
 ## 注意点
 
 - ESLint プラグイン群・Storybook アドオン群（`@storybook/addon-docs` 経由の `react` / `react-dom` 含む）は `dependencies` のため、TSConfig や oxfmt だけ使うリポジトリでも依存数は増える（pnpm ストア共有でローカル負荷は小さい）。
-- Storybook / Vitest 利用側は `pnpm-workspace.yaml` に `publicHoistPattern: ["*storybook*"]` を書く。
+- Storybook / Vitest 利用側は `pnpm-workspace.yaml` に `publicHoistPattern: ["*storybook*", "msw"]` を書く。
 - `dist/lefthook/` 配下はパス直指定されるため配置変更は破壊的変更になる。
 
 ## 見直しのタイミング

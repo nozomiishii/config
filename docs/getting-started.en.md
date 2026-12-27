@@ -21,13 +21,13 @@ Put `lefthook` in `mise.toml` `[tools]` and all other CLIs in `devDependencies`.
 | lefthook | `lefthook` (`mise.toml`) | Automatic Git hooks |
 | oxfmt | `oxfmt` | Formatting code and configs |
 | remark | `remark-cli` | Markdown linting |
-| Storybook | `storybook`, `msw`, framework (e.g. `@storybook/tanstack-react`) | UI catalog |
+| Storybook | `storybook`, framework (e.g. `@storybook/tanstack-react`) | UI catalog |
 | TSConfig | `typescript` | TypeScript project |
 | Vitest (VRT) | `vitest`, `@vitest/browser-playwright`, `playwright` | Storybook VRT & a11y tests |
 
 ```bash
 # Example: install all tools
-pnpm add -D @nozomiishii/config @commitlint/cli eslint msw oxfmt remark-cli storybook @storybook/tanstack-react typescript vitest @vitest/browser-playwright playwright
+pnpm add -D @nozomiishii/config @commitlint/cli eslint oxfmt remark-cli storybook @storybook/tanstack-react typescript vitest @vitest/browser-playwright playwright
 mise use lefthook
 ```
 

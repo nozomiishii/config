@@ -25,13 +25,13 @@ aliases:
 | lefthook | `lefthook`（`mise.toml`） | Git hook の自動実行 |
 | oxfmt | `oxfmt` | コード・設定の整形 |
 | remark | `remark-cli` | Markdown の書式検査 |
-| Storybook | `storybook`・`msw`・フレームワーク（例: `@storybook/tanstack-react`） | UI カタログ |
+| Storybook | `storybook`・フレームワーク（例: `@storybook/tanstack-react`） | UI カタログ |
 | TSConfig | `typescript` | TypeScript を使用 |
 | Vitest（VRT） | `vitest`・`@vitest/browser-playwright`・`playwright` | Storybook VRT・A11y テスト |
 
 ```bash
 # 例: 全ツールを入れる場合
-pnpm add -D @nozomiishii/config @commitlint/cli eslint msw oxfmt remark-cli storybook @storybook/tanstack-react typescript vitest @vitest/browser-playwright playwright
+pnpm add -D @nozomiishii/config @commitlint/cli eslint oxfmt remark-cli storybook @storybook/tanstack-react typescript vitest @vitest/browser-playwright playwright
 mise use lefthook
 ```
 
