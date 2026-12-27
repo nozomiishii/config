@@ -132,13 +132,16 @@ publicHoistPattern:
 
 基準画像の更新は CI（[storybook-test.yaml](https://github.com/nozomiishii/config/blob/main/.github/workflows/storybook-test.yaml)）に任せ、手元では GitHub の `Files changed` で Before / After を確認します。
 
-```text
-PR push → Vitest (--update) で全 story を検証
-├── エラー / play 失敗 / A11y 違反 → 画像を保存せず CI 失敗
-└── 成功
-    ├── 差分なし → 追加 commit なしで完了（Renovate は自動マージ）
-    └── 差分あり → bot が PNG を自動 commit・push（Renovate は自動マージ停止）
-                   → 後続 CI が差分 0 で完了 → Files changed を確認して Merge
+```mermaid
+flowchart TD
+  push["PR push"] --> run["Vitest (--update) で全 story を検証"]
+  run --> err{"エラー / play 失敗 / A11y 違反あり？"}
+  err -- "あり" --> fail["画像を保存せず CI 失敗"]
+  err -- "なし" --> diff{"-screenshots/*.png に差分あり？"}
+  diff -- "なし" --> pass["追加 commit なしで完了 (Renovate は自動マージ)"]
+  diff -- "あり" --> bot["bot が PNG を自動 commit・push (Renovate は自動マージ停止)"]
+  bot --> rerun["後続 CI が差分 0 で完了"]
+  rerun --> merge["Files changed を確認して Merge"]
 ```
 
 ### 普段の手順

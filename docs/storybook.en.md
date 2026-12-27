@@ -121,13 +121,16 @@ publicHoistPattern:
 
 Let CI ([storybook-test.yaml](https://github.com/nozomiishii/config/blob/main/.github/workflows/storybook-test.yaml)) update baseline screenshots, and review Before / After diffs in GitHub `Files changed`.
 
-```text
-PR push → Vitest (--update) verifies all stories
-├── Error / play failure / a11y violation → skips capture and fails CI
-└── Pass
-    ├── No diff → completes with no extra commit (Renovate automerges)
-    └── Diff    → bot auto-commits & pushes PNGs (Renovate automerge pauses)
-                  → follow-up CI passes with 0 diffs → review Files changed & merge
+```mermaid
+flowchart TD
+  push["PR push"] --> run["Vitest (--update) verifies all stories"]
+  run --> err{"Error / play failure / a11y violation?"}
+  err -- "Yes" --> fail["Skip capture and fail CI"]
+  err -- "No" --> diff{"Diff on -screenshots/*.png?"}
+  diff -- "No" --> pass["Done with no extra commit (Renovate automerges)"]
+  diff -- "Yes" --> bot["Bot auto-commits & pushes PNGs (Renovate pauses)"]
+  bot --> rerun["Follow-up CI passes with 0 diffs"]
+  rerun --> merge["Review Files changed and merge"]
 ```
 
 ### Day-to-Day Steps
