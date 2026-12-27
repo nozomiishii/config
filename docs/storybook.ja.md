@@ -31,7 +31,7 @@ Storybook・Vitest ブラウザ VRT・A11y 自動検査・MSW モックの共通
 │   ├── manager.ts       ← @nozomiishii/config/storybook/manager
 │   └── vitest.setup.ts  ← @nozomiishii/config/storybook/vitest.setup
 ├── vitest.config.ts     ← @nozomiishii/config/vitest
-└── pnpm-workspace.yaml  ← publicHoistPattern: ["*storybook*", "msw"]
+└── pnpm-workspace.yaml  ← publicHoistPattern: ["*storybook*"]
 ```
 
 ## 基本セットアップ
@@ -120,12 +120,11 @@ export default defineConfig({
 
 ### `pnpm-workspace.yaml`
 
-同梱アドオンと `msw` を利用側へ巻き上げて解決します。
+同梱アドオンを利用側へ巻き上げて解決します。
 
 ```yaml
 publicHoistPattern:
   - "*storybook*"
-  - "msw"
 ```
 
 ## VRT の運用フロー
@@ -171,12 +170,13 @@ pnpm test --project storybook --update
 ### アドオンと依存の分け方
 
 - 共通アドオンは `@nozomiishii/config` の `dependencies` に同梱します。
-  - `@storybook/addon-a11y`・`@storybook/addon-docs`・`@storybook/addon-vitest`・`storybook-addon-pseudo-states`・`msw-storybook-addon`（+ `msw`）
+  - `@storybook/addon-a11y`・`@storybook/addon-docs`・`@storybook/addon-vitest`・`storybook-addon-pseudo-states`・`msw-storybook-addon`
   - 本体統合済み機能（Controls・Actions・Viewport・Backgrounds・Test）は足しません。
   - `baseMain.viteFinal` の `msw({ mode: "worker-only" })` で `mockServiceWorker.js` を配信・出力するため、利用側の `msw init` は不要です。
-  - 外部トークンが要る `@storybook/addon-designs` など個別準備が必要なものだけ利用側で入れます。
-- `@vitest/browser-playwright` は利用側の `peerDependencies` とします。
-  - `vitest` のパッチ版まで厳密一致が必要なため、利用側で `provider: playwright` を渡して組管理します。
+  - 外部トークンが要る `@storybook/addon-designs` など、個別準備が必要なアドオンは利用側で入れます。
+- `msw` と `@vitest/browser-playwright` は optional な `peerDependencies` とします。
+  - `msw` は story ファイルから `import { http, HttpResponse } from "msw"` のように直接 import する機会が多いため、利用側の `devDependencies` で管理して `eslint-plugin-n` の `n/no-extraneous-import` も自然に満たします。
+  - `@vitest/browser-playwright` は `vitest` のパッチ版まで厳密一致が必要なため、利用側で `provider: playwright` を渡して組管理します。
 
 ### 拡張時の注意点
 

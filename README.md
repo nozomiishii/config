@@ -37,7 +37,7 @@ Shared configurations for commitlint, ESLint, lefthook, oxfmt, remark, Storybook
 | [lefthook](https://github.com/evilmartians/lefthook) | `node_modules/@nozomiishii/config/dist/lefthook/recommended.yaml` | None (install via `mise`, etc.) | [Rules & Fragments](docs/lefthook.en.md) |
 | [oxfmt](https://oxc.rs/docs/guide/usage/formatter) | `@nozomiishii/config/oxfmt` | `oxfmt` | [Formatter config](docs/oxfmt.en.md) |
 | [remark](https://remark.js.org) | `@nozomiishii/config/remark` | `remark-cli` | [Rules](docs/remark.en.md) |
-| [Storybook](https://storybook.js.org) | `@nozomiishii/config/storybook/{main,preview,manager,vitest.setup}` | `storybook` | [Storybook & Vitest](docs/storybook.en.md) |
+| [Storybook](https://storybook.js.org) | `@nozomiishii/config/storybook/{main,preview,manager,vitest.setup}` | `storybook`, `msw` | [Storybook & Vitest](docs/storybook.en.md) |
 | [TSConfig](https://www.typescriptlang.org/tsconfig) | `@nozomiishii/config/tsconfig` | `typescript` | [Preset Rationale](docs/tsconfig.en.md) |
 | [Vitest](https://vitest.dev) | `@nozomiishii/config/vitest` | `vitest`, `@vitest/browser-playwright`, `playwright` | [Storybook & Vitest](docs/storybook.en.md) |
 

@@ -20,7 +20,6 @@ publicHoistPattern:
   - "*eslint*"
   - "*prettier*"
   - "*storybook*"
-  - "msw"
 
 # 自前パッケージは待たず即取り込みたいので除外する。
 minimumReleaseAgeExclude:

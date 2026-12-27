@@ -25,13 +25,13 @@ description: >-
 | lefthook | `lefthook`（`mise.toml` の `[tools]`） | Git hook を自動で動かしたい |
 | oxfmt | `oxfmt`（`devDependencies`） | コードや設定ファイルを整形したい |
 | remark | `remark-cli`（`devDependencies`） | Markdown の書式を検査したい |
-| Storybook | `storybook`・フレームワーク（例: `@storybook/tanstack-react`）（`devDependencies`） | UI カタログ・Storybook を使いたい |
+| Storybook | `storybook`・`msw`・フレームワーク（例: `@storybook/tanstack-react`）（`devDependencies`） | UI カタログ・Storybook を使いたい |
 | TSConfig | `typescript`（`devDependencies`） | TypeScript を使っている |
 | Vitest（Storybook VRT） | `vitest`・`@vitest/browser-playwright`・`playwright`（`devDependencies`） | Storybook の VRT・A11y 自動テストを回したい |
 
 ```bash
 # 例: 全ツールを入れる場合
-pnpm add -D @nozomiishii/config @commitlint/cli eslint oxfmt remark-cli storybook @storybook/tanstack-react typescript vitest @vitest/browser-playwright playwright
+pnpm add -D @nozomiishii/config @commitlint/cli eslint msw oxfmt remark-cli storybook @storybook/tanstack-react typescript vitest @vitest/browser-playwright playwright
 mise use lefthook
 ```
 
@@ -125,8 +125,8 @@ export { default } from "@nozomiishii/config/remark";
 
 公式の `defineMain`・`definePreview`・`addons.setConfig` を使い、ベース設定を展開してプロジェクト固有の設定だけを足す（詳細は [Storybook と VRT の設定](https://github.com/nozomiishii/config/blob/main/docs/storybook.ja.md)）。
 
-- 同梱アドオンと `msw` の bare specifier 解決のため、利用側の `pnpm-workspace.yaml` に `publicHoistPattern: ["*storybook*", "msw"]` を追加する。
-- `msw-storybook-addon` と `msw/vite`（`mode: "worker-only"`）を同梱しているため、`msw init` や `mockServiceWorker.js` の配置は不要。`baseMain.viteFinal` を拡張するときは `baseMain.viteFinal(config)` を呼ぶ。
+- 同梱アドオンの bare specifier 解決のため、利用側の `pnpm-workspace.yaml` に `publicHoistPattern: ["*storybook*"]` を追加する。
+- `msw` は optional な `peerDependencies` のため、Storybook 導入時は利用側の `devDependencies` に `msw` を入れる。`msw-storybook-addon` を同梱し、`baseMain.viteFinal` で `msw/vite`（`mode: "worker-only"`）を組み込んでいるため、`msw init` や `mockServiceWorker.js` の配置は不要。`baseMain.viteFinal` を拡張するときは `baseMain.viteFinal(config)` を呼ぶ。
 - `basePreview.parameters` を上書きするときは `parameters: { ...basePreview.parameters, ... }` と展開し、`a11y.test: "error"` などが消えないようにする。
 
 ```ts
