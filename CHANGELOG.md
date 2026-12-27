@@ -2,10 +2,9 @@
 
 ## [1.4.0](https://github.com/nozomiishii/config/compare/v1.3.0...v1.4.0) (2026-12-27)
 
-
 ### Features
 
-* move msw to optional peerDependencies ([#3246](https://github.com/nozomiishii/config/issues/3246)) ([accab7e](https://github.com/nozomiishii/config/commit/accab7e2869b42bc40dc50e8e3d02a0607f885e1))
+- move msw to optional peerDependencies ([#3246](https://github.com/nozomiishii/config/issues/3246)) ([accab7e](https://github.com/nozomiishii/config/commit/accab7e2869b42bc40dc50e8e3d02a0607f885e1))
 
 ## [1.3.0](https://github.com/nozomiishii/config/compare/v1.2.0...v1.3.0) (2026-12-27)
 
