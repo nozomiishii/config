@@ -293,9 +293,6 @@ importers:
       mockdate:
         specifier: 3.0.5
         version: 3.0.5
-      msw:
-        specifier: 3.0.13
-        version: 3.0.13(@types/node@26.6.12)(supports-color@9.4.0)(typescript@6.0.3)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
       msw-storybook-addon:
         specifier: 3.0.4
         version: 3.0.4(msw@3.0.13(@types/node@26.6.12)(supports-color@9.4.0)(typescript@6.0.3)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))(storybook@11.1.0(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1))
@@ -363,6 +360,9 @@ importers:
       eslint-typegen:
         specifier: 2.3.2
         version: 2.3.2(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))
+      msw:
+        specifier: 3.0.13
+        version: 3.0.13(@types/node@26.6.12)(supports-color@9.4.0)(typescript@6.0.3)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
       node:
         specifier: runtime:26.15.1
         version: runtime:26.15.1
@@ -454,6 +454,9 @@ importers:
       cf:
         specifier: 1.4.0
         version: 1.4.0(@types/node@26.6.12)
+      msw:
+        specifier: 3.0.13
+        version: 3.0.13(@types/node@26.6.12)(supports-color@9.4.0)(typescript@6.0.3)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
       node:
         specifier: runtime:26.15.1
         version: runtime:26.15.1

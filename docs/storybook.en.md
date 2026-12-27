@@ -20,7 +20,7 @@ Consumer repository
 │   ├── manager.ts       ← @nozomiishii/config/storybook/manager
 │   └── vitest.setup.ts  ← @nozomiishii/config/storybook/vitest.setup
 ├── vitest.config.ts     ← @nozomiishii/config/vitest
-└── pnpm-workspace.yaml  ← publicHoistPattern: ["*storybook*", "msw"]
+└── pnpm-workspace.yaml  ← publicHoistPattern: ["*storybook*"]
 ```
 
 ## Basic Setup
@@ -109,12 +109,11 @@ export default defineConfig({
 
 ### `pnpm-workspace.yaml`
 
-Hoists bundled addons and `msw` so bare specifiers resolve in consumer workspaces.
+Hoists bundled addons so bare specifiers resolve in consumer workspaces.
 
 ```yaml
 publicHoistPattern:
   - "*storybook*"
-  - "msw"
 ```
 
 ## VRT Workflow
@@ -160,12 +159,13 @@ pnpm test --project storybook --update
 ### Addons and Dependencies
 
 - Bundle shared addons in `@nozomiishii/config`'s `dependencies`.
-  - `@storybook/addon-a11y`, `@storybook/addon-docs`, `@storybook/addon-vitest`, `storybook-addon-pseudo-states`, `msw-storybook-addon` (+ `msw`)
+  - `@storybook/addon-a11y`, `@storybook/addon-docs`, `@storybook/addon-vitest`, `storybook-addon-pseudo-states`, `msw-storybook-addon`
   - Core features (Controls, Actions, Viewport, Backgrounds, Test) are not added separately.
   - `baseMain.viteFinal` wires `msw({ mode: "worker-only" })` so consumers do not need `msw init`.
   - Addons requiring per-repo credentials (such as `@storybook/addon-designs`) remain consumer-installed.
-- Keep `@vitest/browser-playwright` in consumer `peerDependencies`.
-  - Exact patch match with `vitest` is required, so consumers pass `provider: playwright`.
+- Keep `msw` and `@vitest/browser-playwright` as optional `peerDependencies`.
+  - Stories frequently import directly from `"msw"` (e.g., `import { http, HttpResponse } from "msw"`), so declaring `msw` in consumer `devDependencies` satisfies `eslint-plugin-n`'s `n/no-extraneous-import` rule cleanly.
+  - `@vitest/browser-playwright` requires an exact patch match with `vitest`, so consumers pass `provider: playwright`.
 
 ### Extension Caveats
 
