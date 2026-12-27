@@ -1,6 +1,6 @@
 ---
 title: "Storybook & Vitest"
-description: "Subpath exports, VRT workflow, design rationale, and bundled reusable workflows for Storybook, Vitest browser VRT, automated accessibility checks, and MSW."
+description: "Subpath exports, VRT workflow, design rationale, and bundled reusable workflows for Storybook, Vitest browser VRT, a11y checks, and MSW."
 tags:
   - storybook
   - vitest
@@ -27,7 +27,7 @@ Consumer repository
 
 ### `.storybook/main.ts`
 
-Exports four bundled addons, `disableTelemetry`, `disableWhatsNewNotifications`, default `stories` globs, and a `viteFinal` hook with `msw/vite` (`mode: "worker-only"`).
+Exports four bundled addons, telemetry opt-out, default `stories` globs, and a `viteFinal` hook with `msw/vite` (`mode: "worker-only"`).
 
 ```ts
 import { baseMain } from "@nozomiishii/config/storybook/main";
@@ -117,42 +117,25 @@ publicHoistPattern:
   - "msw"
 ```
 
-## VRT Flow
+## VRT Workflow
 
-On every PR push, [storybook-test.yaml](https://github.com/nozomiishii/config/blob/main/.github/workflows/storybook-test.yaml) runs every story with `--update`. Only when visual changes exceed `threshold: 0.2` or new stories are added does it auto-commit and push updated PNG baselines to the PR branch.
+Let CI ([storybook-test.yaml](https://github.com/nozomiishii/config/blob/main/.github/workflows/storybook-test.yaml)) update baseline screenshots, and review Before / After diffs in GitHub `Files changed`.
 
 ```text
-PR open / push
-└── storybook-test.yaml: run every story with Vitest (--update)
-    ├── render error / play failure / a11y violation
-    │   └── vitest.setup skips screenshot and exits 1 (never saves broken baselines)
-    └── all stories pass
-        ├── no git diff on -screenshots/*.png (within threshold)
-        │   └── completes with no extra commit (Renovate automerge proceeds)
-        └── git diff exists (visual change / new story)
-            └── nozomiishii-ci[bot] auto-commits & pushes updated PNGs
-                └── follow-up CI passes with 0 diffs (Renovate automerge pauses)
-                    └── review Before / After in GitHub Files changed and merge
+PR push → Vitest (--update) verifies all stories
+├── Error / play failure / a11y violation → skips capture and fails CI
+└── Pass
+    ├── No diff → completes with no extra commit (Renovate automerges)
+    └── Diff    → bot auto-commits & pushes PNGs (Renovate automerge pauses)
+                  → follow-up CI passes with 0 diffs → review Files changed & merge
 ```
 
-| Case | CI Result | Notification | Renovate PR Behavior | Human Action |
-| --- | --- | --- | --- | --- |
-| No visual change | Pass | None | `automerge` proceeds | None |
-| Visual change / new story | Pass after auto-commit | None | Bot commit pauses `automerge` | Inspect images in GitHub `Files changed` and merge if expected |
-| Render error / `play` failure / a11y violation | Fail (`exit 1`) | Failure alert | Blocked from merge | Check Actions log and fix code |
+### Day-to-Day Steps
 
-## Day-to-Day Usage
-
-Let CI update baseline screenshots; locally, focus on reviewing `Files changed` and running targeted checks when needed.
-
-### When UI Changes or New Stories Are Added
-
-- Push your branch as usual.
-  - `storybook-test.yaml` commits and pushes only the changed or new baselines (`src/**/-screenshots/**/*.png`) to the PR branch.
-- Compare Before / After images alongside the code diff in GitHub's `Files changed` tab (Web or mobile app).
-  - Merge if expected; otherwise fix the code and push again (the next CI run overwrites the images).
-- Run `git pull --rebase` before pushing follow-up commits locally.
-  - Whenever screenshots changed, CI adds a commit on the remote branch.
+- Push UI changes or new stories as usual and let CI update the baselines.
+  - Merge if expected; fix the code and push again if broken.
+  - Run `git pull --rebase` before pushing follow-up commits after a bot screenshot commit.
+- Delete the corresponding PNGs under `-screenshots/` when removing or renaming stories.
 
 ### Running Locally
 
@@ -160,34 +143,30 @@ Let CI update baseline screenshots; locally, focus on reviewing `Files changed` 
 # Start Storybook
 pnpm storybook:dev
 
-# Verify all stories and compare against existing baselines
+# Run a11y checks and compare against existing baselines
 pnpm test --project storybook
 
-# Update baseline screenshots locally
+# Update baselines locally (prefer letting CI update them)
 pnpm test --project storybook --update
 ```
 
-- Font rendering, scrollbar width, and anti-aliasing can differ slightly between macOS and Linux CI runners. Prefer pushing and letting CI update baselines rather than running `--update` locally.
-
-### Deleting or Renaming Stories
-
-Unused baseline PNGs under `-screenshots/` are not deleted automatically. Remove the corresponding PNG files when deleting or renaming stories.
+- OS differences (fonts, scrollbar width) can cause minor pixel diffs, so prefer letting CI update baselines.
 
 ## Key Design Decisions
 
 ### Addons and Dependencies
 
-- Bundle shared addons in `@nozomiishii/config`'s `dependencies`
+- Bundle shared addons in `@nozomiishii/config`'s `dependencies`.
   - `@storybook/addon-a11y`, `@storybook/addon-docs`, `@storybook/addon-vitest`, `storybook-addon-pseudo-states`, `msw-storybook-addon` (+ `msw`)
   - Core features (Controls, Actions, Viewport, Backgrounds, Test) are not added separately.
-  - `baseMain.viteFinal` wires `msw({ mode: "worker-only" })` so consumers do not need `msw init` or manual `mockServiceWorker.js` files.
-  - Addons requiring per-repo credentials, such as `@storybook/addon-designs` (Figma), remain consumer-installed.
-- Keep `@vitest/browser-playwright` in consumer `peerDependencies`
+  - `baseMain.viteFinal` wires `msw({ mode: "worker-only" })` so consumers do not need `msw init`.
+  - Addons requiring per-repo credentials (such as `@storybook/addon-designs`) remain consumer-installed.
+- Keep `@vitest/browser-playwright` in consumer `peerDependencies`.
   - Exact patch match with `vitest` is required, so consumers pass `provider: playwright`.
 
 ### Extension Caveats
 
-- Spread nested `parameters` when overriding `basePreview`
+- Spread nested `parameters` when overriding `basePreview`.
 
 ```ts
 // NG: shallow spread drops defaults like a11y.test: "error"
@@ -206,16 +185,16 @@ definePreview({
 });
 ```
 
-- Call `baseMain.viteFinal(config)` when customizing `viteFinal`
-  - Overwriting `viteFinal` directly removes `msw({ mode: "worker-only" })`, causing `mockServiceWorker.js` to 404.
-- Avoid `mergeConfig` when replacing arrays
+- Call `baseMain.viteFinal(config)` when customizing `viteFinal`.
+  - Overwriting it directly drops `msw/vite` and causes `mockServiceWorker.js` to 404.
+- Avoid `mergeConfig` when replacing arrays.
   - `mergeConfig` concatenates arrays; replace `test.browser.instances` with object spread.
-- Include `Renderer & { csf4: true }` in `basePreview`'s `satisfies`
-  - Without `TRenderer["csf4"] extends true` in Storybook 11, `layout`, `a11y.test`, `docs.toc`, and `docs.canvas.sourceState` widen to `string` / `boolean` and fail type checks.
+- Include `Renderer & { csf4: true }` in `basePreview`'s `satisfies`.
+  - Without `TRenderer["csf4"] extends true` in Storybook 11, `layout` and `a11y.test` widen and fail type checks.
 
-### A11y, VRT Defaults, and Operations
+### A11y and VRT Defaults
 
-- Default `a11y.test` to `"error"` (catches `axe-core` violations across every story)
+- Default `a11y.test` to `"error"` to fail on `axe-core` violations across every story.
 
 ```tsx
 // Override only individual stories that need exceptions
@@ -224,13 +203,11 @@ export const Legacy = meta.story({
 });
 ```
 
-- Set `test.api.allowWrite: true` explicitly
-  - `@storybook/addon-vitest` 11.1+ overrides it to `false` by default, blocking Vitest 5 baseline writes.
-- `toMatchScreenshot --update` compares with `threshold: 0.2` first and skips rewriting unchanged PNGs
-  - Prevents noisy diffs on stories whose appearance did not change.
-- `@nozomiishii/config/storybook/vitest.setup` skips screenshot capture when `context.task.result?.state === "fail"`
-  - Prevents broken DOM from render crashes, `play` failures, or a11y violations from being saved as baselines.
-- Store baselines in `-screenshots/` (leading `-` excludes them from TanStack Router discovery)
+- Set `test.api.allowWrite: true` explicitly.
+  - `@storybook/addon-vitest` 11.1+ defaults to `false`, which blocks baseline writes.
+- Skip rewriting PNGs within `threshold: 0.2` and skip capture on failures (`state === "fail"`).
+  - Prevents noisy diffs and never saves broken DOM screenshots.
+- Store baselines in `-screenshots/` (leading `-` excludes them from TanStack Router discovery).
 
 ```text
 src/routes/
@@ -239,11 +216,11 @@ src/routes/
     └── button.Primary.png
 ```
 
-- Push screenshot commits using the GitHub App (`nozomiishii-ci`) token loaded from 1Password instead of `GITHUB_TOKEN`
-  - Pushing with `GITHUB_TOKEN` does not trigger follow-up `pull_request` workflows, leaving required checks stuck. The follow-up CI run executes once and stops cleanly with zero diffs.
-  - On Renovate PRs, unchanged UIs automerge without extra commits, while visual diffs add a `nozomiishii-ci[bot]` commit that automatically pauses Renovate `automerge` for human review.
-- Separate job-level `concurrency` groups when deploying both production app and Storybook from the same CD workflow
-  - Ensures production deploys never wait on a prior Storybook build (`cancel-in-progress: true` on Storybook replaces older builds).
+- Push screenshot commits with the GitHub App (`nozomiishii-ci`) token instead of `GITHUB_TOKEN`.
+  - `GITHUB_TOKEN` pushes do not trigger follow-up CI, leaving required checks stuck.
+  - On Renovate PRs, bot commits are added only when visuals change, automatically pausing `automerge`.
+- Separate job-level `concurrency` groups when deploying both production app and Storybook from the same CD workflow.
+  - Prevents production deploys from waiting on Storybook builds (`cancel-in-progress: true` on Storybook).
 
 ## Bundled Reusable Workflows
 
