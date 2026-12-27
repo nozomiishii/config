@@ -1,3 +1,4 @@
+import type { InlineConfig } from "vite";
 import { msw } from "msw/vite";
 
 /**
@@ -23,8 +24,9 @@ export const baseMain = {
     },
   ],
 
-  // msw init や mockServiceWorker.js の手動配置を不要にするため、MSW の Vite プラグインで配信・出力する
-  viteFinal: <T extends { plugins?: unknown[] }>(config: T): T => ({
+  // アプリ本体の vite.config.ts に MSW を混ぜず、Storybook / Vitest 実行時だけ mockServiceWorker.js を配信・出力する。
+  // msw-storybook-addon は virtual:msw を使わないため、storybook build でも出力される mode: "worker-only" を指定する。
+  viteFinal: (config: InlineConfig): InlineConfig => ({
     ...config,
     plugins: [...(config.plugins ?? []), msw({ mode: "worker-only" })],
   }),
