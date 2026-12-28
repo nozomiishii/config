@@ -9,7 +9,13 @@ import appCss from "@/styles/app.css?url";
 export const Route = createRootRoute({
   component: RootComponent,
   head: () => ({
-    links: [{ href: appCss, rel: "stylesheet" }],
+    links: [
+      { href: appCss, rel: "stylesheet" },
+      { href: "/favicon.ico", rel: "icon", sizes: "16x16 32x32 48x48" },
+      { href: "/icons/icon-16x16.png", rel: "icon", sizes: "16x16", type: "image/png" },
+      { href: "/icons/icon-32x32.png", rel: "icon", sizes: "32x32", type: "image/png" },
+      { href: "/icons/apple-touch-icon.png", rel: "apple-touch-icon", sizes: "180x180" },
+    ],
     meta: [
       {
         charSet: "utf-8",
