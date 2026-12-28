@@ -47,9 +47,8 @@ npx skills add nozomiishii/config --skill nozomiishii-config-setup -g
 
 Manual setup, peer dependencies, per-tool guides, and design decisions live on the docs site.
 
-- [Documentation (English)](https://config.nozomiishii.dev/en/docs)
+- [Documentation](https://config.nozomiishii.dev/en/docs)
   - [Getting Started](https://config.nozomiishii.dev/en/docs/getting-started): manual setup & peer dependencies
-- [ドキュメント（日本語）](https://config.nozomiishii.dev/ja/docs)
 - [llms.txt](https://config.nozomiishii.dev/llms.txt) / [llms-full.txt](https://config.nozomiishii.dev/llms-full.txt)
 
 Markdown sources for the docs site live in [docs/](https://github.com/nozomiishii/config/tree/main/docs).

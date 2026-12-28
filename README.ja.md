@@ -47,9 +47,8 @@ npx skills add nozomiishii/config --skill nozomiishii-config-setup -g
 
 手動導入・peer 依存・各ツールの設定・設計の詳細はドキュメントサイトにまとめています。
 
-- [ドキュメント（日本語）](https://config.nozomiishii.dev/ja/docs)
+- [ドキュメント](https://config.nozomiishii.dev/ja/docs)
   - [はじめに](https://config.nozomiishii.dev/ja/docs/getting-started): 手動導入・peer 依存
-- [Documentation (English)](https://config.nozomiishii.dev/en/docs)
 - [llms.txt](https://config.nozomiishii.dev/llms.txt) / [llms-full.txt](https://config.nozomiishii.dev/llms-full.txt)
 
 ドキュメントサイトの Markdown ソースは [docs/](https://github.com/nozomiishii/config/tree/main/docs) に置いています。
