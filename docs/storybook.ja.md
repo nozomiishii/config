@@ -38,7 +38,7 @@ Storybook・Vitest ブラウザ VRT・A11y 自動検査・MSW モックの共通
 
 ### `.storybook/main.ts`
 
-同梱アドオン 4 件・テレメトリ無効化・既定の `stories`・`msw/vite`（`mode: "worker-only"`）の `viteFinal` を展開します。
+同梱アドオン・テレメトリ無効化・既定の `stories`・`msw/vite`（`mode: "worker-only"`）の `viteFinal` を展開します。
 
 ```ts
 import { baseMain } from "@nozomiishii/config/storybook/main";
@@ -52,7 +52,7 @@ export default defineMain({
 
 ### `.storybook/preview.tsx`
 
-共通アドオン 4 件（`addon-a11y`・`addon-docs`・`msw-storybook-addon`・`storybook-addon-pseudo-states`）・`MockDate` 固定（`2000-01-01T00:00:00.000Z`）・`a11y.test: "error"`・`controls` / `docs` / `layout` 既定値を展開します。
+共通アドオン・`MockDate` による日時固定・A11y 自動検査・`controls` / `docs` / `layout` の既定値を展開します（アドオン一覧と A11y 方針は [設計のポイント](#設計のポイント)、全既定値は [`src/storybook/preview.ts`](https://github.com/nozomiishii/config/blob/main/src/storybook/preview.ts) を参照）。
 
 ```tsx
 import { basePreview } from "@nozomiishii/config/storybook/preview";
@@ -93,7 +93,7 @@ import "@nozomiishii/config/storybook/vitest.setup";
 
 ### `vitest.config.ts`
 
-`storybookTest`・`allowWrite: true`・viewport `1920x1200`・`threshold: 0.2`・`-screenshots/` 保存を合成します。
+`storybookTest` と VRT 用のブラウザ・スクリーンショット既定値（viewport・比較しきい値・`-screenshots/` 保存）を合成します（全既定値は [`src/vitest/index.ts`](https://github.com/nozomiishii/config/blob/main/src/vitest/index.ts) を参照）。
 
 ```ts
 import { storybookProject } from "@nozomiishii/config/vitest";
@@ -312,5 +312,5 @@ storybook-deploy:
 
 ## 見直しのタイミング
 
-- 運用が安定したら `storybook-{test,preview,deploy}.yaml` と関連 `.github/actions/` を [nozomiishii/workflows](https://github.com/nozomiishii/workflows) へ切り出します。
+- 運用が安定したら同梱の Storybook 用 reusable workflow と関連 `.github/actions/` を [nozomiishii/workflows](https://github.com/nozomiishii/workflows) へ切り出します。
 - 非 Web リポジトリで依存の重さが問題になったら別パッケージ分割を検討します（[パッケージ設計](/ja/docs/package-design)）。

@@ -26,7 +26,7 @@ English | [日本語](./README.ja.md)
 </div>
 <br>
 
-Shared configurations for commitlint, ESLint, lefthook, oxfmt, remark, Storybook, TypeScript, and Vitest in a single package.
+Shared configurations for linting, formatting, type-checking, testing, and Git hooks in a single package.
 
 ## Quick Setup with AI
 

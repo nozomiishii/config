@@ -1,6 +1,6 @@
 ---
 title: "TSConfig"
-description: "src/tsconfig/ に置いている 5 つのプリセットの選び方と、各オプションの選定理由をまとめています。"
+description: "src/tsconfig/ に置いているプリセットの選び方と、各オプションの選定理由をまとめています。"
 tags:
   - typescript
   - tsconfig
@@ -9,15 +9,7 @@ aliases:
   - プリセットの選定理由
 ---
 
-`src/tsconfig/` の 5 プリセットの選び方と設定理由です（1 行説明は JSON 内コメントに記載）。
-
-```text
-tsconfig.json（base）
-├─ /tsc             （tsc で JS 出力）
-├─ /lib             （.d.ts 配布）
-├─ /nextjs          （Next.js）
-└─ /tanstack-start  （TanStack Start）
-```
+`src/tsconfig/` のプリセットの選び方と設定理由です（1 行説明は JSON 内コメントに記載）。
 
 ## プリセットの選び方
 

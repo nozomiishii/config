@@ -1,24 +1,18 @@
 ---
 title: "Package Design"
-description: "Why all eight tool configs ship in a single npm package, how optional peerDependenciesMeta works, and how src/ separates from dist/."
+description: "Why shared tool configs ship in a single npm package, how optional peerDependenciesMeta works, and how src/ separates from dist/."
 tags:
   - architecture
   - package
 ---
 
-Shared configs for eight tools ship in a single npm package, `@nozomiishii/config`.
+Shared development tool configs ship in a single npm package, `@nozomiishii/config`.
 
 ```text
 Repository root
 ├─ src/                          ← source config files
-│   ├─ commitlint/  ─┐
-│   ├─ eslint/       │
-│   ├─ oxfmt/        │ tsdown (entry) → compiled to JS and .d.ts
-│   ├─ remark/       │
-│   ├─ storybook/    │
-│   ├─ vitest/      ─┘
-│   ├─ lefthook/    ─┐ tsdown (copy)  → copied as-is (YAML / JSON)
-│   └─ tsconfig/    ─┘
+│   ├─ <JS/TS build entries>/    ← tsdown (entry) → compiled to JS and .d.ts (ESLint, Storybook, etc.)
+│   └─ <static configs>/         ← tsdown (copy)  → copied as-is as YAML / JSON (lefthook, TSConfig, etc.)
 ├─ dist/                         ← published to npm
 ├─ skills/                       ← published to npm (AI setup skill)
 ├─ docs/                         ← documentation source (excluded from npm)
@@ -45,13 +39,13 @@ Consumer (e.g. TSConfig only)
 
 | Alternative | Reason Rejected |
 | --- | --- |
-| Separate npm packages per tool | Multiplies workflows, releases, and Renovate PRs by 8x |
+| Separate npm packages per tool | Workflows, releases, and Renovate PRs multiply with every tool |
 | Bundle CLIs with wrapper `bin` | Hides CLI versions and complicates shared CI |
 | Require all CLIs without `peerDependenciesMeta` | Triggers unwanted warnings or installs for partial users |
 
 ## Caveats
 
-- ESLint plugins and Storybook addons (including `react` / `react-dom` via `@storybook/addon-docs`) live in `dependencies`, so even TSConfig- or oxfmt-only repos download them (pnpm's shared store keeps disk overhead small).
+- ESLint plugins and Storybook addons live in `dependencies`, so repos using only a subset of tools still download them (pnpm's shared store keeps disk overhead small).
 - See [Storybook & Vitest](/en/docs/storybook) for Storybook / Vitest dependency resolution and setup notes.
 - Moving files under `dist/lefthook/` is a breaking change because consumers reference explicit paths.
 

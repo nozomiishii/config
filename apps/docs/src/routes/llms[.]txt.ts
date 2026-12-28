@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { docsLlms, SITE_ORIGIN } from "@/lib/source";
+import { docsLlms, SITE_ORIGIN, source } from "@/lib/source";
 
 function stripLeadingHeading(markdown: string): string {
   return markdown.replace(/^# [^\n]*\n+/, "").trimEnd();
@@ -9,10 +9,12 @@ export const Route = createFileRoute("/llms.txt")({
   server: {
     handlers: {
       GET: () => {
+        const description =
+          source.getPage([], "ja")?.data.description ?? "開発ツールの共有設定パッケージ。";
         const body = [
           "# @nozomiishii/config",
           "",
-          "> commitlint・ESLint・lefthook・oxfmt・remark・Storybook・TypeScript・Vitest の共有設定パッケージ。",
+          `> ${description}`,
           "",
           `- [Full Markdown](${SITE_ORIGIN}/llms-full.txt)`,
           "",

@@ -30,8 +30,8 @@ publish ジョブ（ref をタグ固定・npm OIDC 公開・provenance 付与）
 ```jsonc
 // 主要キーの抜粋（コメントは説明用。実ファイルにコメントは書けません）
 {
-  "bootstrap-sha": "ad27b5e7c1c5f352574b405b1b613e9784bb399b", // 過去履歴の遡り・API 制限回避
-  "include-component-in-tag": false,                      // @nozomiishii/config-v1.0.0 ではなく v1.0.0 に揃える
+  "bootstrap-sha": "<commit-sha>",                          // 過去履歴の遡り・API 制限回避（実値は .release-please-config.json を参照）
+  "include-component-in-tag": false,                        // @nozomiishii/config-v1.0.0 ではなく v1.0.0 に揃える
   "pull-request-title-pattern": "chore: release ${version}" // commitlint（scope 禁止）に合わせる
 }
 ```
@@ -46,4 +46,4 @@ publish ジョブ（ref をタグ固定・npm OIDC 公開・provenance 付与）
 
 ## リポジトリ設定の管理先
 
-ブランチ保護・squash merge・必須チェック（`CI / required`・`recommended / required`）は [nozomiishii/infra](https://github.com/nozomiishii/infra) の OpenTofu で管理します。GitHub 画面や `gh api` から直接書き換えません。
+ブランチ保護・squash merge・必須チェックなどのリポジトリ設定は [nozomiishii/infra](https://github.com/nozomiishii/infra) の OpenTofu で管理します。GitHub 画面や `gh api` から直接書き換えません。

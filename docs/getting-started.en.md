@@ -28,14 +28,14 @@ Install `@nozomiishii/config` together with the peer dependencies for the tools 
 | [Vitest (VRT)](/en/docs/storybook) | `vitest`, `@vitest/browser-playwright`, `playwright` | Storybook VRT & a11y tests |
 
 ```bash
-# Example: install all tools
-pnpm add -D @nozomiishii/config @commitlint/cli eslint oxfmt remark-cli storybook @storybook/tanstack-react typescript vite vitest @vitest/browser-playwright playwright
+# Example: install only the tools you need from the table above
+pnpm add -D @nozomiishii/config eslint oxfmt typescript
 mise use lefthook
 ```
 
 ## Add Config Files
 
-Create only the config files for the tools you enabled by following each linked tool page in the table above. Check each page for tool-specific requirements such as Storybook's `pnpm-workspace.yaml`, `"type": "module"` for `remark`, or the `.yaml` extension for `lefthook`.
+Create only the config files for the tools you enabled by following each linked tool page in the table above. Check each page for tool-specific requirements as well.
 
 ## Recommended `package.json` Scripts
 
@@ -60,7 +60,7 @@ Add only the scripts for the tools you installed. Pair `format` with `oxfmt`, `l
 }
 ```
 
-Omit `--ignore-path .gitignore` when using `.remarkignore` or when there is no root `.gitignore`. Copy needed `.gitignore` patterns into `.remarkignore` when switching; see [remark](/en/docs/remark) for details.
+See [remark](/en/docs/remark) for `.remarkignore` and `.gitignore` handling.
 
 ## Add a Setup Task to `mise.toml`
 
@@ -78,9 +78,8 @@ lefthook install
 
 ## Verification Checklist
 
-- `mise run setup` succeeds (if `lefthook` is installed)
-- Enabled checks pass (`pnpm format`, `pnpm lint`, `pnpm lint:md`, `pnpm tsc`, `pnpm exec commitlint --last`)
-- `pnpm storybook:build` and `pnpm test --run --project storybook` succeed (if Storybook / Vitest is installed)
+- When `lefthook` is enabled: `mise run setup` succeeds
+- Every check, build, and test script you added passes without errors (use `pnpm test --run --project storybook` for Vitest, and `pnpm exec commitlint --last` for `commitlint`)
 
 ## Related Docs
 

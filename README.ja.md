@@ -26,7 +26,7 @@
 </div>
 <br>
 
-commitlint・ESLint・lefthook・oxfmt・remark・Storybook・TypeScript・Vitest の共有設定を 1 つのパッケージにまとめた設定集です。
+lint・format・型チェック・テスト・Git hook など、開発ツールの共有設定を 1 つのパッケージにまとめた設定集です。
 
 ## AI で導入する
 

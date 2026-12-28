@@ -5,7 +5,7 @@ tags:
   - commitlint
 ---
 
-Extends `@commitlint/config-conventional` with four rules for GitHub squash merges and Release Please.
+Extends `@commitlint/config-conventional` with rule overrides and custom rules for GitHub squash merges and Release Please.
 
 ## Config File
 

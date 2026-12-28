@@ -22,7 +22,7 @@ aliases:
 // eslint.config.ts
 import { defineConfig, node } from "@nozomiishii/config/eslint";
 
-// node / nextjs / tanstackStart から選ぶ
+// 用途に合うプリセットを選ぶ
 export default defineConfig([...node({ typescript: { tsconfigRootDir: import.meta.dirname } })]);
 ```
 
@@ -71,7 +71,7 @@ export default defineConfig([...node({ typescript: { tsconfigRootDir: import.met
 
 ### 注意点と見直しのタイミング（import 拡張子）
 
-- 注意: コピペで混ざった不要な `.js` や、base・`/nextjs`・`/tanstack-start` で Vite 設定以外に書いた `.ts` 拡張子は自動検知されないためレビューで拾います。
+- 注意: コピペで混ざった不要な `.js` や、`allowImportingTsExtensions: true` のプリセット（`base` 等）で Vite 設定以外に書いた `.ts` 拡張子は自動検知されないためレビューで拾います。
 - 見直し: [import-x#497](https://github.com/un-ts/eslint-plugin-import-x/issues/497) と [#413](https://github.com/un-ts/eslint-plugin-import-x/issues/413) が直ったとき。
 
 ## ESLint で JSDoc の行頭にアスタリスクを書かない
@@ -88,7 +88,7 @@ export default defineConfig([...node({ typescript: { tsconfigRootDir: import.met
 
 ### 設定しているルール
 
-`eslint-plugin-unicorn` recommended の [`unicorn/no-asterisk-prefix-in-documentation-comments`](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/no-asterisk-prefix-in-documentation-comments.md) に合わせ、`src/eslint/rules/jsdoc.ts`（`lib/`・`libs/`・`utils/` 配下）で 3 つを調整しています。
+`eslint-plugin-unicorn` recommended の [`unicorn/no-asterisk-prefix-in-documentation-comments`](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/no-asterisk-prefix-in-documentation-comments.md) に合わせ、[`src/eslint/rules/jsdoc.ts`](https://github.com/nozomiishii/config/blob/main/src/eslint/rules/jsdoc.ts) で次のルールを調整しています。
 
 | ルール | 設定値 | 役割 |
 | --- | --- | --- |

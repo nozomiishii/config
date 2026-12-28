@@ -1,6 +1,6 @@
 ---
 title: "パッケージ設計"
-description: "8 ツールの共有設定を 1 パッケージにまとめた理由、peerDependenciesMeta、src/ と dist/ の分離方針をまとめています。"
+description: "複数の開発ツール向け共有設定を 1 パッケージにまとめた理由、peerDependenciesMeta、src/ と dist/ の分離方針をまとめています。"
 tags:
   - architecture
   - package
@@ -11,19 +11,13 @@ aliases:
   - tsdown
 ---
 
-8 ツールの共有設定を単一 npm パッケージ `@nozomiishii/config` で配布しています。
+開発ツールの共有設定を単一 npm パッケージ `@nozomiishii/config` で配布しています。
 
 ```text
 リポジトリ全体
 ├─ src/                          ← 配布する設定の元ファイル
-│   ├─ commitlint/  ─┐
-│   ├─ eslint/       │
-│   ├─ oxfmt/        │ tsdown (entry) → JS と .d.ts にビルド
-│   ├─ remark/       │
-│   ├─ storybook/    │
-│   ├─ vitest/      ─┘
-│   ├─ lefthook/    ─┐ tsdown (copy)  → YAML / JSON をそのままコピー
-│   └─ tsconfig/    ─┘
+│   ├─ <JS/TS ビルド対象>/       ← tsdown (entry) → JS と .d.ts にビルド（ESLint・Storybook 等）
+│   └─ <静的設定ファイル>/       ← tsdown (copy)  → YAML / JSON をそのままコピー（lefthook・TSConfig 等）
 ├─ dist/                         ← npm 公開対象
 ├─ skills/                       ← npm 公開対象（AI 導入スキル）
 ├─ docs/                         ← ドキュメント本体（npm 対象外）
@@ -50,13 +44,13 @@ aliases:
 
 | 案 | 見送った理由 |
 | --- | --- |
-| ツールごとに別パッケージ分割 | ワークフロー・リリース・Renovate 更新が 8 倍になる |
+| ツールごとに別パッケージ分割 | ワークフロー・リリース・Renovate 更新がツール数に比例して増える |
 | CLI 同梱 + ラッパー `bin` 配布 | CLI バージョンや設定探索が隠れ、共通 CI と組みにくい |
 | `peerDependenciesMeta` なしで全 CLI 必須 | 一部だけ使いたいリポジトリで不要な警告・導入が起きる |
 
 ## 注意点
 
-- ESLint プラグイン群・Storybook アドオン群（`@storybook/addon-docs` 経由の `react` / `react-dom` 含む）は `dependencies` のため、TSConfig や oxfmt だけ使うリポジトリでも依存数は増える（pnpm ストア共有でローカル負荷は小さい）。
+- ESLint プラグイン群・Storybook アドオン群は `dependencies` のため、一部のツールだけ使うリポジトリでも依存数は増える（pnpm ストア共有でローカル負荷は小さい）。
 - Storybook / Vitest 固有の依存解決や設定上の注意点は [Storybook・Vitest](/ja/docs/storybook) にまとめている。
 - `dist/lefthook/` 配下はパス直指定されるため配置変更は破壊的変更になる。
 
