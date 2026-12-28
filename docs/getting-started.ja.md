@@ -32,14 +32,14 @@ AI に導入を任せる場合はトップの [概要](/ja/docs) にあるプロ
 | [Vitest（VRT）](/ja/docs/storybook) | `vitest`・`@vitest/browser-playwright`・`playwright` | Storybook VRT・A11y テスト |
 
 ```bash
-# 例: 全ツールを入れる場合
-pnpm add -D @nozomiishii/config @commitlint/cli eslint oxfmt remark-cli storybook @storybook/tanstack-react typescript vite vitest @vitest/browser-playwright playwright
+# 例: 上の表から使うツール分だけ選んで導入する
+pnpm add -D @nozomiishii/config eslint oxfmt typescript
 mise use lefthook
 ```
 
 ## 設定ファイルを置く
 
-導入したツールに対応する設定ファイルだけを、上の表の各リンク先ページの手順どおりに配置します。ツール固有の要件（Storybook の `pnpm-workspace.yaml`、`remark` の `"type": "module"`、`lefthook` の `.yaml` 拡張子など）も各ページで確認してください。
+導入したツールに対応する設定ファイルだけを、上の表の各リンク先ページの手順どおりに配置します。ツール固有の要件も各ページで確認してください。
 
 ## `package.json` の推奨スクリプト
 
@@ -64,7 +64,7 @@ mise use lefthook
 }
 ```
 
-`.remarkignore` を使う場合やルートに `.gitignore` が無い場合は `--ignore-path .gitignore` を外します。`.remarkignore` を使うときは `.gitignore` の必要パターンも移します。詳細は [remark](/ja/docs/remark) を参照してください。
+`.remarkignore` を使う場合や `.gitignore` の扱いは [remark](/ja/docs/remark) を参照してください。
 
 ## `mise.toml` にセットアップタスクを足す
 
@@ -83,8 +83,7 @@ lefthook install
 ## 完了の目安
 
 - `lefthook` 導入時: `mise run setup` が通る
-- 導入ツールの検査（`pnpm format`・`pnpm lint`・`pnpm lint:md`・`pnpm tsc`・`pnpm exec commitlint --last`）が通る
-- Storybook / Vitest 導入時: `pnpm storybook:build` と `pnpm test --run --project storybook` が通る
+- 追加した `scripts` の検査・ビルド・テストコマンドがエラーなく通る（Vitest 確認時は `pnpm test --run --project storybook`、`commitlint` 導入時は `pnpm exec commitlint --last`）
 
 ## 関連ドキュメント
 

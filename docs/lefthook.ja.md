@@ -13,17 +13,14 @@ aliases:
 
 ```text
 dist/lefthook/
-├── recommended.yaml                          ← 下の 4 つをすべて読込
+├── recommended.yaml            ← hooks/ 配下の全フラグメントを読込
 └── hooks/
-    ├── commit-msg/commitlint.yaml
-    ├── post-merge/update-node-modules.yaml
-    ├── pre-commit/remark.yaml
-    └── pre-commit/yaml.yaml
+    └── <hook>/<name>.yaml      ← 個別フラグメント（一覧は下の表）
 ```
 
 ## 基本設定
 
-リポジトリルートに `lefthook.yaml` を置きます（`hooks/pre-commit/yaml.yaml` は `.yml` を止めるため拡張子は `.yaml` にします）。`recommended.yaml` は `commitlint` と `remark` を動かすため、`@commitlint/cli` と `remark-cli` も一緒に導入します。`format` / `lint` ジョブは `oxfmt` / `eslint` を入れた場合だけ書きます。
+リポジトリルートに `lefthook.yaml` を置きます（`hooks/pre-commit/yaml.yaml` は `.yml` を止めるため拡張子は `.yaml` にします）。`recommended.yaml` を使う場合は、下の表で必要な CLI が記載されているものをあわせて導入します。`format` / `lint` ジョブは `oxfmt` / `eslint` を入れた場合だけ書きます。
 
 ```yaml
 # lefthook.yaml（全部まとめて使う場合）
@@ -56,7 +53,7 @@ extends:
 | フラグメント | タイミング | 必要な CLI | やること |
 | --- | --- | --- | --- |
 | `hooks/commit-msg/commitlint.yaml` | `commit-msg` | `@commitlint/cli` | コミットメッセージ検査 |
-| `hooks/post-merge/update-node-modules.yaml` | `post-merge` | なし | lockfile 変更時に依存更新（pnpm・bun・npm・yarn 順） |
+| `hooks/post-merge/update-node-modules.yaml` | `post-merge` | なし | lockfile 変更時に依存を更新 |
 | `hooks/pre-commit/remark.yaml` | `pre-commit` | `remark-cli` | ステージ済み `.md` を検査 |
 | `hooks/pre-commit/yaml.yaml` | `pre-commit` | なし | `.yml` 追加を止め `.yaml` 統一 |
 

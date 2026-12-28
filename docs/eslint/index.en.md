@@ -17,7 +17,7 @@ tags:
 // eslint.config.ts
 import { defineConfig, node } from "@nozomiishii/config/eslint";
 
-// Choose from node, nextjs, or tanstackStart
+// Choose the preset that fits your app
 export default defineConfig([...node({ typescript: { tsconfigRootDir: import.meta.dirname } })]);
 ```
 
@@ -66,7 +66,7 @@ export default defineConfig([...node({ typescript: { tsconfigRootDir: import.met
 
 ### Caveats and When to Revisit (Import Extensions)
 
-- Caveat: Stray `.js` extensions or `.ts` extensions outside Vite configs (under base, `/nextjs`, `/tanstack-start`) are not auto-detected; catch them in review.
+- Caveat: Stray `.js` extensions or `.ts` extensions outside Vite configs in presets with `allowImportingTsExtensions: true` (`base`, etc.) are not auto-detected; catch them in review.
 - Revisit: Once [import-x#497](https://github.com/un-ts/eslint-plugin-import-x/issues/497) and [#413](https://github.com/un-ts/eslint-plugin-import-x/issues/413) are fixed.
 
 ## Omit Leading Asterisks in JSDoc
@@ -83,7 +83,7 @@ Sum the provided values.
 
 ### Configured Rules
 
-To align with [`unicorn/no-asterisk-prefix-in-documentation-comments`](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/no-asterisk-prefix-in-documentation-comments.md) (in `eslint-plugin-unicorn` recommended), `src/eslint/rules/jsdoc.ts` adjusts three rules under `lib/`, `libs/`, and `utils/`:
+To align with [`unicorn/no-asterisk-prefix-in-documentation-comments`](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/no-asterisk-prefix-in-documentation-comments.md) (in `eslint-plugin-unicorn` recommended), [`src/eslint/rules/jsdoc.ts`](https://github.com/nozomiishii/config/blob/main/src/eslint/rules/jsdoc.ts) adjusts the following rules:
 
 | Rule | Setting | Purpose |
 | --- | --- | --- |

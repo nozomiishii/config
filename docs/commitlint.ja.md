@@ -9,7 +9,7 @@ aliases:
   - commit-message-ascii-only
 ---
 
-`@commitlint/config-conventional` に、squash merge と Release Please 向けの 4 ルールを加えた設定です。
+`@commitlint/config-conventional` に、squash merge と Release Please 向けのルール調整・独自ルールを加えた設定です。
 
 ## 設定ファイル
 

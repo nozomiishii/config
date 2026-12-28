@@ -27,7 +27,7 @@ Consumer repository
 
 ### `.storybook/main.ts`
 
-Exports four bundled addons, telemetry opt-out, default `stories` globs, and a `viteFinal` hook with `msw/vite` (`mode: "worker-only"`).
+Exports bundled addons, telemetry opt-out, default `stories` globs, and a `viteFinal` hook with `msw/vite` (`mode: "worker-only"`).
 
 ```ts
 import { baseMain } from "@nozomiishii/config/storybook/main";
@@ -41,7 +41,7 @@ export default defineMain({
 
 ### `.storybook/preview.tsx`
 
-Spreads four shared addons (`addon-a11y`, `addon-docs`, `msw-storybook-addon`, `storybook-addon-pseudo-states`), fixed `MockDate` (`2000-01-01T00:00:00.000Z`), `a11y.test: "error"`, and `controls` / `docs` / `layout` defaults.
+Spreads shared addons, fixed `MockDate`, automated a11y checks, and `controls` / `docs` / `layout` defaults (see [Key Design Decisions](#key-design-decisions) for the addon list and a11y policy, and [`src/storybook/preview.ts`](https://github.com/nozomiishii/config/blob/main/src/storybook/preview.ts) for all defaults).
 
 ```tsx
 import { basePreview } from "@nozomiishii/config/storybook/preview";
@@ -82,7 +82,7 @@ import "@nozomiishii/config/storybook/vitest.setup";
 
 ### `vitest.config.ts`
 
-Composes `storybookTest`, `allowWrite: true`, viewport `1920x1200`, `threshold: 0.2`, and `-screenshots/` path resolution.
+Composes `storybookTest` with browser and screenshot VRT defaults (viewport, threshold, and `-screenshots/` path resolution; see [`src/vitest/index.ts`](https://github.com/nozomiishii/config/blob/main/src/vitest/index.ts) for all defaults).
 
 ```ts
 import { storybookProject } from "@nozomiishii/config/vitest";
@@ -301,5 +301,5 @@ storybook-deploy:
 
 ## When to Revisit
 
-- Move `storybook-{test,preview,deploy}.yaml` and matching `.github/actions/` to [nozomiishii/workflows](https://github.com/nozomiishii/workflows) once stabilized.
+- Move the bundled Storybook reusable workflows and matching `.github/actions/` to [nozomiishii/workflows](https://github.com/nozomiishii/workflows) once stabilized.
 - Split into a separate package if dependency weight becomes an issue for non-web repos ([Package Design](/en/docs/package-design)).

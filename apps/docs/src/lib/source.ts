@@ -17,13 +17,6 @@ const ROOT_PAGES = [
   "package-design",
   "release-operations",
   "---Tools---",
-  "commitlint",
-  "eslint",
-  "lefthook",
-  "oxfmt",
-  "remark",
-  "storybook",
-  "tsconfig",
   "...",
 ];
 
@@ -69,6 +62,43 @@ export const docsClient = docs.client();
 export const source = loader(docsSource, {
   baseUrl: "/docs",
   i18n,
+  pageTree: {
+    transformers: [
+      {
+        root(node) {
+          const toolsIndex = node.children.findIndex(
+            (child) => child.type === "separator" && child.name === "Tools",
+          );
+
+          if (toolsIndex === -1) {
+            return node;
+          }
+
+          const sortKey = (child: (typeof node.children)[number]): string => {
+            if (child.type === "page") {
+              return child.url;
+            }
+
+            if (child.type === "folder") {
+              return child.index?.url ?? (typeof child.name === "string" ? child.name : "");
+            }
+
+            return "";
+          };
+
+          return {
+            ...node,
+            children: [
+              ...node.children.slice(0, toolsIndex + 1),
+              ...node.children
+                .slice(toolsIndex + 1)
+                .toSorted((a, b) => sortKey(a).localeCompare(sortKey(b))),
+            ],
+          };
+        },
+      },
+    ],
+  },
 });
 
 export const docsLlms = llms(source, {

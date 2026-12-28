@@ -1,6 +1,6 @@
 ---
 title: "remark"
-description: "Why remark is used for Markdown linting, the seven enabled rules, and how to disable a rule locally."
+description: "Why remark is used for Markdown linting, the enabled rules, and how to disable a rule locally."
 tags:
   - remark
   - markdown

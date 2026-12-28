@@ -1,20 +1,12 @@
 ---
 title: "TSConfig"
-description: "How to choose among the five TSConfig presets under src/tsconfig/ and the rationale behind each compiler option."
+description: "How to choose among the TSConfig presets under src/tsconfig/ and the rationale behind each compiler option."
 tags:
   - typescript
   - tsconfig
 ---
 
-How to choose among the five presets in `src/tsconfig/` and why each option is set (one-line comments live in the JSON files).
-
-```text
-tsconfig.json (base)
-├─ /tsc             (emit JS with tsc)
-├─ /lib             (publish .d.ts)
-├─ /nextjs          (Next.js)
-└─ /tanstack-start  (TanStack Start)
-```
+How to choose among the presets in `src/tsconfig/` and why each option is set (one-line comments live in the JSON files).
 
 ## Choosing a Preset
 

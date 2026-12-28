@@ -1,6 +1,6 @@
 ---
 title: "概要"
-description: "commitlint・ESLint・lefthook・oxfmt・remark・Storybook・TypeScript・Vitest の共有設定を 1 つのパッケージにまとめた設定集。"
+description: "lint・format・型チェック・テスト・Git hook など、開発ツールの共有設定を 1 つのパッケージにまとめた設定集。"
 tags:
   - index
 aliases:
@@ -9,7 +9,7 @@ aliases:
   - docs
 ---
 
-8 ツールの共有設定を単一 npm パッケージ `@nozomiishii/config` にまとめた設定集です。
+開発ツールの共有設定を単一 npm パッケージ `@nozomiishii/config` にまとめた設定集です。
 
 ## AI で導入する
 
@@ -37,13 +37,12 @@ npx skills add nozomiishii/config --skill nozomiishii-config-setup -g
 | [lefthook](https://github.com/evilmartians/lefthook) | `node_modules/@nozomiishii/config/dist/lefthook/recommended.yaml` | [lefthook](/ja/docs/lefthook) |
 | [oxfmt](https://oxc.rs/docs/guide/usage/formatter) | `@nozomiishii/config/oxfmt` | [oxfmt](/ja/docs/oxfmt) |
 | [remark](https://remark.js.org) | `@nozomiishii/config/remark` | [remark](/ja/docs/remark) |
-| [Storybook](https://storybook.js.org) | `@nozomiishii/config/storybook/{main,preview,manager,vitest.setup}` | [Storybook・Vitest](/ja/docs/storybook) |
+| [Storybook](https://storybook.js.org) | `@nozomiishii/config/storybook/*` | [Storybook・Vitest](/ja/docs/storybook) |
 | [TSConfig](https://www.typescriptlang.org/tsconfig) | `@nozomiishii/config/tsconfig` | [TSConfig](/ja/docs/tsconfig) |
 | [Vitest](https://vitest.dev) | `@nozomiishii/config/vitest` | [Storybook・Vitest](/ja/docs/storybook) |
 
 ## 設計・運用
 
 - [導入スキル](https://github.com/nozomiishii/config/blob/main/skills/nozomiishii-config-setup/SKILL.md): AI 導入で参照する `nozomiishii-config-setup` 手順書
-- [Storybook 再利用ワークフロー](/ja/docs/storybook): VRT・Preview・本番配信用の GitHub Actions
 - [パッケージ設計](/ja/docs/package-design): 単一パッケージ・`peerDependenciesMeta`・`src/` と `dist/` 分離
 - [リリース運用](/ja/docs/release-operations): Release Please 設定意図と npm OIDC 公開

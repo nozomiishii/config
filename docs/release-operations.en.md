@@ -25,8 +25,8 @@ publish job (pinned to tag ref, npm OIDC publish with provenance)
 ```jsonc
 // Excerpt of key settings (comments are explanatory only; the real file is strict JSON)
 {
-  "bootstrap-sha": "ad27b5e7c1c5f352574b405b1b613e9784bb399b", // Avoid deep scans and API rate limits
-  "include-component-in-tag": false,                      // Keep tags at v1.0.0 instead of @nozomiishii/config-v1.0.0
+  "bootstrap-sha": "<commit-sha>",                          // Avoid deep scans and API rate limits (see .release-please-config.json for the actual SHA)
+  "include-component-in-tag": false,                        // Keep tags at v1.0.0 instead of @nozomiishii/config-v1.0.0
   "pull-request-title-pattern": "chore: release ${version}" // Match commitlint rules (no scopes)
 }
 ```
@@ -41,4 +41,4 @@ See [commitlint rules](/en/docs/commitlint) for the title convention.
 
 ## Repository Settings Source of Truth
 
-Branch protection, squash merge, and required status checks (`CI / required`, `recommended / required`) are managed with OpenTofu in [nozomiishii/infra](https://github.com/nozomiishii/infra). Do not edit them directly in the GitHub UI or via `gh api`.
+Repository settings such as branch protection, squash merge, and required status checks are managed with OpenTofu in [nozomiishii/infra](https://github.com/nozomiishii/infra). Do not edit them directly in the GitHub UI or via `gh api`.

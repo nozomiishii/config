@@ -10,7 +10,7 @@ aliases:
   - lintエラー対応
 ---
 
-`@nozomiishii/config/eslint` の lint エラー対応手順と、よく出る 4 パターンの直し方です。
+`@nozomiishii/config/eslint` の lint エラー対応手順と、よく出るパターンの直し方です。
 
 ## 直し方の順番
 
@@ -36,7 +36,7 @@ pnpm lint:fix → 公式ドキュメントの修正例 → 定番パターン �
 
 ## よく出るルール別の直し方
 
-次の 4 つは事前承認済みのため相談せず適用できます。
+次のパターンは事前承認済みのため相談せず適用できます。
 
 ### `n/no-process-env`
 
@@ -74,7 +74,7 @@ process.exitCode = 1;
   "devEngines": {
     "runtime": {
       "name": "node",
-      "version": "26.15.1"
+      "version": "<使用する Node.js バージョン>"
     }
   }
 }

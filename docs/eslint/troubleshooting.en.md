@@ -6,7 +6,7 @@ tags:
   - troubleshooting
 ---
 
-Fix order for lint errors under `@nozomiishii/config/eslint` and four pre-approved rule patterns.
+Fix order for lint errors under `@nozomiishii/config/eslint` and pre-approved rule patterns.
 
 ## Fix Order
 
@@ -32,7 +32,7 @@ For fixes to `@nozomiishii/config` itself, open an [issue](https://github.com/no
 
 ## Common Rule Fixes
 
-These four patterns are pre-approved and safe to apply without extra sign-off.
+The patterns below are pre-approved and safe to apply without extra sign-off.
 
 ### `n/no-process-env`
 
@@ -70,7 +70,7 @@ Without a Node.js version, it assumes `>=16.0.0` ([docs](https://github.com/esli
   "devEngines": {
     "runtime": {
       "name": "node",
-      "version": "26.15.1"
+      "version": "<your Node.js version>"
     }
   }
 }

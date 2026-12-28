@@ -10,17 +10,14 @@ Provided under `node_modules/@nozomiishii/config/dist/lefthook/` in two layers. 
 
 ```text
 dist/lefthook/
-├── recommended.yaml                          ← loads all 4 below
+├── recommended.yaml            ← loads all fragments under hooks/
 └── hooks/
-    ├── commit-msg/commitlint.yaml
-    ├── post-merge/update-node-modules.yaml
-    ├── pre-commit/remark.yaml
-    └── pre-commit/yaml.yaml
+    └── <hook>/<name>.yaml      ← individual fragments (see table below)
 ```
 
 ## Basic Setup
 
-Place `lefthook.yaml` at the repository root (use `.yaml`, not `.yml`, because `hooks/pre-commit/yaml.yaml` rejects `.yml`). Since `recommended.yaml` runs `commitlint` and `remark`, install `@commitlint/cli` and `remark-cli` alongside it. Include the `format` and `lint` jobs only when `oxfmt` and `eslint` are installed.
+Place `lefthook.yaml` at the repository root (use `.yaml`, not `.yml`, because `hooks/pre-commit/yaml.yaml` rejects `.yml`). When using `recommended.yaml`, install every required CLI listed in the table below. Include the `format` and `lint` jobs only when `oxfmt` and `eslint` are installed.
 
 ```yaml
 # lefthook.yaml (load all fragments via recommended.yaml)
@@ -53,7 +50,7 @@ extends:
 | Fragment | Hook | Required CLI | Action |
 | --- | --- | --- | --- |
 | `hooks/commit-msg/commitlint.yaml` | `commit-msg` | `@commitlint/cli` | Validate commit messages |
-| `hooks/post-merge/update-node-modules.yaml` | `post-merge` | None | Update deps on lockfile change (pnpm, bun, npm, yarn) |
+| `hooks/post-merge/update-node-modules.yaml` | `post-merge` | None | Update dependencies when lockfiles change |
 | `hooks/pre-commit/remark.yaml` | `pre-commit` | `remark-cli` | Lint staged `.md` files |
 | `hooks/pre-commit/yaml.yaml` | `pre-commit` | None | Reject new `.yml` files in favor of `.yaml` |
 

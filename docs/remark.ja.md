@@ -1,6 +1,6 @@
 ---
 title: "remark"
-description: "Markdown の lint に remark を採用した理由と、有効にしている 7 ルールの内容・無効化方法をまとめています。"
+description: "Markdown の lint に remark を採用した理由と、有効にしているルールの内容・無効化方法をまとめています。"
 tags:
   - remark
   - markdown
