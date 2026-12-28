@@ -5,21 +5,26 @@ tags:
   - index
 ---
 
-Shared configurations for eight tools bundled into a single npm package (`@nozomiishii/config`).
+Shared configurations for eight tools bundled into a single npm package, `@nozomiishii/config`.
+
+## Quick Setup with AI
+
+Paste this prompt into your AI coding app to install only the tools and config files that fit your repository.
 
 ```text
-@nozomiishii/config (npm)
-├── dist/            Shared config entries (imported via subpaths)
-└── skills/          AI setup skill
-
-Consumer repository
-├── Install only needed CLIs (lefthook in mise.toml, others in devDependencies)
-└── Spread or extend @nozomiishii/config/* in local config files
+Set up @nozomiishii/config in this repository.
+Follow https://github.com/nozomiishii/config/blob/main/skills/nozomiishii-config-setup/SKILL.md to select the tools and config files matching this repository, install dependencies, add config files and package.json scripts, and verify everything passes.
 ```
 
-## Included Configs
+If you reuse this across multiple repositories, install the skill globally so you can invoke it as `/nozomiishii-config-setup`.
 
-See [Getting Started](/en/docs/getting-started) for setup steps and required peer dependencies.
+```bash
+npx skills add nozomiishii/config --skill nozomiishii-config-setup -g
+```
+
+For manual setup and the peer dependency table, see [Getting Started](/en/docs/getting-started).
+
+## Included Configs
 
 | Tool | Entry / Path | Docs |
 | --- | --- | --- |
@@ -32,10 +37,9 @@ See [Getting Started](/en/docs/getting-started) for setup steps and required pee
 | [TSConfig](https://www.typescriptlang.org/tsconfig) | `@nozomiishii/config/tsconfig` | [TSConfig](/en/docs/tsconfig) |
 | [Vitest](https://vitest.dev) | `@nozomiishii/config/vitest` | [Storybook & Vitest](/en/docs/storybook) |
 
-## Overview and Operations
+## Design and Operations
 
-- [Getting Started](/en/docs/getting-started): Setup steps, peer dependencies, and AI setup skill
-- [Setup Skill (nozomiishii-config-setup, ja)](https://github.com/nozomiishii/config/blob/main/skills/nozomiishii-config-setup/SKILL.md): Agent Skill instructions for AI setup
+- [Setup Skill](https://github.com/nozomiishii/config/blob/main/skills/nozomiishii-config-setup/SKILL.md): `nozomiishii-config-setup` Agent Skill instructions for AI setup (ja)
 - [Storybook Reusable Workflows](/en/docs/storybook): GitHub Actions for VRT, preview, and production deploys
 - [Package Design](/en/docs/package-design): Single-package design, `peerDependenciesMeta`, and `src/` vs `dist/`
 - [Release Operations](/en/docs/release-operations): Release Please settings rationale and npm OIDC publishing

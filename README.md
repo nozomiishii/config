@@ -28,16 +28,31 @@ English | [日本語](./README.ja.md)
 
 Shared configurations for commitlint, ESLint, lefthook, oxfmt, remark, Storybook, TypeScript, and Vitest in a single package.
 
+## Quick Setup with AI
+
+Paste this prompt into your AI coding app to install only the tools and config files that fit your repository.
+
+```text
+Set up @nozomiishii/config in this repository.
+Follow https://github.com/nozomiishii/config/blob/main/skills/nozomiishii-config-setup/SKILL.md to select the tools and config files matching this repository, install dependencies, add config files and package.json scripts, and verify everything passes.
+```
+
+If you reuse this across multiple repositories, install the skill globally so you can invoke it as `/nozomiishii-config-setup`.
+
+```bash
+npx skills add nozomiishii/config --skill nozomiishii-config-setup -g
+```
+
 ## Documentation
 
-Setup steps, per-tool guides, and design decisions live on the docs site.
+Manual setup, peer dependencies, per-tool guides, and design decisions live on the docs site.
 
 - [Documentation (English)](https://config.nozomiishii.dev/en/docs)
-  - [Getting Started](https://config.nozomiishii.dev/en/docs/getting-started) (peer dependencies, scripts, AI setup skill)
+  - [Getting Started](https://config.nozomiishii.dev/en/docs/getting-started): manual setup & peer dependencies
 - [ドキュメント（日本語）](https://config.nozomiishii.dev/ja/docs)
 - [llms.txt](https://config.nozomiishii.dev/llms.txt) / [llms-full.txt](https://config.nozomiishii.dev/llms-full.txt)
 
-Markdown sources for the docs site live in [docs/](docs/).
+Markdown sources for the docs site live in [docs/](https://github.com/nozomiishii/config/tree/main/docs).
 
 ## License
 

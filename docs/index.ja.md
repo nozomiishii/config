@@ -9,21 +9,26 @@ aliases:
   - docs
 ---
 
-8 ツールの共有設定を 1 パッケージ（`@nozomiishii/config`）にまとめた設定集です。
+8 ツールの共有設定を単一 npm パッケージ `@nozomiishii/config` にまとめた設定集です。
+
+## AI で導入する
+
+AI コーディングアプリのチャット欄へ下のプロンプトを貼ると、リポジトリの構成に合うツールと設定ファイルだけを導入できます。
 
 ```text
-@nozomiishii/config（npm）
-├── dist/            設定ファイル本体（subpath で読み込む）
-└── skills/          AI エージェント向け導入スキル
-
-利用側リポジトリ
-├── 必要な CLI のみ導入（lefthook は mise.toml、他は devDependencies）
-└── 設定ファイルで @nozomiishii/config/* を展開・上書き
+このリポジトリに @nozomiishii/config を導入してください。
+https://github.com/nozomiishii/config/blob/main/skills/nozomiishii-config-setup/SKILL.md の手順に従って、このリポジトリの構成に合うツールと設定ファイルを選び、インストール・設定ファイル配置・package.json scripts 追加・動作確認まで行ってください。
 ```
 
-## 含まれる設定
+複数のリポジトリで繰り返し使う場合は、グローバルへ登録しておくと `/nozomiishii-config-setup` などで呼べます。
 
-導入手順と必要な peer 依存は [はじめに](/ja/docs/getting-started) にまとめています。
+```bash
+npx skills add nozomiishii/config --skill nozomiishii-config-setup -g
+```
+
+手動で導入する場合や必要な peer 依存の一覧は [はじめに](/ja/docs/getting-started) を参照してください。
+
+## 含まれる設定
 
 | ツール | 参照先 | ドキュメント |
 | --- | --- | --- |
@@ -36,10 +41,9 @@ aliases:
 | [TSConfig](https://www.typescriptlang.org/tsconfig) | `@nozomiishii/config/tsconfig` | [TSConfig](/ja/docs/tsconfig) |
 | [Vitest](https://vitest.dev) | `@nozomiishii/config/vitest` | [Storybook・Vitest](/ja/docs/storybook) |
 
-## 全体と運用
+## 設計・運用
 
-- [はじめに](/ja/docs/getting-started): 導入手順・peer 依存・Agent Skill の使い方
-- [導入スキル（nozomiishii-config-setup）](https://github.com/nozomiishii/config/blob/main/skills/nozomiishii-config-setup/SKILL.md): AI で導入する手順書
+- [導入スキル](https://github.com/nozomiishii/config/blob/main/skills/nozomiishii-config-setup/SKILL.md): AI 導入で参照する `nozomiishii-config-setup` 手順書
 - [Storybook 再利用ワークフロー](/ja/docs/storybook): VRT・Preview・本番配信用の GitHub Actions
 - [パッケージ設計](/ja/docs/package-design): 単一パッケージ・`peerDependenciesMeta`・`src/` と `dist/` 分離
 - [リリース運用](/ja/docs/release-operations): Release Please 設定意図と npm OIDC 公開

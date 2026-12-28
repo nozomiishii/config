@@ -28,16 +28,31 @@
 
 commitlint・ESLint・lefthook・oxfmt・remark・Storybook・TypeScript・Vitest の共有設定を 1 つのパッケージにまとめた設定集です。
 
+## AI で導入する
+
+AI コーディングアプリのチャット欄へ下のプロンプトを貼ると、リポジトリの構成に合うツールと設定ファイルだけを導入できます。
+
+```text
+このリポジトリに @nozomiishii/config を導入してください。
+https://github.com/nozomiishii/config/blob/main/skills/nozomiishii-config-setup/SKILL.md の手順に従って、このリポジトリの構成に合うツールと設定ファイルを選び、インストール・設定ファイル配置・package.json scripts 追加・動作確認まで行ってください。
+```
+
+複数のリポジトリで繰り返し使う場合は、グローバルへ登録しておくと `/nozomiishii-config-setup` などで呼べます。
+
+```bash
+npx skills add nozomiishii/config --skill nozomiishii-config-setup -g
+```
+
 ## ドキュメント
 
-導入手順・各ツールの設定・設計の詳細はドキュメントサイトにまとめています。
+手動導入・peer 依存・各ツールの設定・設計の詳細はドキュメントサイトにまとめています。
 
 - [ドキュメント（日本語）](https://config.nozomiishii.dev/ja/docs)
-  - [はじめに](https://config.nozomiishii.dev/ja/docs/getting-started)（peer 依存・推奨スクリプト・AI 導入スキル）
+  - [はじめに](https://config.nozomiishii.dev/ja/docs/getting-started): 手動導入・peer 依存
 - [Documentation (English)](https://config.nozomiishii.dev/en/docs)
 - [llms.txt](https://config.nozomiishii.dev/llms.txt) / [llms-full.txt](https://config.nozomiishii.dev/llms-full.txt)
 
-ドキュメントサイトの Markdown ソースは [docs/](docs/) に置いています。
+ドキュメントサイトの Markdown ソースは [docs/](https://github.com/nozomiishii/config/tree/main/docs) に置いています。
 
 ## ライセンス
 
