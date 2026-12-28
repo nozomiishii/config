@@ -29,6 +29,8 @@ tsconfig.json（base）
 | `@nozomiishii/config/tsconfig/nextjs` | Next.js アプリ |
 | `@nozomiishii/config/tsconfig/tanstack-start` | TanStack Start（Vite）アプリ |
 
+`tsconfig.json` で選んだプリセットを継承します。
+
 ```json
 {
   "$schema": "https://json.schemastore.org/tsconfig",

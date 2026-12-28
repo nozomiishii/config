@@ -1,10 +1,12 @@
 ---
 title: "Getting Started"
-description: "How to install @nozomiishii/config, pick only the peer dependencies you need, and run the bundled AI setup skill."
+description: "Manual setup steps for @nozomiishii/config, required peer dependencies, recommended scripts, and mise tasks."
 tags:
   - getting-started
   - setup
 ---
+
+To let an AI agent handle setup, paste the prompt on [Overview](/en/docs). Use this page for manual setup or to check the setup reference.
 
 ```text
 [1] Install needed CLIs → [2] Add config files → [3] Add scripts / mise → [4] Verify checks
@@ -12,43 +14,32 @@ tags:
 
 ## Pick Tools and Peer Dependencies
 
-Put `lefthook` in `mise.toml` `[tools]` and all other CLIs in `devDependencies`.
+Install `@nozomiishii/config` together with the peer dependencies for the tools you use. Put `lefthook` in `mise.toml` `[tools]` and all other packages in `devDependencies`.
 
-| Config | CLI to add | When to enable |
+| Config | Peer dependencies / CLIs | When to enable |
 | --- | --- | --- |
-| commitlint | `@commitlint/cli` | Commit message checks |
-| ESLint | `eslint`, `typescript` | JS / TS source code |
-| lefthook | `lefthook` (`mise.toml`) | Automatic Git hooks |
-| oxfmt | `oxfmt` | Formatting code and configs |
-| remark | `remark-cli` | Markdown linting |
-| Storybook | `storybook`, `msw`, framework (e.g. `@storybook/tanstack-react`) | UI catalog |
-| TSConfig | `typescript` | TypeScript project |
-| Vitest (VRT) | `vitest`, `@vitest/browser-playwright`, `playwright` | Storybook VRT & a11y tests |
+| [commitlint](/en/docs/commitlint) | `@commitlint/cli` | Commit message checks |
+| [ESLint](/en/docs/eslint) | `eslint`, `typescript` | JS / TS source code |
+| [lefthook](/en/docs/lefthook) | `lefthook` (`mise.toml`) | Automatic Git hooks |
+| [oxfmt](/en/docs/oxfmt) | `oxfmt` | Formatting code and configs |
+| [remark](/en/docs/remark) | `remark-cli` | Markdown linting |
+| [Storybook](/en/docs/storybook) | `storybook`, `vite`, framework (e.g. `@storybook/tanstack-react`) | UI catalog |
+| [TSConfig](/en/docs/tsconfig) | `typescript` | TypeScript project |
+| [Vitest (VRT)](/en/docs/storybook) | `vitest`, `@vitest/browser-playwright`, `playwright` | Storybook VRT & a11y tests |
 
 ```bash
 # Example: install all tools
-pnpm add -D @nozomiishii/config @commitlint/cli eslint msw oxfmt remark-cli storybook @storybook/tanstack-react typescript vitest @vitest/browser-playwright playwright
+pnpm add -D @nozomiishii/config @commitlint/cli eslint oxfmt remark-cli storybook @storybook/tanstack-react typescript vite vitest @vitest/browser-playwright playwright
 mise use lefthook
 ```
 
-## Quick Setup with AI
+## Add Config Files
 
-Paste this prompt to configure only the matching tools using the bundled [nozomiishii-config-setup skill](https://github.com/nozomiishii/config/blob/main/skills/nozomiishii-config-setup/SKILL.md).
-
-```text
-Set up @nozomiishii/config in this repository.
-Follow https://github.com/nozomiishii/config/blob/main/skills/nozomiishii-config-setup/SKILL.md to select the tools and config files matching this repository, install dependencies, add config files and package.json scripts, and verify everything passes.
-```
-
-Install it globally to invoke it across repos (e.g. `/nozomiishii-config-setup`).
-
-```bash
-npx skills add nozomiishii/config --skill nozomiishii-config-setup -g
-```
+Create only the config files for the tools you enabled by following each linked tool page in the table above. Check each page for tool-specific requirements such as Storybook's `pnpm-workspace.yaml`, `"type": "module"` for `remark`, or the `.yaml` extension for `lefthook`.
 
 ## Recommended `package.json` Scripts
 
-Add only the scripts for the tools you installed.
+Add only the scripts for the tools you installed. Pair `format` with `oxfmt`, `lint` with `eslint`, and `lint:md` with `remark`.
 
 ```json
 {
@@ -69,7 +60,7 @@ Add only the scripts for the tools you installed.
 }
 ```
 
-Omit `--ignore-path .gitignore` when using `.remarkignore` or when there is no root `.gitignore` (copy needed `.gitignore` patterns into `.remarkignore`; see [remark](/en/docs/remark)).
+Omit `--ignore-path .gitignore` when using `.remarkignore` or when there is no root `.gitignore`. Copy needed `.gitignore` patterns into `.remarkignore` when switching; see [remark](/en/docs/remark) for details.
 
 ## Add a Setup Task to `mise.toml`
 
@@ -89,11 +80,10 @@ lefthook install
 
 - `mise run setup` succeeds (if `lefthook` is installed)
 - Enabled checks pass (`pnpm format`, `pnpm lint`, `pnpm lint:md`, `pnpm tsc`, `pnpm exec commitlint --last`)
-- `pnpm storybook:build` and `pnpm test --project storybook` succeed (if Storybook / Vitest is installed)
+- `pnpm storybook:build` and `pnpm test --run --project storybook` succeed (if Storybook / Vitest is installed)
 
 ## Related Docs
 
 - [Package Design](/en/docs/package-design)
-- [ESLint](/en/docs/eslint)
-- [Storybook & Vitest](/en/docs/storybook)
-- [TSConfig](/en/docs/tsconfig)
+- [ESLint Troubleshooting](/en/docs/eslint/troubleshooting)
+- [Release Operations](/en/docs/release-operations)

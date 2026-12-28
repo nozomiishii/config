@@ -14,6 +14,7 @@ tags:
 ## Basic Setup
 
 ```ts
+// eslint.config.ts
 import { defineConfig, node } from "@nozomiishii/config/eslint";
 
 // Choose from node, nextjs, or tanstackStart

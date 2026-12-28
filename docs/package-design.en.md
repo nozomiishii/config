@@ -38,8 +38,8 @@ Consumer (e.g. TSConfig only)
 ## Key Design Decisions
 
 - Single package keeps CI, releases, and Renovate PRs in one place.
-- No bundled CLI binaries (`bin`); consumers install only what they use (`@commitlint/cli`, `eslint`, `msw`, `oxfmt`, `remark-cli`, `storybook`, `typescript`, `vitest`, `@vitest/browser-playwright`, `playwright` in `devDependencies`; `lefthook` in `mise.toml` `[tools]` or `devDependencies`).
-- `"files": ["dist", "skills"]` publishes only built configs and the [setup skill](https://github.com/nozomiishii/config/blob/main/skills/nozomiishii-config-setup/SKILL.md) (no custom scaffolding CLI).
+- No bundled CLI binaries (`bin`); consumers install only the CLIs they use. See [Getting Started](/en/docs/getting-started) for per-tool peer dependencies.
+- `"files": ["dist", "skills"]` publishes only built configs and the [setup skill (ja)](https://github.com/nozomiishii/config/blob/main/skills/nozomiishii-config-setup/SKILL.md) (no custom scaffolding CLI).
 
 ## Rejected Alternatives
 
@@ -52,7 +52,7 @@ Consumer (e.g. TSConfig only)
 ## Caveats
 
 - ESLint plugins and Storybook addons (including `react` / `react-dom` via `@storybook/addon-docs`) live in `dependencies`, so even TSConfig- or oxfmt-only repos download them (pnpm's shared store keeps disk overhead small).
-- Storybook / Vitest consumers must set `publicHoistPattern: ["*storybook*"]` in `pnpm-workspace.yaml`.
+- See [Storybook & Vitest](/en/docs/storybook) for Storybook / Vitest dependency resolution and setup notes.
 - Moving files under `dist/lefthook/` is a breaking change because consumers reference explicit paths.
 
 ## When to Revisit

@@ -19,6 +19,7 @@ aliases:
 ## 基本セットアップ
 
 ```ts
+// eslint.config.ts
 import { defineConfig, node } from "@nozomiishii/config/eslint";
 
 // node / nextjs / tanstackStart から選ぶ

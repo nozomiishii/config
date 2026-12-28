@@ -170,13 +170,14 @@ pnpm test --project storybook --update
 ### アドオンと依存の分け方
 
 - 共通アドオンは `@nozomiishii/config` の `dependencies` に同梱します。
-  - `@storybook/addon-a11y`・`@storybook/addon-docs`・`@storybook/addon-vitest`・`storybook-addon-pseudo-states`・`msw-storybook-addon`
+  - `@storybook/addon-a11y`・`@storybook/addon-docs`・`@storybook/addon-vitest`・`storybook-addon-pseudo-states`・`msw-storybook-addon`（+ `msw`）
   - 本体統合済み機能（Controls・Actions・Viewport・Backgrounds・Test）は足しません。
   - `baseMain.viteFinal` の `msw({ mode: "worker-only" })` で `mockServiceWorker.js` を配信・出力するため、利用側の `msw init` は不要です。
+  - `msw` を `peerDependencies` ではなく `dependencies` に置いているのは、`msw-storybook-addon` の必須 peer（`msw: ^2.0.0`）により `msw` 未導入パッケージへ `msw@2` が自動取得されるのを防ぐためです。
+  - story ファイルから `import { http, HttpResponse } from "msw"` のように直接 import する場合は、間接依存に頼らず直接の依存先を明示するため利用側の `devDependencies` にも `msw` を入れます。
   - 外部トークンが要る `@storybook/addon-designs` など、個別準備が必要なアドオンは利用側で入れます。
-- `msw` と `@vitest/browser-playwright` は optional な `peerDependencies` とします。
-  - `msw` は story ファイルから `import { http, HttpResponse } from "msw"` のように直接 import する機会が多いため、利用側の `devDependencies` で管理して `eslint-plugin-n` の `n/no-extraneous-import` も自然に満たします。
-  - `@vitest/browser-playwright` は `vitest` のパッチ版まで厳密一致が必要なため、利用側で `provider: playwright` を渡して組管理します。
+- `@vitest/browser-playwright` は optional な `peerDependencies` とします。
+  - `vitest` のパッチ版まで厳密一致が必要なため、利用側で `provider: playwright` を渡して組管理します。
 
 ### 拡張時の注意点
 

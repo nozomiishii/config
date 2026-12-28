@@ -20,8 +20,10 @@ dist/lefthook/
 
 ## Basic Setup
 
+Place `lefthook.yaml` at the repository root (use `.yaml`, not `.yml`, because `hooks/pre-commit/yaml.yaml` rejects `.yml`). Since `recommended.yaml` runs `commitlint` and `remark`, install `@commitlint/cli` and `remark-cli` alongside it. Include the `format` and `lint` jobs only when `oxfmt` and `eslint` are installed.
+
 ```yaml
-# Load all fragments via recommended.yaml
+# lefthook.yaml (load all fragments via recommended.yaml)
 assert_lefthook_installed: true
 
 extends:
@@ -40,7 +42,7 @@ pre-push:
 ```
 
 ```yaml
-# Or pick individual fragments
+# lefthook.yaml (pick individual fragments)
 extends:
   - node_modules/@nozomiishii/config/dist/lefthook/hooks/commit-msg/commitlint.yaml
   - node_modules/@nozomiishii/config/dist/lefthook/hooks/pre-commit/yaml.yaml
