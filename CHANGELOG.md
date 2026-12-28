@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.4.1](https://github.com/nozomiishii/config/compare/v1.4.0...v1.4.1) (2026-12-28)
+
+### Bug Fixes
+
+- bundle msw in dependencies to prevent msw v2 peer resolution ([#3248](https://github.com/nozomiishii/config/issues/3248)) ([82bf277](https://github.com/nozomiishii/config/commit/82bf27716e0cde008a43baa5ab4533b04c46f528))
+
+### Miscellaneous
+
+- add favicon to docs app ([#3249](https://github.com/nozomiishii/config/issues/3249)) ([f428c7d](https://github.com/nozomiishii/config/commit/f428c7dc0519ae069f460ae963656cd919d5b768))
+- make docs resilient to tool and rule additions ([#3251](https://github.com/nozomiishii/config/issues/3251)) ([dde3f4a](https://github.com/nozomiishii/config/commit/dde3f4aa86e2cc91c8803de3fc998a436e2693f7))
+
 ## [1.4.0](https://github.com/nozomiishii/config/compare/v1.3.0...v1.4.0) (2026-12-27)
 
 ### Features
