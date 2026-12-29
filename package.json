@@ -114,7 +114,7 @@
     "@tanstack/eslint-plugin-query": "5.108.10",
     "@tanstack/eslint-plugin-router": "1.163.1",
     "@types/mdast": "4.0.4",
-    "@vitest/eslint-plugin": "1.6.28",
+    "@vitest/eslint-plugin": "1.6.29",
     "eslint-config-flat-gitignore": "2.4.0",
     "eslint-config-prettier": "10.2.0",
     "eslint-import-resolver-typescript": "4.4.6",
