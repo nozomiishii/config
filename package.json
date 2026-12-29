@@ -169,7 +169,7 @@
     "storybook": "11.1.0",
     "tsdown": "0.23.13",
     "typescript": "6.0.3",
-    "vite": "8.4.5",
+    "vite": "8.4.6",
     "vitest": "5.1.2"
   },
   "peerDependencies": {
@@ -181,7 +181,7 @@
     "remark-cli": "^12.0.1",
     "storybook": "^11.1.0",
     "typescript": "^6.0.3",
-    "vite": "^8.4.5",
+    "vite": "^8.4.6",
     "vitest": "^5.1.2"
   },
   "peerDependenciesMeta": {
