@@ -51,7 +51,7 @@ jobs:
       - name: Setup caller node and pnpm
         id: caller-mise
         if: ${{ !cancelled() }}
-        uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
+        uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
         with:
           # self-hosted はマシンの ~/.local/share/mise が永続キャッシュとして機能するため、
           # 数百 MB の GitHub cache 保存がハング・job timeout の原因になる。GitHub-hosted のみ有効化する。
@@ -88,7 +88,7 @@ jobs:
 
       - name: Setup workflow tools
         if: ${{ !cancelled() && steps.caller-mise.outcome == 'success' }}
-        uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
+        uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
         with:
           working_directory: ${{ runner.temp }}/mise-workflow
           cache: ${{ runner.environment == 'github-hosted' }}
