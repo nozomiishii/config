@@ -1,0 +1,76 @@
+name: Clean up Cloudflare preview
+description: Delete Cloudflare Worker previews and optional ephemeral D1 databases for a closed PR.
+
+inputs:
+  working-directory:
+    description: Directory of the Cloudflare Worker app.
+    required: false
+    default: .
+  pr-number:
+    description: Pull request number.
+    required: true
+  workers:
+    description: Comma-separated Worker names. Defaults to the package name in package.json.
+    required: false
+    default: ""
+  d1:
+    description: Set to "true" to also delete ephemeral preview D1 databases.
+    required: false
+    default: "false"
+
+runs:
+  using: composite
+  steps:
+    - name: Delete preview and temporary D1
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        CLOSED_PR_NUMBER: ${{ inputs.pr-number }}
+        WORKERS: ${{ inputs.workers }}
+        CLEANUP_D1: ${{ inputs.d1 }}
+      run: |
+        set -euo pipefail
+
+        # workflow_dispatch の入力ミスを防ぐため、PR 番号が正の整数か確かめる
+        if [[ ! "$CLOSED_PR_NUMBER" =~ ^[1-9][0-9]*$ ]]; then
+          echo "::error::pr-number must be a positive integer" >&2
+          exit 1
+        fi
+
+        # 削除対象の Worker 名（未指定なら package.json の name）と preview 名を決める
+        if [[ "$WORKERS" == *$'\n'* || "$WORKERS" == *$'\r'* ]]; then
+          echo "::error::workers must not contain newlines" >&2
+          exit 1
+        fi
+        read -r -a workers <<< "${WORKERS//,/ }"
+        app_name=""
+        if (( ${#workers[@]} == 0 )) || [[ "$CLEANUP_D1" == "true" ]]; then
+          app_name=$(jq -er '.name | strings | sub("^@[^/]+/"; "")' package.json)
+          if [[ ! "$app_name" =~ ^[A-Za-z0-9._-]+$ ]]; then
+            echo "::error::invalid package name in package.json" >&2
+            exit 1
+          fi
+        fi
+        if (( ${#workers[@]} == 0 )); then
+          workers=("$app_name")
+        fi
+        preview_name="pr${CLOSED_PR_NUMBER}"
+
+        # 対象 Worker のプレビューを削除する（preview 未作成の PR でも止まらないよう失敗は無視する）
+        for w in "${workers[@]}"; do
+          pnpm exec cf previews delete "$preview_name" --worker="$w" --force </dev/null || true
+        done
+
+        # D1 を使うアプリでは、該当 PR 向けに作成された一時 D1 をすべて削除する
+        if [[ "$CLEANUP_D1" == "true" ]]; then
+          prefix="${app_name}-${preview_name}-"
+          db_ids=$(
+            pnpm exec cf d1 list --name "$prefix" --per-page=100 |
+              jq -r --arg p "$prefix" '.[] | select(.name | startswith($p)) | .uuid'
+          )
+          while IFS= read -r db_id; do
+            if [[ -n "$db_id" ]]; then
+              pnpm exec cf d1 delete "$db_id" --force </dev/null
+            fi
+          done <<< "$db_ids"
+        fi

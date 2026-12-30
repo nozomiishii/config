@@ -18,7 +18,7 @@ jobs:
     if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
     permissions:
       contents: read # actions/checkout でリポジトリのコードを取得するため
-    uses: nozomiishii/workflows/.github/workflows/cloudflare-preview-cleanup.yaml@f10de6ad5f05633969625b4351aa8360304cd4dd # v5.1.0
+    uses: $/.github/workflows/cloudflare-preview-cleanup.yaml
     with:
       working-directory: apps/docs
       pr-number: ${{ inputs.pr_number }}

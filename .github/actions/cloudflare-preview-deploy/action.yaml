@@ -1,0 +1,121 @@
+name: Deploy Cloudflare preview
+description: Build a Cloudflare Worker app, optionally provision an ephemeral D1 database, and deploy a PR preview.
+
+inputs:
+  working-directory:
+    description: Directory of the Cloudflare Worker app.
+    required: false
+    default: .
+  d1-migrations-dir:
+    description: D1 migrations directory relative to working-directory. Omit when D1 is not used.
+    required: false
+    default: ""
+  pr-number:
+    description: Pull request number.
+    required: true
+
+outputs:
+  preview-url:
+    description: Primary preview URL returned by cf previews deploy.
+    value: ${{ steps.deploy.outputs.preview-url }}
+  app-name:
+    description: Worker app name resolved from package.json.
+    value: ${{ steps.deploy.outputs.app-name }}
+  urls:
+    description: All preview and deployment HTTPS URLs (one per line).
+    value: ${{ steps.deploy.outputs.urls }}
+
+runs:
+  using: composite
+  steps:
+    - name: Build and deploy preview
+      id: deploy
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        # Cloudflare ダッシュボードで PR タイトル・URL 表示が消えるため環境変数名に PR_NUMBER を使わない
+        PREVIEW_PR_NUMBER: ${{ inputs.pr-number }}
+        D1_MIGRATIONS_DIR: ${{ inputs.d1-migrations-dir }}
+        CF_PREVIEW_OUTPUT_PATH: ${{ runner.temp }}/cf-preview-output.json
+      run: |
+        set -euo pipefail
+
+        # package.json の name（@scope/ を除く）からアプリ名と preview 名を決める
+        app_name=$(jq -er '.name | strings | sub("^@[^/]+/"; "")' package.json)
+        if [[ ! "$app_name" =~ ^[A-Za-z0-9._-]+$ ]]; then
+          echo "::error::invalid package name in package.json" >&2
+          exit 1
+        fi
+        preview_name="pr${PREVIEW_PR_NUMBER}"
+
+        # Worker シークレットをメモリ上へ展開する（失敗時に不要な D1 を作らないよう D1 作成より前に済ませる）
+        # Cloudflare 認証情報はスクリプトや op に渡さず、展開後は 1Password トークンを消す
+        secrets=""
+        if jq -e '.scripts["env:preview"]' package.json >/dev/null 2>&1; then
+          secrets=$(env -u CLOUDFLARE_API_TOKEN -u CLOUDFLARE_ACCOUNT_ID pnpm --silent run env:preview)
+        elif [[ -f .env.preview ]]; then
+          secrets=$(env -u CLOUDFLARE_API_TOKEN -u CLOUDFLARE_ACCOUNT_ID op inject -i .env.preview)
+        fi
+        unset OP_SERVICE_ACCOUNT_TOKEN
+
+        # D1 を使うアプリでは push ごとの一時 D1 を作成し、migration を適用してビルドへ渡す
+        created_db_id=""
+        if [[ -n "$D1_MIGRATIONS_DIR" ]]; then
+          dir="${D1_MIGRATIONS_DIR%/}"
+          db_name="${app_name}-${preview_name}-run${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}"
+          created_db_id=$(pnpm exec cf d1 create --name="$db_name" | jq -er .uuid)
+          # Drizzle 形式（*/migration.sql）が無ければ直下の *.sql を使う
+          pattern="${dir}/*/migration.sql"
+          compgen -G "$pattern" >/dev/null || pattern="${dir}/*.sql"
+          pnpm exec cf d1 migrations apply "$created_db_id" --dir="$dir" --pattern="$pattern"
+          export PREVIEW_D1_ID="$created_db_id" PREVIEW_D1_NAME="$db_name"
+        fi
+
+        # Cloudflare 認証情報を外した状態でプレビュー向けビルドを実行する
+        env -u CLOUDFLARE_API_TOKEN -u CLOUDFLARE_ACCOUNT_ID \
+          CLOUDFLARE_PREVIEW_BUILD=true \
+          pnpm build --mode preview
+
+        # プレビューをデプロイする（シークレットは /dev/stdin で渡し、ディスクに平文ファイルを作らない）
+        if [[ -n "$secrets" ]]; then
+          printf '%s\n' "$secrets" |
+            pnpm exec cf previews deploy --prebuilt --mode=preview --preview-name="$preview_name" --secrets-file=/dev/stdin \
+              > "$CF_PREVIEW_OUTPUT_PATH"
+        else
+          pnpm exec cf previews deploy --prebuilt --mode=preview --preview-name="$preview_name" \
+            > "$CF_PREVIEW_OUTPUT_PATH"
+        fi
+
+        # 同じ PR の古い一時 D1 を削除し、常に 1 PR = 1 D1 に保つ
+        if [[ -n "$created_db_id" ]]; then
+          old_db_ids=$(
+            pnpm exec cf d1 list --name "${app_name}-${preview_name}-" --per-page=100 |
+              jq -r --arg p "${app_name}-${preview_name}-" --arg keep "$created_db_id" \
+                '.[] | select((.name | startswith($p)) and .uuid != $keep) | .uuid'
+          )
+          while IFS= read -r old_id; do
+            if [[ -n "$old_id" ]]; then
+              pnpm exec cf d1 delete "$old_id" --force </dev/null || true
+            fi
+          done <<< "$old_db_ids"
+        fi
+
+        # 後続ステップ（Access 検証・PR コメント）へ渡す URL とアプリ名を検証して出力する
+        urls=$(
+          jq -er '
+            [.preview_urls[], .deployment_urls[]]
+            | if length == 0 or any(type != "string" or (test("^https://[^\\r\\n]+\\z") | not))
+              then error("Expected non-empty HTTPS URL strings in preview_urls and deployment_urls")
+              else .[]
+              end
+          ' -- "$CF_PREVIEW_OUTPUT_PATH"
+        )
+        preview_url=$(
+          jq -er '.preview_urls[0] | strings | select(test("^https://[^\\r\\n]+\\z"))' -- "$CF_PREVIEW_OUTPUT_PATH"
+        )
+        delimiter="EOF_$(openssl rand -hex 12)"
+        {
+          printf 'preview-url=%s\n' "$preview_url"
+          printf 'app-name=%s\n' "$app_name"
+          printf 'urls<<%s\n%s\n%s\n' "$delimiter" "$urls" "$delimiter"
+        } >> "$GITHUB_OUTPUT"

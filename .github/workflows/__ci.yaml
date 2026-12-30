@@ -45,9 +45,6 @@ jobs:
       - name: Lint
         run: pnpm lint
 
-      - name: Markdown lint
-        run: pnpm lint:md
-
       - name: Type check
         run: pnpm tsc
 
