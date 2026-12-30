@@ -16,8 +16,19 @@ const ROOT_PAGES = [
   "getting-started",
   "package-design",
   "release-operations",
+  "---Workflows---",
+  "...workflows",
   "---Tools---",
   "...",
+];
+
+const WORKFLOW_PAGES = [
+  "index",
+  "recommended",
+  "release-please",
+  "cloudflare-preview",
+  "...",
+  "authoring",
 ];
 
 const VIRTUAL_META: VirtualMetaEntry[] = [
@@ -30,6 +41,16 @@ const VIRTUAL_META: VirtualMetaEntry[] = [
     locale: "en",
     pages: ROOT_PAGES,
     path: "meta.json",
+  },
+  {
+    locale: "ja",
+    pages: WORKFLOW_PAGES,
+    path: "workflows/meta.json",
+  },
+  {
+    locale: "en",
+    pages: WORKFLOW_PAGES,
+    path: "workflows/meta.json",
   },
 ];
 

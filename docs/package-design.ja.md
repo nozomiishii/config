@@ -22,7 +22,7 @@ aliases:
 ├─ skills/                       ← npm 公開対象（AI 導入スキル）
 ├─ docs/                         ← ドキュメント本体（npm 対象外）
 ├─ apps/docs/                    ← ドキュメントサイト（Fumadocs + TanStack Start、npm 対象外）
-├─ .github/workflows/            ← CI・reusable workflow（npm 対象外）
+├─ .github/                      ← reusable workflow・Composite Actions・補助スクリプト（npm 対象外）
 └─ ルートの設定ファイル           ← このリポジトリ専用（npm 対象外）
 ```
 
@@ -36,7 +36,7 @@ aliases:
 
 ## 設計のポイント
 
-- 単一パッケージに集約し、CI・リリース・Renovate PR の管理を 1 回で済ませる。
+- 単一リポジトリに共有設定と [reusable workflow](/ja/docs/workflows) を集約し、CI・リリース・Renovate PR の管理を 1 回で済ませる。
 - 実行用 CLI（`bin`）は同梱せず、使うツールの CLI だけを利用側が入れる。ツールごとの必要な peer 依存は [はじめに](/ja/docs/getting-started) にまとめている。
 - `"files": ["dist", "skills"]` で公開物をビルド済み設定と [導入スキル](https://github.com/nozomiishii/config/blob/main/skills/nozomiishii-config-setup/SKILL.md) のみに絞る（専用生成 CLI は持たない）。
 

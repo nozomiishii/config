@@ -43,7 +43,7 @@ env:
   CF_SEND_TELEMETRY: "false"
 
 jobs:
-  # 設計は後続 PR で docs/ へ移設予定（現行: https://github.com/nozomiishii/workflows/blob/main/docs/cloudflare-previewの設計.md）。
+  # 設計の詳細は docs/workflows/cloudflare-preview.ja.md を参照。
   cleanup:
     if: >-
       (github.event_name == 'pull_request' &&

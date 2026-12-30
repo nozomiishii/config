@@ -13,12 +13,12 @@ aliases:
 AI に導入を任せる場合はトップの [概要](/ja/docs) にあるプロンプトをそのまま貼れます。手動で導入する場合や導入仕様を確認する場合は、以下の手順を参照してください。
 
 ```text
-[1] 必要な CLI だけ導入 → [2] 設定ファイル配置 → [3] scripts / mise 追加 → [4] 検査コマンド確認
+必要な CLI 導入 → 設定ファイル配置 → scripts / mise 追加 → 共通 CI 追加 → 検査コマンド確認
 ```
 
 ## 使うツールと peer 依存を選ぶ
 
-`@nozomiishii/config` 本体と、使うツールの peer 依存を追加します。`lefthook` は `mise.toml` の `[tools]`、それ以外は `devDependencies` に入れます。
+`@nozomiishii/config` 本体と、使うツールの peer 依存を追加します。`lefthook` は `mise.toml` の `[tools]`、それ以外は `devDependencies` に入れます。共通 CI の [recommended.yaml](/ja/docs/workflows/recommended) を使うリポジトリでは、JS / TS 以外のリポジトリも含めて `mise.toml` に `node`・`pnpm`・`lefthook`、ルート `package.json` に `@nozomiishii/config`・`@commitlint/cli`・`remark-cli` を入れます。
 
 | 設定 | 追加する peer 依存・CLI | 目安 |
 | --- | --- | --- |
@@ -80,6 +80,10 @@ lefthook install
 '''
 ```
 
+## 共通 CI ワークフローを追加する
+
+PR タイトル・秘密情報・Markdown・GitHub Actions の検査をローカルと同じ設定で CI 実行するため、`.github/workflows/recommended.yaml` を配置します。呼び出し例と入力パラメータは [recommended](/ja/docs/workflows/recommended)、その他のワークフローは [Workflows](/ja/docs/workflows) を参照してください。
+
 ## 完了の目安
 
 - `lefthook` 導入時: `mise run setup` が通る
@@ -87,6 +91,7 @@ lefthook install
 
 ## 関連ドキュメント
 
+- [Workflows](/ja/docs/workflows)
 - [パッケージ設計](/ja/docs/package-design)
 - [ESLint トラブルシューティング](/ja/docs/eslint/troubleshooting)
 - [リリース運用](/ja/docs/release-operations)

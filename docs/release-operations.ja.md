@@ -11,7 +11,7 @@ aliases:
   - bootstrap-sha
 ---
 
-[nozomiishii/workflows](https://github.com/nozomiishii/workflows) の `release-please.yaml` と [.github/workflows/release.yaml](https://github.com/nozomiishii/config/blob/main/.github/workflows/release.yaml) で自動化しています。
+本リポジトリ内の [release-please.yaml](/ja/docs/workflows/release-please)（`$/` 自己参照）と [.github/workflows/release.yaml](https://github.com/nozomiishii/config/blob/main/.github/workflows/release.yaml) で自動化しています。`release.yaml` は npm Trusted Publishers（OIDC）の登録ファイル名と一致させるため、3 層規則の例外として先頭に `_` を付けずに維持しています。
 
 ```text
 main へ push

@@ -9,12 +9,12 @@ tags:
 To let an AI agent handle setup, paste the prompt on [Overview](/en/docs). Use this page for manual setup or to check the setup reference.
 
 ```text
-[1] Install needed CLIs → [2] Add config files → [3] Add scripts / mise → [4] Verify checks
+Install needed CLIs → Add config files → Add scripts / mise → Add shared CI → Verify checks
 ```
 
 ## Pick Tools and Peer Dependencies
 
-Install `@nozomiishii/config` together with the peer dependencies for the tools you use. Put `lefthook` in `mise.toml` `[tools]` and all other packages in `devDependencies`.
+Install `@nozomiishii/config` together with the peer dependencies for the tools you use. Put `lefthook` in `mise.toml` `[tools]` and all other packages in `devDependencies`. Repositories calling the shared [recommended.yaml](/en/docs/workflows/recommended) workflow (including non-JS/TS repositories) declare `node`, `pnpm`, and `lefthook` in `mise.toml` and install `@nozomiishii/config`, `@commitlint/cli`, and `remark-cli` in root `package.json`.
 
 | Config | Peer dependencies / CLIs | When to enable |
 | --- | --- | --- |
@@ -76,6 +76,10 @@ lefthook install
 '''
 ```
 
+## Add the Shared CI Workflow
+
+Add `.github/workflows/recommended.yaml` to run PR title, secret scan, Markdown, and GitHub Actions checks in CI using the same configs as local development. See [recommended](/en/docs/workflows/recommended) for the caller template and [Workflows](/en/docs/workflows) for other reusable workflows.
+
 ## Verification Checklist
 
 - When `lefthook` is enabled: `mise run setup` succeeds
@@ -83,6 +87,7 @@ lefthook install
 
 ## Related Docs
 
+- [Workflows](/en/docs/workflows)
 - [Package Design](/en/docs/package-design)
 - [ESLint Troubleshooting](/en/docs/eslint/troubleshooting)
 - [Release Operations](/en/docs/release-operations)

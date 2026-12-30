@@ -1,6 +1,6 @@
 ---
 title: "概要"
-description: "lint・format・型チェック・テスト・Git hook など、開発ツールの共有設定を 1 つのパッケージにまとめた設定集。"
+description: "lint・format・型チェック・テスト・Git hook の共有設定と、GitHub Actions の reusable workflow をまとめたリポジトリ。"
 tags:
   - index
 aliases:
@@ -9,7 +9,7 @@ aliases:
   - docs
 ---
 
-開発ツールの共有設定を単一 npm パッケージ `@nozomiishii/config` にまとめた設定集です。
+開発ツールの共有設定（npm パッケージ `@nozomiishii/config`）と、GitHub Actions の reusable workflow をまとめて提供しています。
 
 ## AI で導入する
 
@@ -41,8 +41,18 @@ npx skills add nozomiishii/config --skill nozomiishii-config-setup -g
 | [TSConfig](https://www.typescriptlang.org/tsconfig) | `@nozomiishii/config/tsconfig` | [TSConfig](/ja/docs/tsconfig) |
 | [Vitest](https://vitest.dev) | `@nozomiishii/config/vitest` | [Storybook・Vitest](/ja/docs/storybook) |
 
+## 含まれるワークフロー
+
+`.github/workflows/` から全リポジトリ向けの reusable workflow を提供しています。一覧とバージョン固定の方法は [Workflows](/ja/docs/workflows) を参照してください。
+
+- [recommended](/ja/docs/workflows/recommended): PR タイトル・秘密情報・Markdown・GitHub Actions の一括検証
+- [release-please](/ja/docs/workflows/release-please): Release Please 実行と `CHANGELOG.md` の自動整形
+- [cloudflare-preview](/ja/docs/workflows/cloudflare-preview): Cloudflare Workers の PR プレビュー作成と削除
+- [Storybook・Vitest](/ja/docs/storybook): Storybook の VRT・プレビュー・本番配信
+
 ## 設計・運用
 
 - [導入スキル](https://github.com/nozomiishii/config/blob/main/skills/nozomiishii-config-setup/SKILL.md): AI 導入で参照する `nozomiishii-config-setup` 手順書
+- [Workflow 設計規約](/ja/docs/workflows/authoring): reusable workflow の 3 層構造・パターン選定・Job 命名規則
 - [パッケージ設計](/ja/docs/package-design): 単一パッケージ・`peerDependenciesMeta`・`src/` と `dist/` 分離
 - [リリース運用](/ja/docs/release-operations): Release Please 設定意図と npm OIDC 公開

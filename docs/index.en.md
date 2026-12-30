@@ -1,11 +1,11 @@
 ---
 title: "Overview"
-description: "Shared configurations for linting, formatting, type-checking, testing, and Git hooks in a single package."
+description: "Shared tool configurations and reusable GitHub Actions workflows in a single repository."
 tags:
   - index
 ---
 
-Shared development tool configurations bundled into a single npm package, `@nozomiishii/config`.
+Shared development tool configurations (npm package `@nozomiishii/config`) and reusable GitHub Actions workflows in a single repository.
 
 ## Quick Setup with AI
 
@@ -37,8 +37,18 @@ For manual setup and the peer dependency table, see [Getting Started](/en/docs/g
 | [TSConfig](https://www.typescriptlang.org/tsconfig) | `@nozomiishii/config/tsconfig` | [TSConfig](/en/docs/tsconfig) |
 | [Vitest](https://vitest.dev) | `@nozomiishii/config/vitest` | [Storybook & Vitest](/en/docs/storybook) |
 
+## Included Workflows
+
+Reusable GitHub Actions workflows are provided from `.github/workflows/`. See [Workflows](/en/docs/workflows) for the full list and version pinning.
+
+- [recommended](/en/docs/workflows/recommended): PR title, secret scan, Markdown, and GitHub Actions checks in one job
+- [release-please](/en/docs/workflows/release-please): Release Please automation and `CHANGELOG.md` formatting
+- [cloudflare-preview](/en/docs/workflows/cloudflare-preview): Cloudflare Workers PR preview deployments and cleanup
+- [Storybook & Vitest](/en/docs/storybook): Storybook VRT, preview, and production deployment
+
 ## Design and Operations
 
 - [Setup Skill](https://github.com/nozomiishii/config/blob/main/skills/nozomiishii-config-setup/SKILL.md): `nozomiishii-config-setup` Agent Skill instructions for AI setup (ja)
+- [Authoring Workflows](/en/docs/workflows/authoring): 3-layer workflow layout, pattern selection, and job naming
 - [Package Design](/en/docs/package-design): Single-package design, `peerDependenciesMeta`, and `src/` vs `dist/`
 - [Release Operations](/en/docs/release-operations): Release Please settings rationale and npm OIDC publishing

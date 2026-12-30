@@ -6,7 +6,7 @@ tags:
   - github-actions
 ---
 
-Automated via `release-please.yaml` in [nozomiishii/workflows](https://github.com/nozomiishii/workflows) and [.github/workflows/release.yaml](https://github.com/nozomiishii/config/blob/main/.github/workflows/release.yaml).
+Automated via [release-please.yaml](/en/docs/workflows/release-please) (self-referenced via `$/`) and [.github/workflows/release.yaml](https://github.com/nozomiishii/config/blob/main/.github/workflows/release.yaml). `release.yaml` intentionally omits the leading `_` from the 3-layer workflow convention because npm Trusted Publishers (OIDC) matches the registered filename.
 
 ```text
 push to main

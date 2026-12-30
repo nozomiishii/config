@@ -26,7 +26,7 @@ English | [日本語](./README.ja.md)
 </div>
 <br>
 
-Shared configurations for linting, formatting, type-checking, testing, and Git hooks in a single package.
+Shared configurations for linting, formatting, type-checking, testing, and Git hooks, together with reusable GitHub Actions workflows.
 
 ## Quick Setup with AI
 
@@ -49,6 +49,7 @@ Manual setup, peer dependencies, per-tool guides, and design decisions live on t
 
 - [Documentation](https://config.nozomiishii.dev/en/docs)
   - [Getting Started](https://config.nozomiishii.dev/en/docs/getting-started): manual setup & peer dependencies
+  - [Workflows](https://config.nozomiishii.dev/en/docs/workflows): reusable GitHub Actions workflows
 - [llms.txt](https://config.nozomiishii.dev/llms.txt) / [llms-full.txt](https://config.nozomiishii.dev/llms-full.txt)
 
 Markdown sources for the docs site live in [docs/](https://github.com/nozomiishii/config/tree/main/docs).
