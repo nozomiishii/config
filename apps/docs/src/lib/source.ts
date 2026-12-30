@@ -14,11 +14,17 @@ const ROOT_PAGES = [
   "---Introduction---",
   "index",
   "getting-started",
-  "package-design",
-  "release-operations",
   "---Tools---",
-  "...",
+  "...tools",
+  "---Workflows---",
+  "...workflows",
+  "---Maintenance---",
+  "...maintenance",
 ];
+
+const MAINTENANCE_PAGES = ["package-design", "workflow-design", "release-operations", "..."];
+
+const SORTED_SECTIONS = new Set(["Tools", "Workflows"]);
 
 const VIRTUAL_META: VirtualMetaEntry[] = [
   {
@@ -30,6 +36,16 @@ const VIRTUAL_META: VirtualMetaEntry[] = [
     locale: "en",
     pages: ROOT_PAGES,
     path: "meta.json",
+  },
+  {
+    locale: "ja",
+    pages: MAINTENANCE_PAGES,
+    path: "maintenance/meta.json",
+  },
+  {
+    locale: "en",
+    pages: MAINTENANCE_PAGES,
+    path: "maintenance/meta.json",
   },
 ];
 
@@ -66,14 +82,6 @@ export const source = loader(docsSource, {
     transformers: [
       {
         root(node) {
-          const toolsIndex = node.children.findIndex(
-            (child) => child.type === "separator" && child.name === "Tools",
-          );
-
-          if (toolsIndex === -1) {
-            return node;
-          }
-
           const sortKey = (child: (typeof node.children)[number]): string => {
             if (child.type === "page") {
               return child.url;
@@ -86,14 +94,43 @@ export const source = loader(docsSource, {
             return "";
           };
 
+          const children: typeof node.children = [];
+          let index = 0;
+
+          while (index < node.children.length) {
+            const current = node.children[index];
+
+            if (!current) {
+              break;
+            }
+
+            children.push(current);
+            index += 1;
+
+            if (
+              current.type !== "separator" ||
+              typeof current.name !== "string" ||
+              !SORTED_SECTIONS.has(current.name)
+            ) {
+              continue;
+            }
+
+            const start = index;
+
+            while (index < node.children.length && node.children[index]?.type !== "separator") {
+              index += 1;
+            }
+
+            children.push(
+              ...node.children
+                .slice(start, index)
+                .toSorted((a, b) => sortKey(a).localeCompare(sortKey(b))),
+            );
+          }
+
           return {
             ...node,
-            children: [
-              ...node.children.slice(0, toolsIndex + 1),
-              ...node.children
-                .slice(toolsIndex + 1)
-                .toSorted((a, b) => sortKey(a).localeCompare(sortKey(b))),
-            ],
+            children,
           };
         },
       },

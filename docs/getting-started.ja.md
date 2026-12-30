@@ -13,23 +13,23 @@ aliases:
 AI に導入を任せる場合はトップの [概要](/ja/docs) にあるプロンプトをそのまま貼れます。手動で導入する場合や導入仕様を確認する場合は、以下の手順を参照してください。
 
 ```text
-[1] 必要な CLI だけ導入 → [2] 設定ファイル配置 → [3] scripts / mise 追加 → [4] 検査コマンド確認
+必要な CLI 導入 → 設定ファイル配置 → scripts / mise 追加 → 共通 CI 追加 → 検査コマンド確認
 ```
 
 ## 使うツールと peer 依存を選ぶ
 
-`@nozomiishii/config` 本体と、使うツールの peer 依存を追加します。`lefthook` は `mise.toml` の `[tools]`、それ以外は `devDependencies` に入れます。
+`@nozomiishii/config` 本体と、使うツールの peer 依存を追加します。`lefthook` は `mise.toml` の `[tools]`、それ以外は `devDependencies` に入れます。共通 CI の [recommended.yaml](/ja/docs/workflows/recommended) を使うリポジトリでは、JS / TS 以外のリポジトリも含めて `mise.toml` に `node`・`pnpm`・`lefthook`、ルート `package.json` に `@nozomiishii/config`・`@commitlint/cli`・`remark-cli` を入れます。
 
 | 設定 | 追加する peer 依存・CLI | 目安 |
 | --- | --- | --- |
-| [commitlint](/ja/docs/commitlint) | `@commitlint/cli` | コミットメッセージ検査 |
-| [ESLint](/ja/docs/eslint) | `eslint`・`typescript` | JS / TS のコードがある |
-| [lefthook](/ja/docs/lefthook) | `lefthook`（`mise.toml`） | Git hook の自動実行 |
-| [oxfmt](/ja/docs/oxfmt) | `oxfmt` | コード・設定の整形 |
-| [remark](/ja/docs/remark) | `remark-cli` | Markdown の書式検査 |
-| [Storybook](/ja/docs/storybook) | `storybook`・`vite`・フレームワーク（例: `@storybook/tanstack-react`） | UI カタログ |
-| [TSConfig](/ja/docs/tsconfig) | `typescript` | TypeScript を使用 |
-| [Vitest（VRT）](/ja/docs/storybook) | `vitest`・`@vitest/browser-playwright`・`playwright` | Storybook VRT・A11y テスト |
+| [commitlint](/ja/docs/tools/commitlint) | `@commitlint/cli` | コミットメッセージ検査 |
+| [ESLint](/ja/docs/tools/eslint) | `eslint`・`typescript` | JS / TS のコードがある |
+| [lefthook](/ja/docs/tools/lefthook) | `lefthook`（`mise.toml`） | Git hook の自動実行 |
+| [oxfmt](/ja/docs/tools/oxfmt) | `oxfmt` | コード・設定の整形 |
+| [remark](/ja/docs/tools/remark) | `remark-cli` | Markdown の書式検査 |
+| [Storybook](/ja/docs/tools/storybook) | `storybook`・`vite`・フレームワーク（例: `@storybook/tanstack-react`） | UI カタログ |
+| [TSConfig](/ja/docs/tools/tsconfig) | `typescript` | TypeScript を使用 |
+| [Vitest（VRT）](/ja/docs/tools/storybook) | `vitest`・`@vitest/browser-playwright`・`playwright` | Storybook VRT・A11y テスト |
 
 ```bash
 # 例: 上の表から使うツール分だけ選んで導入する
@@ -64,7 +64,7 @@ mise use lefthook
 }
 ```
 
-`.remarkignore` を使う場合や `.gitignore` の扱いは [remark](/ja/docs/remark) を参照してください。
+`.remarkignore` を使う場合や `.gitignore` の扱いは [remark](/ja/docs/tools/remark) を参照してください。
 
 ## `mise.toml` にセットアップタスクを足す
 
@@ -80,6 +80,10 @@ lefthook install
 '''
 ```
 
+## 共通 CI ワークフローを追加する
+
+PR タイトル・秘密情報・Markdown・GitHub Actions の検査をローカルと同じ設定で CI 実行するため、`.github/workflows/recommended.yaml` を配置します。呼び出し例と入力パラメータは [recommended](/ja/docs/workflows/recommended)、その他のワークフローは [概要](/ja/docs) を参照してください。
+
 ## 完了の目安
 
 - `lefthook` 導入時: `mise run setup` が通る
@@ -87,6 +91,7 @@ lefthook install
 
 ## 関連ドキュメント
 
-- [パッケージ設計](/ja/docs/package-design)
-- [ESLint トラブルシューティング](/ja/docs/eslint/troubleshooting)
-- [リリース運用](/ja/docs/release-operations)
+- [パッケージ設計](/ja/docs/maintenance/package-design)
+- [ワークフロー設計](/ja/docs/maintenance/workflow-design)
+- [リリース運用](/ja/docs/maintenance/release-operations)
+- [ESLint トラブルシューティング](/ja/docs/tools/eslint/troubleshooting)

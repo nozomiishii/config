@@ -298,8 +298,8 @@ storybook-deploy:
 - VRT steps and shared Access verification (`cloudflare-access-verify`) live in Composite Actions under `.github/actions/` (`uses: $/.github/actions/...`).
 - Deployment steps for preview and deploy are written inline in each workflow.
 - `runs-on` defaults to `ubuntu-latest`; private repos pass `self-hosted`.
+- See [Overview](/en/docs) for other reusable workflows.
 
 ## When to Revisit
 
-- Move the bundled Storybook reusable workflows and matching `.github/actions/` to [nozomiishii/workflows](https://github.com/nozomiishii/workflows) once stabilized.
-- Split into a separate package if dependency weight becomes an issue for non-web repos ([Package Design](/en/docs/package-design)).
+- Split into a separate package if dependency weight becomes an issue for non-web repos ([Package Design](/en/docs/maintenance/package-design)).

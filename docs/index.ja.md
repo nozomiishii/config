@@ -1,6 +1,6 @@
 ---
 title: "概要"
-description: "lint・format・型チェック・テスト・Git hook など、開発ツールの共有設定を 1 つのパッケージにまとめた設定集。"
+description: "lint・format・型チェック・テスト・Git hook の共有設定と、GitHub Actions の reusable workflow をまとめたリポジトリ。"
 tags:
   - index
 aliases:
@@ -9,7 +9,7 @@ aliases:
   - docs
 ---
 
-開発ツールの共有設定を単一 npm パッケージ `@nozomiishii/config` にまとめた設定集です。
+開発ツールの共有設定（npm パッケージ `@nozomiishii/config`）と、GitHub Actions の reusable workflow をまとめて提供しています。
 
 ## AI で導入する
 
@@ -32,17 +32,32 @@ npx skills add nozomiishii/config --skill nozomiishii-config-setup -g
 
 | ツール | 参照先 | ドキュメント |
 | --- | --- | --- |
-| [commitlint](https://commitlint.js.org) | `@nozomiishii/config/commitlint` | [commitlint](/ja/docs/commitlint) |
-| [ESLint](https://eslint.org/) | `@nozomiishii/config/eslint` | [ESLint](/ja/docs/eslint) / [トラブルシューティング](/ja/docs/eslint/troubleshooting) |
-| [lefthook](https://github.com/evilmartians/lefthook) | `node_modules/@nozomiishii/config/dist/lefthook/recommended.yaml` | [lefthook](/ja/docs/lefthook) |
-| [oxfmt](https://oxc.rs/docs/guide/usage/formatter) | `@nozomiishii/config/oxfmt` | [oxfmt](/ja/docs/oxfmt) |
-| [remark](https://remark.js.org) | `@nozomiishii/config/remark` | [remark](/ja/docs/remark) |
-| [Storybook](https://storybook.js.org) | `@nozomiishii/config/storybook/*` | [Storybook・Vitest](/ja/docs/storybook) |
-| [TSConfig](https://www.typescriptlang.org/tsconfig) | `@nozomiishii/config/tsconfig` | [TSConfig](/ja/docs/tsconfig) |
-| [Vitest](https://vitest.dev) | `@nozomiishii/config/vitest` | [Storybook・Vitest](/ja/docs/storybook) |
+| [commitlint](https://commitlint.js.org) | `@nozomiishii/config/commitlint` | [commitlint](/ja/docs/tools/commitlint) |
+| [ESLint](https://eslint.org/) | `@nozomiishii/config/eslint` | [ESLint](/ja/docs/tools/eslint) / [トラブルシューティング](/ja/docs/tools/eslint/troubleshooting) |
+| [lefthook](https://github.com/evilmartians/lefthook) | `node_modules/@nozomiishii/config/dist/lefthook/recommended.yaml` | [lefthook](/ja/docs/tools/lefthook) |
+| [oxfmt](https://oxc.rs/docs/guide/usage/formatter) | `@nozomiishii/config/oxfmt` | [oxfmt](/ja/docs/tools/oxfmt) |
+| [remark](https://remark.js.org) | `@nozomiishii/config/remark` | [remark](/ja/docs/tools/remark) |
+| [Storybook](https://storybook.js.org) | `@nozomiishii/config/storybook/*` | [Storybook・Vitest](/ja/docs/tools/storybook) |
+| [TSConfig](https://www.typescriptlang.org/tsconfig) | `@nozomiishii/config/tsconfig` | [TSConfig](/ja/docs/tools/tsconfig) |
+| [Vitest](https://vitest.dev) | `@nozomiishii/config/vitest` | [Storybook・Vitest](/ja/docs/tools/storybook) |
 
-## 設計・運用
+## 含まれるワークフロー
+
+`.github/workflows/` から全リポジトリ向けの reusable workflow を提供しています。呼び出し側はコミット SHA で固定し、同じ行のコメントにタグ名（`# vX.Y.Z`）を添えると Renovate が更新 PR を作成します。
+
+| ワークフロー | 主な用途 | ドキュメント |
+| --- | --- | --- |
+| [`recommended.yaml`](https://github.com/nozomiishii/config/blob/main/.github/workflows/recommended.yaml) | PR タイトル・秘密情報・Markdown・GitHub Actions の一括検証 | [recommended](/ja/docs/workflows/recommended) |
+| [`release-please.yaml`](https://github.com/nozomiishii/config/blob/main/.github/workflows/release-please.yaml) | Release Please 実行と `CHANGELOG.md` の自動整形 | [release-please](/ja/docs/workflows/release-please) |
+| [`cloudflare-preview.yaml`](https://github.com/nozomiishii/config/blob/main/.github/workflows/cloudflare-preview.yaml) | Cloudflare Workers の PR プレビュー配信・Access 検証・URL コメント | [cloudflare-preview](/ja/docs/workflows/cloudflare-preview) |
+| [`cloudflare-preview-cleanup.yaml`](https://github.com/nozomiishii/config/blob/main/.github/workflows/cloudflare-preview-cleanup.yaml) | PR クローズ時の Cloudflare プレビューと一時 D1 の削除 | [cloudflare-preview](/ja/docs/workflows/cloudflare-preview) |
+| [`storybook-test.yaml`](https://github.com/nozomiishii/config/blob/main/.github/workflows/storybook-test.yaml) | Storybook の VRT・A11y 検証と基準画像の自動更新 | [Storybook・Vitest](/ja/docs/tools/storybook) |
+| [`storybook-preview.yaml`](https://github.com/nozomiishii/config/blob/main/.github/workflows/storybook-preview.yaml) | Storybook の Workers プレビュー配信・Access 検証・URL コメント | [Storybook・Vitest](/ja/docs/tools/storybook) |
+| [`storybook-deploy.yaml`](https://github.com/nozomiishii/config/blob/main/.github/workflows/storybook-deploy.yaml) | Storybook の Workers 本番配信・Access 検証 | [Storybook・Vitest](/ja/docs/tools/storybook) |
+
+## メンテナンス
 
 - [導入スキル](https://github.com/nozomiishii/config/blob/main/skills/nozomiishii-config-setup/SKILL.md): AI 導入で参照する `nozomiishii-config-setup` 手順書
-- [パッケージ設計](/ja/docs/package-design): 単一パッケージ・`peerDependenciesMeta`・`src/` と `dist/` 分離
-- [リリース運用](/ja/docs/release-operations): Release Please 設定意図と npm OIDC 公開
+- [パッケージ設計](/ja/docs/maintenance/package-design): 単一パッケージ・`peerDependenciesMeta`・`src/` と `dist/` 分離
+- [ワークフロー設計](/ja/docs/maintenance/workflow-design): reusable workflow の 3 層構造・パターン選定・Job 命名規則
+- [リリース運用](/ja/docs/maintenance/release-operations): Release Please 設定意図と npm OIDC 公開

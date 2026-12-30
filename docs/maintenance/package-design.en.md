@@ -17,7 +17,7 @@ Repository root
 ├─ skills/                       ← published to npm (AI setup skill)
 ├─ docs/                         ← documentation source (excluded from npm)
 ├─ apps/docs/                    ← docs site (Fumadocs + TanStack Start, excluded from npm)
-├─ .github/workflows/            ← CI & reusable workflows (excluded from npm)
+├─ .github/                      ← reusable workflows, Composite Actions, helper scripts (excluded from npm)
 └─ root config files             ← repo dev only (excluded from npm)
 ```
 
@@ -31,7 +31,7 @@ Consumer (e.g. TSConfig only)
 
 ## Key Design Decisions
 
-- Single package keeps CI, releases, and Renovate PRs in one place.
+- Keeping shared configs and [reusable workflows](/en/docs/maintenance/workflow-design) in a single repository keeps CI, releases, and Renovate PRs in one place.
 - No bundled CLI binaries (`bin`); consumers install only the CLIs they use. See [Getting Started](/en/docs/getting-started) for per-tool peer dependencies.
 - `"files": ["dist", "skills"]` publishes only built configs and the [setup skill (ja)](https://github.com/nozomiishii/config/blob/main/skills/nozomiishii-config-setup/SKILL.md) (no custom scaffolding CLI).
 
@@ -46,7 +46,7 @@ Consumer (e.g. TSConfig only)
 ## Caveats
 
 - ESLint plugins and Storybook addons live in `dependencies`, so repos using only a subset of tools still download them (pnpm's shared store keeps disk overhead small).
-- See [Storybook & Vitest](/en/docs/storybook) for Storybook / Vitest dependency resolution and setup notes.
+- See [Storybook & Vitest](/en/docs/tools/storybook) for Storybook / Vitest dependency resolution and setup notes.
 - Moving files under `dist/lefthook/` is a breaking change because consumers reference explicit paths.
 
 ## When to Revisit

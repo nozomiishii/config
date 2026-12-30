@@ -309,8 +309,8 @@ storybook-deploy:
 - VRT 処理と共用 Access 検証（`cloudflare-access-verify`）は `.github/actions/` の Composite Action（`uses: $/.github/actions/...`）です。
 - preview / deploy の配信手順は各ワークフローへ直書きしています。
 - 既定の `runs-on` は `ubuntu-latest`、private リポジトリでは `self-hosted` を渡します。
+- その他の reusable workflow は [概要](/ja/docs) を参照してください。
 
 ## 見直しのタイミング
 
-- 運用が安定したら同梱の Storybook 用 reusable workflow と関連 `.github/actions/` を [nozomiishii/workflows](https://github.com/nozomiishii/workflows) へ切り出します。
-- 非 Web リポジトリで依存の重さが問題になったら別パッケージ分割を検討します（[パッケージ設計](/ja/docs/package-design)）。
+- 非 Web リポジトリで依存の重さが問題になったら別パッケージ分割を検討します（[パッケージ設計](/ja/docs/maintenance/package-design)）。

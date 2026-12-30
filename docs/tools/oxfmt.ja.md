@@ -52,4 +52,4 @@ export default {
 } satisfies OxfmtConfig;
 ```
 
-Markdown 検査の詳細は [remark](/ja/docs/remark) を参照してください。
+Markdown 検査の詳細は [remark](/ja/docs/tools/remark) を参照してください。

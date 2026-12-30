@@ -21,7 +21,7 @@ export { default } from "@nozomiishii/config/remark";
 
 - Lint-only (no autofix). Every rule is registered at `error` so runs fail without `--frail`.
 - Runs via the consumer's `remark-cli`. Independent of the JS / TS linter, so migrating to Oxlint won't keep ESLint around for Markdown.
-- Needs only `remark-cli`, making shared CI (`nozomiishii/workflows` `recommended.yaml`) simple even for repos without `eslint` or `typescript`.
+- Needs only `remark-cli`, making shared CI ([recommended.yaml](/en/docs/workflows/recommended)) consistent even for repos without `eslint` or `typescript`.
 - Built on `unified`, so MDX or Obsidian plugins can be added later.
 
 ## Rejected Alternatives
@@ -141,7 +141,7 @@ Using .remarkignore or no root .gitignore?
 
 - Root `.remarkrc.js` cannot centralize per-file exceptions; subdirectory configs must re-import the base preset.
 - `remark-lint` has no `--fix` flag.
-- Shared CI (`recommended.yaml`) does not install consumer `devDependencies`, so `.remarkrc.js` may only use exports from `@nozomiishii/config/remark` ([recommended.yaml design](https://github.com/nozomiishii/workflows/blob/main/docs/recommended.yaml%E3%81%AE%E8%A8%AD%E8%A8%88.md)).
+- Shared CI ([recommended.yaml](/en/docs/workflows/recommended)) installs only root dependencies via `pnpm install --filter .`, so any custom plugins referenced by `.remarkrc.js` must live in root `devDependencies`.
 
 ## When to Revisit
 

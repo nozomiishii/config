@@ -26,7 +26,7 @@
 </div>
 <br>
 
-lint・format・型チェック・テスト・Git hook など、開発ツールの共有設定を 1 つのパッケージにまとめた設定集です。
+lint・format・型チェック・テスト・Git hook の共有設定と、GitHub Actions の reusable workflow をまとめたリポジトリです。
 
 ## AI で導入する
 
@@ -49,6 +49,7 @@ npx skills add nozomiishii/config --skill nozomiishii-config-setup -g
 
 - [ドキュメント](https://config.nozomiishii.dev/ja/docs)
   - [はじめに](https://config.nozomiishii.dev/ja/docs/getting-started): 手動導入・peer 依存
+  - [recommended ワークフロー](https://config.nozomiishii.dev/ja/docs/workflows/recommended): 全リポジトリ共通の GitHub Actions CI
 - [llms.txt](https://config.nozomiishii.dev/llms.txt) / [llms-full.txt](https://config.nozomiishii.dev/llms-full.txt)
 
 ドキュメントサイトの Markdown ソースは [docs/](https://github.com/nozomiishii/config/tree/main/docs) に置いています。

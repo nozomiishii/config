@@ -9,23 +9,23 @@ tags:
 To let an AI agent handle setup, paste the prompt on [Overview](/en/docs). Use this page for manual setup or to check the setup reference.
 
 ```text
-[1] Install needed CLIs → [2] Add config files → [3] Add scripts / mise → [4] Verify checks
+Install needed CLIs → Add config files → Add scripts / mise → Add shared CI → Verify checks
 ```
 
 ## Pick Tools and Peer Dependencies
 
-Install `@nozomiishii/config` together with the peer dependencies for the tools you use. Put `lefthook` in `mise.toml` `[tools]` and all other packages in `devDependencies`.
+Install `@nozomiishii/config` together with the peer dependencies for the tools you use. Put `lefthook` in `mise.toml` `[tools]` and all other packages in `devDependencies`. Repositories calling the shared [recommended.yaml](/en/docs/workflows/recommended) workflow (including non-JS/TS repositories) declare `node`, `pnpm`, and `lefthook` in `mise.toml` and install `@nozomiishii/config`, `@commitlint/cli`, and `remark-cli` in root `package.json`.
 
 | Config | Peer dependencies / CLIs | When to enable |
 | --- | --- | --- |
-| [commitlint](/en/docs/commitlint) | `@commitlint/cli` | Commit message checks |
-| [ESLint](/en/docs/eslint) | `eslint`, `typescript` | JS / TS source code |
-| [lefthook](/en/docs/lefthook) | `lefthook` (`mise.toml`) | Automatic Git hooks |
-| [oxfmt](/en/docs/oxfmt) | `oxfmt` | Formatting code and configs |
-| [remark](/en/docs/remark) | `remark-cli` | Markdown linting |
-| [Storybook](/en/docs/storybook) | `storybook`, `vite`, framework (e.g. `@storybook/tanstack-react`) | UI catalog |
-| [TSConfig](/en/docs/tsconfig) | `typescript` | TypeScript project |
-| [Vitest (VRT)](/en/docs/storybook) | `vitest`, `@vitest/browser-playwright`, `playwright` | Storybook VRT & a11y tests |
+| [commitlint](/en/docs/tools/commitlint) | `@commitlint/cli` | Commit message checks |
+| [ESLint](/en/docs/tools/eslint) | `eslint`, `typescript` | JS / TS source code |
+| [lefthook](/en/docs/tools/lefthook) | `lefthook` (`mise.toml`) | Automatic Git hooks |
+| [oxfmt](/en/docs/tools/oxfmt) | `oxfmt` | Formatting code and configs |
+| [remark](/en/docs/tools/remark) | `remark-cli` | Markdown linting |
+| [Storybook](/en/docs/tools/storybook) | `storybook`, `vite`, framework (e.g. `@storybook/tanstack-react`) | UI catalog |
+| [TSConfig](/en/docs/tools/tsconfig) | `typescript` | TypeScript project |
+| [Vitest (VRT)](/en/docs/tools/storybook) | `vitest`, `@vitest/browser-playwright`, `playwright` | Storybook VRT & a11y tests |
 
 ```bash
 # Example: install only the tools you need from the table above
@@ -60,7 +60,7 @@ Add only the scripts for the tools you installed. Pair `format` with `oxfmt`, `l
 }
 ```
 
-See [remark](/en/docs/remark) for `.remarkignore` and `.gitignore` handling.
+See [remark](/en/docs/tools/remark) for `.remarkignore` and `.gitignore` handling.
 
 ## Add a Setup Task to `mise.toml`
 
@@ -76,6 +76,10 @@ lefthook install
 '''
 ```
 
+## Add the Shared CI Workflow
+
+Add `.github/workflows/recommended.yaml` to run PR title, secret scan, Markdown, and GitHub Actions checks in CI using the same configs as local development. See [recommended](/en/docs/workflows/recommended) for the caller template and [Overview](/en/docs) for other reusable workflows.
+
 ## Verification Checklist
 
 - When `lefthook` is enabled: `mise run setup` succeeds
@@ -83,6 +87,7 @@ lefthook install
 
 ## Related Docs
 
-- [Package Design](/en/docs/package-design)
-- [ESLint Troubleshooting](/en/docs/eslint/troubleshooting)
-- [Release Operations](/en/docs/release-operations)
+- [Package Design](/en/docs/maintenance/package-design)
+- [Workflow Design](/en/docs/maintenance/workflow-design)
+- [Release Operations](/en/docs/maintenance/release-operations)
+- [ESLint Troubleshooting](/en/docs/tools/eslint/troubleshooting)
