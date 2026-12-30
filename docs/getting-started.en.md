@@ -18,14 +18,14 @@ Install `@nozomiishii/config` together with the peer dependencies for the tools 
 
 | Config | Peer dependencies / CLIs | When to enable |
 | --- | --- | --- |
-| [commitlint](/en/docs/commitlint) | `@commitlint/cli` | Commit message checks |
-| [ESLint](/en/docs/eslint) | `eslint`, `typescript` | JS / TS source code |
-| [lefthook](/en/docs/lefthook) | `lefthook` (`mise.toml`) | Automatic Git hooks |
-| [oxfmt](/en/docs/oxfmt) | `oxfmt` | Formatting code and configs |
-| [remark](/en/docs/remark) | `remark-cli` | Markdown linting |
-| [Storybook](/en/docs/storybook) | `storybook`, `vite`, framework (e.g. `@storybook/tanstack-react`) | UI catalog |
-| [TSConfig](/en/docs/tsconfig) | `typescript` | TypeScript project |
-| [Vitest (VRT)](/en/docs/storybook) | `vitest`, `@vitest/browser-playwright`, `playwright` | Storybook VRT & a11y tests |
+| [commitlint](/en/docs/tools/commitlint) | `@commitlint/cli` | Commit message checks |
+| [ESLint](/en/docs/tools/eslint) | `eslint`, `typescript` | JS / TS source code |
+| [lefthook](/en/docs/tools/lefthook) | `lefthook` (`mise.toml`) | Automatic Git hooks |
+| [oxfmt](/en/docs/tools/oxfmt) | `oxfmt` | Formatting code and configs |
+| [remark](/en/docs/tools/remark) | `remark-cli` | Markdown linting |
+| [Storybook](/en/docs/tools/storybook) | `storybook`, `vite`, framework (e.g. `@storybook/tanstack-react`) | UI catalog |
+| [TSConfig](/en/docs/tools/tsconfig) | `typescript` | TypeScript project |
+| [Vitest (VRT)](/en/docs/tools/storybook) | `vitest`, `@vitest/browser-playwright`, `playwright` | Storybook VRT & a11y tests |
 
 ```bash
 # Example: install only the tools you need from the table above
@@ -60,7 +60,7 @@ Add only the scripts for the tools you installed. Pair `format` with `oxfmt`, `l
 }
 ```
 
-See [remark](/en/docs/remark) for `.remarkignore` and `.gitignore` handling.
+See [remark](/en/docs/tools/remark) for `.remarkignore` and `.gitignore` handling.
 
 ## Add a Setup Task to `mise.toml`
 
@@ -87,7 +87,7 @@ Add `.github/workflows/recommended.yaml` to run PR title, secret scan, Markdown,
 
 ## Related Docs
 
-- [Package Design](/en/docs/package-design)
-- [Workflow Design](/en/docs/workflow-design)
-- [Release Operations](/en/docs/release-operations)
-- [ESLint Troubleshooting](/en/docs/eslint/troubleshooting)
+- [Package Design](/en/docs/maintenance/package-design)
+- [Workflow Design](/en/docs/maintenance/workflow-design)
+- [Release Operations](/en/docs/maintenance/release-operations)
+- [ESLint Troubleshooting](/en/docs/tools/eslint/troubleshooting)

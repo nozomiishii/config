@@ -302,4 +302,4 @@ storybook-deploy:
 
 ## When to Revisit
 
-- Split into a separate package if dependency weight becomes an issue for non-web repos ([Package Design](/en/docs/package-design)).
+- Split into a separate package if dependency weight becomes an issue for non-web repos ([Package Design](/en/docs/maintenance/package-design)).

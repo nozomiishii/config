@@ -32,7 +32,7 @@ export default defineConfig([...node({ typescript: { tsconfigRootDir: import.met
 | --- | --- |
 | Auto Fix 可 / 不可 | 可は `warn`、不可は `error` |
 | インライン disable | `noInlineConfig: true` で無効 |
-| 違反の直し方 | [ESLint トラブルシューティング](/ja/docs/eslint/troubleshooting) |
+| 違反の直し方 | [ESLint トラブルシューティング](/ja/docs/tools/eslint/troubleshooting) |
 
 ## ESLint で import の拡張子を強制しない
 

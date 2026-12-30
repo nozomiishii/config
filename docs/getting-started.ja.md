@@ -22,14 +22,14 @@ AI に導入を任せる場合はトップの [概要](/ja/docs) にあるプロ
 
 | 設定 | 追加する peer 依存・CLI | 目安 |
 | --- | --- | --- |
-| [commitlint](/ja/docs/commitlint) | `@commitlint/cli` | コミットメッセージ検査 |
-| [ESLint](/ja/docs/eslint) | `eslint`・`typescript` | JS / TS のコードがある |
-| [lefthook](/ja/docs/lefthook) | `lefthook`（`mise.toml`） | Git hook の自動実行 |
-| [oxfmt](/ja/docs/oxfmt) | `oxfmt` | コード・設定の整形 |
-| [remark](/ja/docs/remark) | `remark-cli` | Markdown の書式検査 |
-| [Storybook](/ja/docs/storybook) | `storybook`・`vite`・フレームワーク（例: `@storybook/tanstack-react`） | UI カタログ |
-| [TSConfig](/ja/docs/tsconfig) | `typescript` | TypeScript を使用 |
-| [Vitest（VRT）](/ja/docs/storybook) | `vitest`・`@vitest/browser-playwright`・`playwright` | Storybook VRT・A11y テスト |
+| [commitlint](/ja/docs/tools/commitlint) | `@commitlint/cli` | コミットメッセージ検査 |
+| [ESLint](/ja/docs/tools/eslint) | `eslint`・`typescript` | JS / TS のコードがある |
+| [lefthook](/ja/docs/tools/lefthook) | `lefthook`（`mise.toml`） | Git hook の自動実行 |
+| [oxfmt](/ja/docs/tools/oxfmt) | `oxfmt` | コード・設定の整形 |
+| [remark](/ja/docs/tools/remark) | `remark-cli` | Markdown の書式検査 |
+| [Storybook](/ja/docs/tools/storybook) | `storybook`・`vite`・フレームワーク（例: `@storybook/tanstack-react`） | UI カタログ |
+| [TSConfig](/ja/docs/tools/tsconfig) | `typescript` | TypeScript を使用 |
+| [Vitest（VRT）](/ja/docs/tools/storybook) | `vitest`・`@vitest/browser-playwright`・`playwright` | Storybook VRT・A11y テスト |
 
 ```bash
 # 例: 上の表から使うツール分だけ選んで導入する
@@ -64,7 +64,7 @@ mise use lefthook
 }
 ```
 
-`.remarkignore` を使う場合や `.gitignore` の扱いは [remark](/ja/docs/remark) を参照してください。
+`.remarkignore` を使う場合や `.gitignore` の扱いは [remark](/ja/docs/tools/remark) を参照してください。
 
 ## `mise.toml` にセットアップタスクを足す
 
@@ -91,7 +91,7 @@ PR タイトル・秘密情報・Markdown・GitHub Actions の検査をローカ
 
 ## 関連ドキュメント
 
-- [パッケージ設計](/ja/docs/package-design)
-- [ワークフロー設計](/ja/docs/workflow-design)
-- [リリース運用](/ja/docs/release-operations)
-- [ESLint トラブルシューティング](/ja/docs/eslint/troubleshooting)
+- [パッケージ設計](/ja/docs/maintenance/package-design)
+- [ワークフロー設計](/ja/docs/maintenance/workflow-design)
+- [リリース運用](/ja/docs/maintenance/release-operations)
+- [ESLint トラブルシューティング](/ja/docs/tools/eslint/troubleshooting)

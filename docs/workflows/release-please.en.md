@@ -49,7 +49,7 @@ jobs:
 
 ## Post-Run `CHANGELOG.md` AST Formatting
 
-Raw `release-please` output contains `*` bullets, double blank lines, and bold text for scopes or monorepo sync commits, which fails `no-strong` in [`@nozomiishii/config/remark`](/en/docs/remark). Right after a Release PR is opened or updated, the same job formats `CHANGELOG.md` via `remark` AST transformation and pushes the commit.
+Raw `release-please` output contains `*` bullets, double blank lines, and bold text for scopes or monorepo sync commits, which fails `no-strong` in [`@nozomiishii/config/remark`](/en/docs/tools/remark). Right after a Release PR is opened or updated, the same job formats `CHANGELOG.md` via `remark` AST transformation and pushes the commit.
 
 | Option Evaluated | Decision | Reason |
 | --- | --- | --- |

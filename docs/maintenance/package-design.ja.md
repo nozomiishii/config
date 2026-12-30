@@ -36,7 +36,7 @@ aliases:
 
 ## 設計のポイント
 
-- 単一リポジトリに共有設定と [reusable workflow](/ja/docs/workflow-design) を集約し、CI・リリース・Renovate PR の管理を 1 回で済ませる。
+- 単一リポジトリに共有設定と [reusable workflow](/ja/docs/maintenance/workflow-design) を集約し、CI・リリース・Renovate PR の管理を 1 回で済ませる。
 - 実行用 CLI（`bin`）は同梱せず、使うツールの CLI だけを利用側が入れる。ツールごとの必要な peer 依存は [はじめに](/ja/docs/getting-started) にまとめている。
 - `"files": ["dist", "skills"]` で公開物をビルド済み設定と [導入スキル](https://github.com/nozomiishii/config/blob/main/skills/nozomiishii-config-setup/SKILL.md) のみに絞る（専用生成 CLI は持たない）。
 
@@ -51,7 +51,7 @@ aliases:
 ## 注意点
 
 - ESLint プラグイン群・Storybook アドオン群は `dependencies` のため、一部のツールだけ使うリポジトリでも依存数は増える（pnpm ストア共有でローカル負荷は小さい）。
-- Storybook / Vitest 固有の依存解決や設定上の注意点は [Storybook・Vitest](/ja/docs/storybook) にまとめている。
+- Storybook / Vitest 固有の依存解決や設定上の注意点は [Storybook・Vitest](/ja/docs/tools/storybook) にまとめている。
 - `dist/lefthook/` 配下はパス直指定されるため配置変更は破壊的変更になる。
 
 ## 見直しのタイミング

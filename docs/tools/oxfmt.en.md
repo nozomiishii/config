@@ -49,4 +49,4 @@ export default {
 } satisfies OxfmtConfig;
 ```
 
-See [remark](/en/docs/remark) for Markdown linting details.
+See [remark](/en/docs/tools/remark) for Markdown linting details.

@@ -36,7 +36,7 @@ publish ジョブ（ref をタグ固定・npm OIDC 公開・provenance 付与）
 }
 ```
 
-`pull-request-title-pattern` の基準は [commitlint のルール](/ja/docs/commitlint) を参照してください。
+`pull-request-title-pattern` の基準は [commitlint のルール](/ja/docs/tools/commitlint) を参照してください。
 
 ## npm 公開のポイント
 

@@ -54,7 +54,7 @@ jobs:
 
 ## `CHANGELOG.md` の後段 AST 整形
 
-`release-please` の生出力には `*` の箇条書き・二重空行・scope やモノレポ同期コミットの太字が含まれ、そのままでは [`@nozomiishii/config/remark`](/ja/docs/remark) の `no-strong` で落ちます。Release PR が作成・更新された直後に、同じジョブ内で `remark` による AST 整形と push を行います。
+`release-please` の生出力には `*` の箇条書き・二重空行・scope やモノレポ同期コミットの太字が含まれ、そのままでは [`@nozomiishii/config/remark`](/ja/docs/tools/remark) の `no-strong` で落ちます。Release PR が作成・更新された直後に、同じジョブ内で `remark` による AST 整形と push を行います。
 
 | 検討した手段 | 採否 | 理由 |
 | --- | --- | --- |

@@ -313,4 +313,4 @@ storybook-deploy:
 
 ## 見直しのタイミング
 
-- 非 Web リポジトリで依存の重さが問題になったら別パッケージ分割を検討します（[パッケージ設計](/ja/docs/package-design)）。
+- 非 Web リポジトリで依存の重さが問題になったら別パッケージ分割を検討します（[パッケージ設計](/ja/docs/maintenance/package-design)）。

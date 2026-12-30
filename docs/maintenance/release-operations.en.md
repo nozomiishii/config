@@ -31,7 +31,7 @@ publish job (pinned to tag ref, npm OIDC publish with provenance)
 }
 ```
 
-See [commitlint rules](/en/docs/commitlint) for the title convention.
+See [commitlint rules](/en/docs/tools/commitlint) for the title convention.
 
 ## npm Publishing Details
 

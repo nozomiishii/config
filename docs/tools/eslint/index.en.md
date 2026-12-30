@@ -27,7 +27,7 @@ export default defineConfig([...node({ typescript: { tsconfigRootDir: import.met
 | --- | --- |
 | Auto-fixable / manual | `warn` if auto-fixable, `error` otherwise |
 | Inline disables | Disabled via `noInlineConfig: true` |
-| Fix order | [ESLint Troubleshooting](/en/docs/eslint/troubleshooting) |
+| Fix order | [ESLint Troubleshooting](/en/docs/tools/eslint/troubleshooting) |
 
 ## Do Not Enforce Import Extensions
 

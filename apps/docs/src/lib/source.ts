@@ -15,14 +15,14 @@ const ROOT_PAGES = [
   "index",
   "getting-started",
   "---Tools---",
-  "...",
+  "...tools",
   "---Workflows---",
   "...workflows",
   "---Maintenance---",
-  "package-design",
-  "workflow-design",
-  "release-operations",
+  "...maintenance",
 ];
+
+const MAINTENANCE_PAGES = ["package-design", "workflow-design", "release-operations", "..."];
 
 const SORTED_SECTIONS = new Set(["Tools", "Workflows"]);
 
@@ -36,6 +36,16 @@ const VIRTUAL_META: VirtualMetaEntry[] = [
     locale: "en",
     pages: ROOT_PAGES,
     path: "meta.json",
+  },
+  {
+    locale: "ja",
+    pages: MAINTENANCE_PAGES,
+    path: "maintenance/meta.json",
+  },
+  {
+    locale: "en",
+    pages: MAINTENANCE_PAGES,
+    path: "maintenance/meta.json",
   },
 ];
 
