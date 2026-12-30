@@ -8,7 +8,7 @@ on:
     paths:
       - "apps/docs/**"
       - "docs/**"
-      - ".github/workflows/docs-cd.yaml"
+      - ".github/workflows/__docs-cd.yaml"
       - "mise.toml"
       - "mise.lock"
       - "pnpm-lock.yaml"

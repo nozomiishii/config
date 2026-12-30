@@ -3,7 +3,7 @@ description: Fail if any URL is reachable without Cloudflare Access protection.
 
 inputs:
   urls:
-    description: HTTPS URLs to verify (one per line)
+    description: HTTPS URLs to verify (one per line).
     required: true
 
 runs:
@@ -18,6 +18,7 @@ runs:
         access_login='^https://[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.cloudflareaccess\.com/cdn-cgi/access/login([/?#]|$)'
         checked=0
 
+        # 各 URL へ未認証でアクセスし、Cloudflare Access で保護されていることを確かめる
         while IFS= read -r url; do
           if [[ "$url" == *$'\r'* ]]; then
             echo "::error::URL must not contain CR characters" >&2
@@ -30,24 +31,27 @@ runs:
           fi
           checked=$((checked + 1))
 
+          # リダイレクトを追わずステータスコードと遷移先だけ取得する
           response=$(
             curl -sS -g --proto '=https' --retry 3 --retry-all-errors --retry-delay 5 --max-time 30 \
               -o /dev/null -w '%{http_code} %{redirect_url}' -- "$url"
           ) || {
-            echo "::error::failed to reach $url" >&2
+            echo "::error::failed to reach URL #${checked}" >&2
             exit 1
           }
           read -r status location <<< "$response"
 
+          # 401/403 または Access ログイン画面への 302 なら保護済みとみなす
           if [[ "$status" == 401 || "$status" == 403 || ( "$status" == 302 && "$location" =~ $access_login ) ]]; then
-            echo "Access is on: $status $url"
+            echo "Access is on: $status URL #${checked}"
           else
-            echo "::error::$url is not protected by Cloudflare Access (status: $status)" >&2
+            echo "::error::URL #${checked} is not protected by Cloudflare Access (status: $status)" >&2
             exit 1
           fi
         done <<< "$URLS"
 
-        if [ "$checked" -eq 0 ]; then
+        # 検証対象の URL が 1 件も無ければ設定ミスとして失敗させる
+        if [[ "$checked" -eq 0 ]]; then
           echo "::error::no URLs to verify" >&2
           exit 1
         fi
