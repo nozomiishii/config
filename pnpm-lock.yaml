@@ -221,6 +221,9 @@ importers:
       '@tanstack/eslint-plugin-router':
         specifier: 1.163.1
         version: 1.163.1(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))(supports-color@9.4.0)(typescript@6.0.3)
+      '@tanstack/eslint-plugin-start':
+        specifier: 0.1.1
+        version: 0.1.1(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))(supports-color@9.4.0)(typescript@6.0.3)
       '@types/mdast':
         specifier: 4.0.4
         version: 4.0.4
@@ -2550,6 +2553,12 @@ packages:
     peerDependencies:
       eslint: ^8.57.0 || ^9.0.0 || ^10.0.0
 
+  '@tanstack/eslint-plugin-start@0.1.1':
+    resolution: {integrity: sha512-WMg18fTtnrURiGzoXBlNE+CovFXM4MB1ykL0q0Sce3k+rbdWyg5lZSLHWExHxKPjhu5zA8e9+x64w+9RkNmdcg==}
+    peerDependencies:
+      eslint: ^8.57.0 || ^9.0.0 || ^10.0.0
+      typescript: '>=4.7.0'
+
   '@tanstack/history@1.162.6':
     resolution: {integrity: sha512-2OhfbIrTd4op25wMunjAIqdBpTzcI5aBMy95x+5XdRJdtqKcP2/M/A0ODKmcfCz7GriNsOX24UYt2zK3qJY+0A==}
     engines: {node: '>=20.19'}
@@ -4061,6 +4070,10 @@ packages:
 
   globals@15.15.0:
     resolution: {integrity: sha512-7ACyT3wmyp3I61S4fG682L0VA2RGD9otkqGJIwNUMF1SWUombIIk+af1unuDYgMm082aHYwD+mzJvv9Iu8dsgg==}
+    engines: {node: '>=18'}
+
+  globals@16.5.0:
+    resolution: {integrity: sha512-c/c15i26VrJ4IRt5Z89DnIzCGDn9EcebibhAOjw5ibqEHsE1wLUgkPn9RDmNcUKyU87GeaL633nyJ+pplFR2ZQ==}
     engines: {node: '>=18'}
 
   globals@17.15.1:
@@ -7737,6 +7750,17 @@ snapshots:
       - tsrs
       - typescript
 
+  '@tanstack/eslint-plugin-start@0.1.1(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))(supports-color@9.4.0)(typescript@6.0.3)':
+    dependencies:
+      '@typescript-eslint/utils': 8.77.0(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))(supports-color@9.4.0)(typescript@6.0.3)
+      eslint: 10.17.0(jiti@2.7.0)(supports-color@9.4.0)
+      globals: 16.5.0
+      typescript: 6.0.3
+    transitivePeerDependencies:
+      - '@typescript/native'
+      - supports-color
+      - tsrs
+
   '@tanstack/history@1.162.6': {}
 
   '@tanstack/react-router@1.172.1(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
@@ -9349,6 +9373,8 @@ snapshots:
       ini: 6.0.0
 
   globals@15.15.0: {}
+
+  globals@16.5.0: {}
 
   globals@17.15.1: {}
 
