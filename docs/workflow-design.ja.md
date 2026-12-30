@@ -1,5 +1,5 @@
 ---
-title: "Workflow 設計規約"
+title: "ワークフロー設計"
 description: "reusable workflow の 3 層構造、パターン選定、Job 命名規則、新規追加手順をまとめています。"
 tags:
   - github-actions
@@ -84,5 +84,6 @@ reusable workflow の check 名は `<caller-job-name> / <reusable-inner-job-name
 - 内側 job 名を [Job 命名規則](#job-命名規則) の表から決めます。
 - `.github/workflows/_<name>.yaml` に検証用 workflow を追加し、caller 側 job 名を `<name>` と一致させます。
   - リリース作成のように書き込み権限やシークレットを伴う workflow は `pull_request` ではなく `push: branches: [main]` で動かします。
-- `docs/workflows/` に日本語・英語のドキュメントを追加し、[Workflows 一覧](/ja/docs/workflows) へ追記します。
+- `docs/workflows/` に日本語・英語のドキュメントを追加し、[概要](/ja/docs) の「含まれるワークフロー」へ追記します。
+  - サイドバーの `Workflows` セクションには `docs/workflows/` 配下のページが自動で並びます。
 - Conventional Commits の `feat:` でコミットすると、Release Please が minor バージョンを上げたリリース PR を自動で作成します。

@@ -49,7 +49,7 @@ npx skills add nozomiishii/config --skill nozomiishii-config-setup -g
 
 - [ドキュメント](https://config.nozomiishii.dev/ja/docs)
   - [はじめに](https://config.nozomiishii.dev/ja/docs/getting-started): 手動導入・peer 依存
-  - [Workflows](https://config.nozomiishii.dev/ja/docs/workflows): GitHub Actions の reusable workflow
+  - [recommended ワークフロー](https://config.nozomiishii.dev/ja/docs/workflows/recommended): 全リポジトリ共通の GitHub Actions CI
 - [llms.txt](https://config.nozomiishii.dev/llms.txt) / [llms-full.txt](https://config.nozomiishii.dev/llms-full.txt)
 
 ドキュメントサイトの Markdown ソースは [docs/](https://github.com/nozomiishii/config/tree/main/docs) に置いています。

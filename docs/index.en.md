@@ -39,16 +39,21 @@ For manual setup and the peer dependency table, see [Getting Started](/en/docs/g
 
 ## Included Workflows
 
-Reusable GitHub Actions workflows are provided from `.github/workflows/`. See [Workflows](/en/docs/workflows) for the full list and version pinning.
+Reusable GitHub Actions workflows are provided from `.github/workflows/`. Pin callers to a full commit SHA with the release tag in a trailing comment (`# vX.Y.Z`) so Renovate opens update PRs automatically.
 
-- [recommended](/en/docs/workflows/recommended): PR title, secret scan, Markdown, and GitHub Actions checks in one job
-- [release-please](/en/docs/workflows/release-please): Release Please automation and `CHANGELOG.md` formatting
-- [cloudflare-preview](/en/docs/workflows/cloudflare-preview): Cloudflare Workers PR preview deployments and cleanup
-- [Storybook & Vitest](/en/docs/storybook): Storybook VRT, preview, and production deployment
+| Workflow | Purpose | Docs |
+| --- | --- | --- |
+| [`recommended.yaml`](https://github.com/nozomiishii/config/blob/main/.github/workflows/recommended.yaml) | PR title, secret scan, Markdown, and GitHub Actions checks in one job | [recommended](/en/docs/workflows/recommended) |
+| [`release-please.yaml`](https://github.com/nozomiishii/config/blob/main/.github/workflows/release-please.yaml) | Run Release Please and format generated `CHANGELOG.md` | [release-please](/en/docs/workflows/release-please) |
+| [`cloudflare-preview.yaml`](https://github.com/nozomiishii/config/blob/main/.github/workflows/cloudflare-preview.yaml) | Deploy Cloudflare Workers PR previews, verify Access, and comment URL | [cloudflare-preview](/en/docs/workflows/cloudflare-preview) |
+| [`cloudflare-preview-cleanup.yaml`](https://github.com/nozomiishii/config/blob/main/.github/workflows/cloudflare-preview-cleanup.yaml) | Delete Cloudflare previews and ephemeral D1 databases on PR close | [cloudflare-preview](/en/docs/workflows/cloudflare-preview) |
+| [`storybook-test.yaml`](https://github.com/nozomiishii/config/blob/main/.github/workflows/storybook-test.yaml) | Storybook VRT and a11y checks with automated baseline commits | [Storybook & Vitest](/en/docs/storybook) |
+| [`storybook-preview.yaml`](https://github.com/nozomiishii/config/blob/main/.github/workflows/storybook-preview.yaml) | Deploy Storybook Workers previews, verify Access, and comment URL | [Storybook & Vitest](/en/docs/storybook) |
+| [`storybook-deploy.yaml`](https://github.com/nozomiishii/config/blob/main/.github/workflows/storybook-deploy.yaml) | Deploy Storybook to Cloudflare Workers production and verify Access | [Storybook & Vitest](/en/docs/storybook) |
 
-## Design and Operations
+## Maintenance
 
 - [Setup Skill](https://github.com/nozomiishii/config/blob/main/skills/nozomiishii-config-setup/SKILL.md): `nozomiishii-config-setup` Agent Skill instructions for AI setup (ja)
-- [Authoring Workflows](/en/docs/workflows/authoring): 3-layer workflow layout, pattern selection, and job naming
 - [Package Design](/en/docs/package-design): Single-package design, `peerDependenciesMeta`, and `src/` vs `dist/`
+- [Workflow Design](/en/docs/workflow-design): 3-layer workflow layout, pattern selection, and job naming
 - [Release Operations](/en/docs/release-operations): Release Please settings rationale and npm OIDC publishing

@@ -298,7 +298,7 @@ storybook-deploy:
 - VRT steps and shared Access verification (`cloudflare-access-verify`) live in Composite Actions under `.github/actions/` (`uses: $/.github/actions/...`).
 - Deployment steps for preview and deploy are written inline in each workflow.
 - `runs-on` defaults to `ubuntu-latest`; private repos pass `self-hosted`.
-- See [Workflows](/en/docs/workflows) for other reusable workflows.
+- See [Overview](/en/docs) for other reusable workflows.
 
 ## When to Revisit
 

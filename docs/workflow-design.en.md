@@ -1,5 +1,5 @@
 ---
-title: "Authoring Workflows"
+title: "Workflow Design"
 description: "Conventions for reusable workflows: 3-layer file layout, pattern selection, job naming, and checklist for adding new workflows."
 tags:
   - github-actions
@@ -76,5 +76,6 @@ Publish implementation, Dogfood verification, and documentation together:
 - Pick inner job names from [Job Naming Convention](#job-naming-convention).
 - Add a Dogfood caller in `.github/workflows/_<name>.yaml` with the caller job named `<name>`.
   - Workflows needing write permissions or secrets (such as release publishing) should run on `push: branches: [main]` rather than `pull_request`.
-- Add bilingual documentation under `docs/workflows/` and list the workflow on [Workflows](/en/docs/workflows).
+- Add bilingual documentation under `docs/workflows/` and add a row to "Included Workflows" on [Overview](/en/docs).
+  - Pages under `docs/workflows/` are listed automatically under `Workflows` in the sidebar.
 - Commit with `feat:` under Conventional Commits so Release Please opens a minor release PR automatically.

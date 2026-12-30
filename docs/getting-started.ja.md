@@ -82,7 +82,7 @@ lefthook install
 
 ## 共通 CI ワークフローを追加する
 
-PR タイトル・秘密情報・Markdown・GitHub Actions の検査をローカルと同じ設定で CI 実行するため、`.github/workflows/recommended.yaml` を配置します。呼び出し例と入力パラメータは [recommended](/ja/docs/workflows/recommended)、その他のワークフローは [Workflows](/ja/docs/workflows) を参照してください。
+PR タイトル・秘密情報・Markdown・GitHub Actions の検査をローカルと同じ設定で CI 実行するため、`.github/workflows/recommended.yaml` を配置します。呼び出し例と入力パラメータは [recommended](/ja/docs/workflows/recommended)、その他のワークフローは [概要](/ja/docs) を参照してください。
 
 ## 完了の目安
 
@@ -91,7 +91,7 @@ PR タイトル・秘密情報・Markdown・GitHub Actions の検査をローカ
 
 ## 関連ドキュメント
 
-- [Workflows](/ja/docs/workflows)
 - [パッケージ設計](/ja/docs/package-design)
-- [ESLint トラブルシューティング](/ja/docs/eslint/troubleshooting)
+- [ワークフロー設計](/ja/docs/workflow-design)
 - [リリース運用](/ja/docs/release-operations)
+- [ESLint トラブルシューティング](/ja/docs/eslint/troubleshooting)

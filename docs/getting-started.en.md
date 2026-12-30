@@ -78,7 +78,7 @@ lefthook install
 
 ## Add the Shared CI Workflow
 
-Add `.github/workflows/recommended.yaml` to run PR title, secret scan, Markdown, and GitHub Actions checks in CI using the same configs as local development. See [recommended](/en/docs/workflows/recommended) for the caller template and [Workflows](/en/docs/workflows) for other reusable workflows.
+Add `.github/workflows/recommended.yaml` to run PR title, secret scan, Markdown, and GitHub Actions checks in CI using the same configs as local development. See [recommended](/en/docs/workflows/recommended) for the caller template and [Overview](/en/docs) for other reusable workflows.
 
 ## Verification Checklist
 
@@ -87,7 +87,7 @@ Add `.github/workflows/recommended.yaml` to run PR title, secret scan, Markdown,
 
 ## Related Docs
 
-- [Workflows](/en/docs/workflows)
 - [Package Design](/en/docs/package-design)
-- [ESLint Troubleshooting](/en/docs/eslint/troubleshooting)
+- [Workflow Design](/en/docs/workflow-design)
 - [Release Operations](/en/docs/release-operations)
+- [ESLint Troubleshooting](/en/docs/eslint/troubleshooting)

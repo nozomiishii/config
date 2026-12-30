@@ -31,7 +31,7 @@ Consumer (e.g. TSConfig only)
 
 ## Key Design Decisions
 
-- Keeping shared configs and [reusable workflows](/en/docs/workflows) in a single repository keeps CI, releases, and Renovate PRs in one place.
+- Keeping shared configs and [reusable workflows](/en/docs/workflow-design) in a single repository keeps CI, releases, and Renovate PRs in one place.
 - No bundled CLI binaries (`bin`); consumers install only the CLIs they use. See [Getting Started](/en/docs/getting-started) for per-tool peer dependencies.
 - `"files": ["dist", "skills"]` publishes only built configs and the [setup skill (ja)](https://github.com/nozomiishii/config/blob/main/skills/nozomiishii-config-setup/SKILL.md) (no custom scaffolding CLI).
 

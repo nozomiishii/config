@@ -49,7 +49,7 @@ Manual setup, peer dependencies, per-tool guides, and design decisions live on t
 
 - [Documentation](https://config.nozomiishii.dev/en/docs)
   - [Getting Started](https://config.nozomiishii.dev/en/docs/getting-started): manual setup & peer dependencies
-  - [Workflows](https://config.nozomiishii.dev/en/docs/workflows): reusable GitHub Actions workflows
+  - [recommended workflow](https://config.nozomiishii.dev/en/docs/workflows/recommended): shared GitHub Actions CI for all repositories
 - [llms.txt](https://config.nozomiishii.dev/llms.txt) / [llms-full.txt](https://config.nozomiishii.dev/llms-full.txt)
 
 Markdown sources for the docs site live in [docs/](https://github.com/nozomiishii/config/tree/main/docs).
