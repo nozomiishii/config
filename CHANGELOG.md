@@ -1,5 +1,32 @@
 # Changelog
 
+## [1.5.0](https://github.com/nozomiishii/config/compare/v1.4.1...v1.5.0) (2026-12-30)
+
+
+### Features
+
+* add @tanstack/eslint-plugin-start to tanstackStart preset ([#3267](https://github.com/nozomiishii/config/issues/3267)) ([8995d2f](https://github.com/nozomiishii/config/commit/8995d2fae644b5cf5ee5b8b2caede4a2af4c9686))
+* merge reusable workflows from nozomiishii/workflows ([#3269](https://github.com/nozomiishii/config/issues/3269)) ([f0c8789](https://github.com/nozomiishii/config/commit/f0c8789b07450e7e0045d7523206d654e6c885fb))
+
+
+### Miscellaneous
+
+* declare aqua:1password/cli directly in mise.toml ([#3252](https://github.com/nozomiishii/config/issues/3252)) ([6574dd6](https://github.com/nozomiishii/config/commit/6574dd63c47c73f8bba0ff7997d3db63a6b822df))
+* integrate workflow docs and setup skill ([#3271](https://github.com/nozomiishii/config/issues/3271)) ([640b272](https://github.com/nozomiishii/config/commit/640b2723e90d104a4120e7d148746b003db2b850))
+* update dependency @tanstack/eslint-plugin-query to v5.108.10 ([#3257](https://github.com/nozomiishii/config/issues/3257)) ([b03ccde](https://github.com/nozomiishii/config/commit/b03ccdeda2cca038c5a7ad0fb428aced73a3b204))
+* update dependency @vitest/eslint-plugin to v1.6.29 ([#3258](https://github.com/nozomiishii/config/issues/3258)) ([0c8b62f](https://github.com/nozomiishii/config/commit/0c8b62fcbe0a892db9506438ceca33e1cd6ff3ab))
+* update dependency eslint-plugin-jsdoc to v65.10.3 ([#3265](https://github.com/nozomiishii/config/issues/3265)) ([06a18b3](https://github.com/nozomiishii/config/commit/06a18b372024bfea21d2e440fcc68ec8488454b4))
+* update dependency eslint-plugin-package-json to v1.15.2 ([#3259](https://github.com/nozomiishii/config/issues/3259)) ([dbfd812](https://github.com/nozomiishii/config/commit/dbfd8123f2b12232aeeec30292b5fb8e606fddcc))
+* update dependency fumadocs-core to v17.0.7 ([#3260](https://github.com/nozomiishii/config/issues/3260)) ([8a05a70](https://github.com/nozomiishii/config/commit/8a05a702b6146dcc9620774badc6abbb6aaea676))
+* update dependency fumadocs-mdx to v16.1.7 ([#3261](https://github.com/nozomiishii/config/issues/3261)) ([b6ac01a](https://github.com/nozomiishii/config/commit/b6ac01a866696744f35944b90eb6db078efc2ade))
+* update dependency fumadocs-ui to v17.0.7 ([#3262](https://github.com/nozomiishii/config/issues/3262)) ([64196d7](https://github.com/nozomiishii/config/commit/64196d7f2a62b4bb66ea5eb07894bcdc3d3036b6))
+* update dependency tsdown to v0.23.13 ([#3263](https://github.com/nozomiishii/config/issues/3263)) ([d881751](https://github.com/nozomiishii/config/commit/d8817510f3f22a773266f11e92774d31a175261d))
+* update dependency vite to v8.4.6 ([#3264](https://github.com/nozomiishii/config/issues/3264)) ([df85b65](https://github.com/nozomiishii/config/commit/df85b657d28c19d259692dec6de7c8c368eeb2c3))
+* update jdx/mise-action action to v5.7.0 ([#3266](https://github.com/nozomiishii/config/issues/3266)) ([8888804](https://github.com/nozomiishii/config/commit/8888804f59bd9e3ec76b79b9257f9b19d32586ce))
+* update nozomiishii/workflows action to v5.1.0 ([#3255](https://github.com/nozomiishii/config/issues/3255)) ([fff182c](https://github.com/nozomiishii/config/commit/fff182c64e0a131493bf7f73c0c261fef68f87f6))
+* update pnpm to v12.31.0 and enable permissions.unused prune ([#3256](https://github.com/nozomiishii/config/issues/3256)) ([066a2e3](https://github.com/nozomiishii/config/commit/066a2e3a500d9cb7e91feefbbb27359029a9238e))
+* use shared cloudflare-preview workflows for docs ([#3254](https://github.com/nozomiishii/config/issues/3254)) ([6f6f82b](https://github.com/nozomiishii/config/commit/6f6f82b4feb9e3644bc7dea67ea14372e3e613da))
+
 ## [1.4.1](https://github.com/nozomiishii/config/compare/v1.4.0...v1.4.1) (2026-12-28)
 
 ### Bug Fixes
