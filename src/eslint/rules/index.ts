@@ -40,6 +40,8 @@ export { tanstackQuery } from "./tanstack-query";
 
 export { tanstackRouter } from "./tanstack-router";
 
+export { _tanstackStart } from "./tanstack-start";
+
 export { typescript } from "./typescript";
 
 export { unicorn } from "./unicorn";

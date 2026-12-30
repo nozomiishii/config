@@ -3,6 +3,7 @@ import { defineConfig } from "eslint/config";
 import globals from "globals";
 import type { Options } from "../types";
 import {
+  _tanstackStart,
   betterTailwindcss,
   jsxA11yX,
   n,
@@ -50,11 +51,9 @@ const sortObjectsFallback = Array.isArray(sortObjectsRule) ? sortObjectsRule.sli
 TanStack Start / web アプリ向け。base + Node.js 層 + ブラウザ層 + web rules。
 
 - node() からは作らず base を元に組み、prettier は末尾で一度だけ付ける。SPA mode でも server function と server route が使え、shell は SSR ビルドで prerender されるため Node.js 層 (eslint-plugin-n) も含める。
-- `@tanstack/eslint-plugin-start` は peerDependencies が ESLint 8/9 止まりで ESLint 10 に入らず、含まれるルールも RSC の `'use client'` 境界向けのため未採用。
 - routesDirectory や generatedRouteTree を既定値から変更している場合は、対応する files / ignores を利用側で追加する。
 
 @see https://tanstack.com/start/latest/docs/framework/react/guide/spa-mode
-@see https://github.com/nozomiishii/config/issues/2646
 */
 export function tanstackStart(options: Options = {}) {
   return defineConfig([
@@ -98,6 +97,7 @@ export function tanstackStart(options: Options = {}) {
 
     tanstackRouter(),
     tanstackQuery(),
+    _tanstackStart(),
     betterTailwindcss(options.betterTailwindcss),
 
     storybook(),
