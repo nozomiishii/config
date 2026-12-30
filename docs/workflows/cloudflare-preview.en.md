@@ -24,23 +24,23 @@ PR close       → cloudflare-preview-cleanup.yaml
 
 ```yaml
 # inside .github/workflows/ci.yaml
-  cloudflare-preview:
-    permissions:
-      contents: read
-      pull-requests: write
-    uses: nozomiishii/config/.github/workflows/cloudflare-preview.yaml@<sha> # vX.Y.Z
-    with:
-      working-directory: apps/app
-      d1-migrations-dir: drizzle # omit when not using D1
-      url-path: /docs # optional path appended to the preview URL in the PR comment
-    secrets:
-      OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
+cloudflare-preview:
+  permissions:
+    contents: read
+    pull-requests: write
+  uses: nozomiishii/config/.github/workflows/cloudflare-preview.yaml@<sha> # vX.Y.Z
+  with:
+    working-directory: apps/app
+    d1-migrations-dir: drizzle # omit when not using D1
+    url-path: /docs # optional path appended to the preview URL in the PR comment
+  secrets:
+    OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
 ```
 
 ### Clean Up on PR Close
 
 ```yaml
-# .github/workflows/preview-cleanup.yaml
+# .github/workflows/cloudflare-preview-cleanup.yaml
 name: Preview Cleanup
 
 on:
@@ -88,10 +88,29 @@ See [`cloudflare-preview.yaml`](https://github.com/nozomiishii/config/blob/main/
   - Otherwise, omit `--secrets-file`.
 - Ephemeral D1 stays strictly 1 per PR:
   - Runs for the same PR and `working-directory` serialize via `concurrency` (`cancel-in-progress: false`) so rapid pushes never delete an active run's D1.
-  - Immediately after deploying the new preview, older ephemeral D1 databases for the same PR are deleted.
-  - Because stale D1s do not accumulate during a PR, no daily cron sweep is needed; PR close removes only that PR's preview and D1.
+  - Worker secrets resolve before creating the D1 database so secret failures never leave orphan D1 databases behind.
+  - Databases are named `<app>-pr<pr>-run<run>-<attempt>` (e.g. `app-pr12-run345-1`) and apply all migrations matching `<d1-migrations-dir>/*/migration.sql`, falling back to `<d1-migrations-dir>/*.sql` when none exist.
+  - Immediately after deploying the new preview with `cf previews deploy --prebuilt --mode=preview`, older ephemeral D1 databases for the same PR are deleted.
+  - Because stale D1s do not accumulate during a PR, no daily cron sweep is needed; PR close removes only that PR's preview and D1. Errors from `cf previews delete` are ignored so PRs without a deployed preview still succeed.
 - `cloudflare-access-verify` omits raw preview URLs from logs and reports results by index.
+
+## Why Create a Fresh D1 per Push
+
+`cf previews deploy` does not provision D1 databases automatically, so recreating an empty D1 on each push lets PR authors edit migrations freely before merge.
+
+| Option | Decision | Reason |
+| --- | --- | --- |
+| Fresh empty D1 per push | Adopted | Database always matches the branch migrations and allows rewriting migrations before merge |
+| Single shared D1 across all PRs | Rejected | Schema drift from one PR breaks every other PR preview and causes flaky E2E data races |
+| One D1 per PR reused across pushes | Rejected | Preserves data across pushes, but rewriting an already-pushed migration cannot re-apply cleanly without extra recreate logic |
+
+## Operational Caveats
+
+- Requires the Workers Paid plan; ephemeral D1 creation exceeds the Free plan limit.
+- Because each push creates a new D1, pushing again resets preview D1 data. Apps that store sessions in D1 require logging in again.
+- When renaming `name` in `<working-directory>/package.json`, delete any leftover D1 databases using the old prefix manually. Cleanup looks up databases from `name` on the default branch.
+- The Cloudflare API token used in PR CI has Account-level D1 Edit permission, so a compromised dependency in a PR could also modify production D1 databases.
 
 ## When to Revisit
 
-Once Cloudflare adds native preview-scoped D1 isolation and cleanup, retire these workflows and Composite Actions and call `cf previews deploy` directly from each project.
+Once Cloudflare adds native preview-scoped D1 isolation and cleanup, retire these workflows and Composite Actions and call `cf previews deploy` directly from each project (current docs: [Worker Previews: Resources and isolation](https://developers.cloudflare.com/workers/previews/resources/#resource-bindings)).
