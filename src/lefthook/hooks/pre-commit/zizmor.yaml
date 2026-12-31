@@ -1,15 +1,10 @@
 pre-commit:
   jobs:
     - name: zizmor
-      tags:
-        - recommended
-        - zizmor
       glob:
         - ".github/*.yaml"
-        - ".github/*.yml"
         - ".github/*.sh"
         - ".github/**/*.yaml"
-        - ".github/**/*.yml"
         - ".github/**/*.sh"
       run: |
         if [ -f .github/zizmor.yaml ]; then

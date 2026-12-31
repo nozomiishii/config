@@ -12,7 +12,7 @@ tags:
   - renovate
 ---
 
-[`recommended.yaml`](https://github.com/nozomiishii/config/blob/main/.github/workflows/recommended.yaml) is a Preset workflow that runs shared repository checks in parallel via `parallel:` steps inside a single `recommended / required` job. File-based checks live in [lefthook](/en/docs/tools/lefthook) hooks and are invoked from CI via `--all-files --tag` so local and CI behavior match.
+[`recommended.yaml`](https://github.com/nozomiishii/config/blob/main/.github/workflows/recommended.yaml) is a Preset workflow that runs shared repository checks in parallel via `parallel:` steps inside a single `recommended / required` job. File-based checks live in [lefthook](/en/docs/tools/lefthook) fragments and are invoked from CI via `LEFTHOOK_CONFIG` with `--all-files` so local and CI behavior match.
 
 ## Caller Example
 
@@ -38,7 +38,7 @@ jobs:
   recommended:
     permissions:
       contents: read # actions/checkout
-      pull-requests: write # write: format revert PR titles, read: validate PR titles / list PR files
+      pull-requests: write # write: format revert PR titles, read: validate PR titles
       actions: read # required by zizmor persona audits
     uses: nozomiishii/config/.github/workflows/recommended.yaml@<sha> # vX.Y.Z
 ```
@@ -48,9 +48,10 @@ jobs:
 - `mise.toml` defines `node`, `pnpm`, `lefthook`, `gh`, `shellcheck`, `zizmor`, and `"github:kjanat/actionlint"`
 - Root `package.json` includes `@nozomiishii/config`, `@commitlint/cli`, and `secretlint`
   - Also requires `remark-cli` when `remark` is `true` (default)
-- Root contains `lefthook.yaml` (extending `dist/lefthook/recommended.yaml`) and `commitlint.config.ts`
+- Root contains `commitlint.config.ts`
   - Also requires `.remarkrc.js` when `remark` is `true` (default)
-  - When setting `remark: false` without installing `remark-cli`, extend the required individual fragments (`commitlint`, `secretlint`, `actionlint`, `shellcheck`, `zizmor`, etc.) instead of `dist/lefthook/recommended.yaml`
+
+To run the same checks as local Git hooks, place `lefthook.yaml` at the root extending `dist/lefthook/recommended.yaml` (or individual fragments when setting `remark: false` without installing `remark-cli`).
 
 ### Inputs
 
@@ -58,29 +59,29 @@ jobs:
 | --- | --- | --- |
 | `runs-on` | `ubuntu-slim` | Set to `self-hosted` only in private repos; keep the GitHub-hosted default in public repos per [GitHub's security hardening guide](https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions#hardening-for-self-hosted-runners) |
 | `remark` | `true` | Set to `false` only when the caller runs `remark` in its own workflow |
-| `build-self` | `false` | Self-dogfooding flag for `nozomiishii/config`. Lets `pnpm install` run the `prepare` build script |
+| `build-self` | `false` | Self-dogfooding flag for `nozomiishii/config`. Runs `prepare` build during `pnpm install` and reads built `dist/lefthook/` fragments |
 
 ## Included Checks
 
 | Check | Trigger | Tool / Config |
 | --- | --- | --- |
-| Secret scan | Always | `lefthook` (`--tag secretlint`, caller `secretlint`) |
+| Secret scan | Always | `lefthook` (`secretlint.yaml`, caller `secretlint`) |
 | PR title validation | `pull_request` | Revert title normalization (same-repo PRs only) + caller `@commitlint/cli` and `commitlint.config.ts` |
-| Markdown lint | Default always (`inputs.remark`) | `lefthook` (`--tag remark`, caller `remark-cli` and `.remarkrc.js`) |
-| Workflow syntax check | `pull_request` touching `.github/**/*.{yaml,yml,sh}` | `lefthook` (`--tag actionlint`, `--tag shellcheck`) |
-| Workflow audit | `pull_request` touching `.github/**/*.{yaml,yml,sh}` | `lefthook` (`--tag zizmor`, `.github/zizmor.yaml` or `dist/zizmor/zizmor.yaml`) |
+| Markdown lint | Default always (`inputs.remark`) | `lefthook` (`remark.yaml`, caller `remark-cli` and `.remarkrc.js`) |
+| Workflow syntax check | Always | `lefthook` (`actionlint.yaml`, `shellcheck.yaml`) |
+| Workflow audit | Always | `lefthook` (`zizmor.yaml`, `.github/zizmor.yaml` or `dist/zizmor/zizmor.yaml`) |
 
 ## Execution Architecture
 
-All tools install in a single stage from the caller's `mise.toml` and `package.json`, and the 5 file-based checks invoke the caller's `lefthook` hooks directly.
+All tools install in a single stage from the caller's `mise.toml` and `package.json`, and the 5 file-based checks invoke the individual `lefthook` fragments from `@nozomiishii/config` directly via `LEFTHOOK_CONFIG`.
 
 ```text
 GITHUB_WORKSPACE/ (caller repository)
 ├─ mise.toml                ← installs node, pnpm, lefthook, gh, shellcheck, zizmor, kjanat/actionlint in one pass
 ├─ package.json             ← installs @nozomiishii/config, @commitlint/cli, remark-cli, secretlint
-├─ lefthook.yaml            ← extends dist/lefthook/recommended.yaml (shared between local and CI)
-└─ node_modules/
-    └─ @nozomiishii/config/dist/zizmor/zizmor.yaml  ← default zizmor config (public baseline)
+└─ node_modules/@nozomiishii/config/dist/
+    ├─ lefthook/hooks/pre-commit/*.yaml  ← shared hook definitions used locally and in CI
+    └─ zizmor/zizmor.yaml                ← default zizmor config (public baseline)
 ```
 
 - `jdx/mise-action` installs only the 7 tools needed from the caller's `mise.toml` via `install_args: node pnpm lefthook gh shellcheck zizmor github:kjanat/actionlint`.
@@ -88,13 +89,13 @@ GITHUB_WORKSPACE/ (caller repository)
   - Enable `cache` only when `runner.environment == 'github-hosted'`. Self-hosted runners already persist `~/.local/share/mise`, and saving large GitHub Caches on them can hang.
 - Root dependencies install via `pnpm install --frozen-lockfile --ignore-scripts --filter .`.
   - Installs only root dependencies even in monorepos and blocks lifecycle scripts. Only `build-self: true` drops `--ignore-scripts` so `prepare` builds `@nozomiishii/config`.
-- The 5 file-based checks (`secretlint`, `remark`, `actionlint`, `shellcheck`, `zizmor`) run via `lefthook run pre-commit --all-files --no-auto-install --no-stage-fixed --no-tty --tag <tool>`.
+- The 5 file-based checks (`secretlint`, `remark`, `actionlint`, `shellcheck`, `zizmor`) run `lefthook run pre-commit --all-files --no-auto-install --no-stage-fixed --no-tty` with `LEFTHOOK_CONFIG` pointing at each fragment file.
   - `--all-files` substitutes `{staged_files}` with all Git-tracked files while preserving `file_types: [not symlink]` and `exclude` rules identically to local runs.
-  - Using `--tag` instead of `--job` exits 0 cleanly when zero files match (for example, repos without `.github/**/*.sh`) and avoids triggering repo-specific `pre-commit` jobs.
-  - Because `--tag` also exits 0 when zero jobs define that tag, a preceding `Verify lefthook config` step inspects `lefthook dump --format json` and fails if any required tag (`secretlint`, `actionlint`, `shellcheck`, `zizmor`, plus `remark` when `inputs.remark` is `true`) is missing.
+  - Pointing `LEFTHOOK_CONFIG` at each fragment directly avoids triggering repo-specific `lefthook.yaml` jobs and exits 0 cleanly when zero files match (for example, repos without `.github/**/*.sh`).
   - `secretlint` runs with `--no-glob --no-gitignore` so force-tracked gitignored files are still scanned while untracked `node_modules/` stays excluded from `{all_files}`.
 - All checks run concurrently in a `- parallel:` block.
-  - If any setup step (`Setup caller tools`, `Install root dependencies`, `Verify lefthook config`, `Detect workflow changes`) fails, GitHub Actions skips the entire `parallel:` block; if one check fails inside the block, sibling checks still finish so all failures surface in one run.
+  - If `Setup caller tools` or `Install root dependencies` fails, GitHub Actions skips the entire `parallel:` block; if one check fails inside the block, sibling checks still finish so all failures surface in one run.
+  - Running `actionlint`, `shellcheck`, and `zizmor` on every run ensures Renovate PRs updating only `mise.toml` immediately catch new rule findings.
   - `GH_TOKEN` is passed only to `Run zizmor` and `Validate PR title`, keeping it isolated from `secretlint` and `remark`.
 
 ## PR Title Validation
@@ -106,7 +107,7 @@ GITHUB_WORKSPACE/ (caller repository)
 
 ## Markdown Linting
 
-- Runs the `lefthook` `remark` hook (`--all-files --tag remark`) across all Git-tracked non-symlink `.md` files.
+- Runs the `lefthook` `remark.yaml` fragment (`LEFTHOOK_CONFIG` + `--all-files`) across all Git-tracked non-symlink `.md` files.
   - Scanning the full repository rather than PR diffs ensures Renovate config update PRs surface existing violations.
 - Because root dependencies are installed, root `.remarkrc.js`, subdirectory `.remarkrc.js`, and `.remarkignore` behave identically to local runs.
 

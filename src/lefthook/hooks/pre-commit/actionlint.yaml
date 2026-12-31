@@ -1,10 +1,6 @@
 pre-commit:
   jobs:
     - name: actionlint
-      tags:
-        - recommended
-        - actionlint
       glob:
         - ".github/workflows/*.yaml"
-        - ".github/workflows/*.yml"
       run: actionlint -color

@@ -1,9 +1,6 @@
 pre-commit:
   jobs:
     - name: remark
-      tags:
-        - recommended
-        - remark
       glob:
         - "*.md"
         - "**/*.md"

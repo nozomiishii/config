@@ -1,9 +1,6 @@
 pre-commit:
   jobs:
     - name: shellcheck
-      tags:
-        - recommended
-        - shellcheck
       glob:
         - ".github/*.sh"
         - ".github/**/*.sh"

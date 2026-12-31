@@ -35,14 +35,16 @@ defaults:
 
 jobs:
   # 全チェックを 1 job 内の parallel ステップとして実行する Preset workflow。
-  # コマンド定義と除外設定は Lefthook 側へ一本化し、CI からも同じフックを --all-files --tag で呼ぶ。
+  # コマンド定義と除外設定は Lefthook フラグメントへ一本化し、CI からも LEFTHOOK_CONFIG で同じファイルを呼ぶ。
   required:
     runs-on: ${{ inputs.runs-on }}
     timeout-minutes: 10
     permissions:
       contents: read
-      pull-requests: write # write: format revert PR titles, read: fetch PR titles / list PR files (dorny/paths-filter)
+      pull-requests: write # write: format revert PR titles, read: fetch PR titles
       actions: read # required by zizmor persona audits
+    env:
+      LEFTHOOK_HOOKS_DIR: ${{ inputs.build-self && 'dist/lefthook/hooks/pre-commit' || 'node_modules/@nozomiishii/config/dist/lefthook/hooks/pre-commit' }}
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -71,40 +73,11 @@ jobs:
             pnpm install --frozen-lockfile --ignore-scripts --filter .
           fi
 
-      # --tag に一致する job が 0 件でも lefthook は終了コード 0 を返すため、必須タグの存在を事前に検証する
-      - name: Verify lefthook config
-        env:
-          CHECK_REMARK: ${{ inputs.remark }}
-        run: |
-          set -euo pipefail
-          lefthook dump --format json | node -e '
-            const fs = require("node:fs");
-            const cfg = JSON.parse(fs.readFileSync(0, "utf8"));
-            const jobs = cfg["pre-commit"]?.jobs ?? [];
-            const tags = new Set(jobs.flatMap((job) => job.tags ?? []));
-            const required = ["secretlint", "actionlint", "shellcheck", "zizmor"];
-            if (process.env.CHECK_REMARK === "true") required.push("remark");
-            const missing = required.filter((tag) => !tags.has(tag));
-            if (missing.length > 0) {
-              console.error("Missing required lefthook pre-commit tags: " + missing.join(", "));
-              process.exit(1);
-            }
-          '
-
-      - name: Detect workflow changes
-        id: changes
-        if: ${{ github.event_name == 'pull_request' }}
-        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
-        with:
-          filters: |
-            src:
-              - '.github/**/*.yaml'
-              - '.github/**/*.yml'
-              - '.github/**/*.sh'
-
       - parallel:
           - name: Run secretlint
-            run: lefthook run pre-commit --all-files --no-auto-install --no-stage-fixed --no-tty --tag secretlint
+            env:
+              LEFTHOOK_CONFIG: ${{ env.LEFTHOOK_HOOKS_DIR }}/secretlint.yaml
+            run: lefthook run pre-commit --all-files --no-auto-install --no-stage-fixed --no-tty
 
           - name: Validate PR title
             if: ${{ github.event_name == 'pull_request' }}
@@ -129,18 +102,22 @@ jobs:
 
           - name: Run remark
             if: ${{ inputs.remark }}
-            run: lefthook run pre-commit --all-files --no-auto-install --no-stage-fixed --no-tty --tag remark
+            env:
+              LEFTHOOK_CONFIG: ${{ env.LEFTHOOK_HOOKS_DIR }}/remark.yaml
+            run: lefthook run pre-commit --all-files --no-auto-install --no-stage-fixed --no-tty
 
           - name: Run actionlint
-            if: ${{ steps.changes.outputs.src == 'true' }}
-            run: lefthook run pre-commit --all-files --no-auto-install --no-stage-fixed --no-tty --tag actionlint
+            env:
+              LEFTHOOK_CONFIG: ${{ env.LEFTHOOK_HOOKS_DIR }}/actionlint.yaml
+            run: lefthook run pre-commit --all-files --no-auto-install --no-stage-fixed --no-tty
 
           - name: Run shellcheck
-            if: ${{ steps.changes.outputs.src == 'true' }}
-            run: lefthook run pre-commit --all-files --no-auto-install --no-stage-fixed --no-tty --tag shellcheck
+            env:
+              LEFTHOOK_CONFIG: ${{ env.LEFTHOOK_HOOKS_DIR }}/shellcheck.yaml
+            run: lefthook run pre-commit --all-files --no-auto-install --no-stage-fixed --no-tty
 
           - name: Run zizmor
-            if: ${{ steps.changes.outputs.src == 'true' }}
             env:
               GH_TOKEN: ${{ github.token }}
-            run: lefthook run pre-commit --all-files --no-auto-install --no-stage-fixed --no-tty --tag zizmor
+              LEFTHOOK_CONFIG: ${{ env.LEFTHOOK_HOOKS_DIR }}/zizmor.yaml
+            run: lefthook run pre-commit --all-files --no-auto-install --no-stage-fixed --no-tty
