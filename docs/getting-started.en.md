@@ -20,7 +20,7 @@ Install `@nozomiishii/config` together with the peer dependencies for the tools 
 | --- | --- | --- |
 | [commitlint](/en/docs/tools/commitlint) | `@commitlint/cli` | Commit message checks |
 | [ESLint](/en/docs/tools/eslint) | `eslint`, `typescript` | JS / TS source code |
-| [lefthook](/en/docs/tools/lefthook) | `lefthook` (`mise.toml`) | Automatic Git hooks (`dist/lefthook/recommended*.yaml` also requires `@commitlint/cli`, `remark-cli`, `secretlint`, and `shellcheck`, `zizmor`, `"github:kjanat/actionlint"` in `mise.toml`) |
+| [lefthook](/en/docs/tools/lefthook) | `lefthook` (`mise.toml`) | Automatic Git hooks (`dist/lefthook/recommended.yaml` also requires `@commitlint/cli`, `remark-cli`, `secretlint`, and `shellcheck`, `zizmor`, `"github:kjanat/actionlint"` in `mise.toml`) |
 | [oxfmt](/en/docs/tools/oxfmt) | `oxfmt` | Formatting code and configs |
 | [remark](/en/docs/tools/remark) | `remark-cli` | Markdown linting |
 | secretlint | `secretlint` | Secret scanning (zero-config recommended rules) |

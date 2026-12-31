@@ -13,15 +13,14 @@ aliases:
 
 ```text
 dist/lefthook/
-├── recommended.yaml            ← public リポジトリ向け（hooks/ の標準一式を読込）
-├── recommended-private.yaml    ← private リポジトリ向け（zizmor に private.yaml を使用）
+├── recommended.yaml            ← hooks/ の全フラグメントを読込
 └── hooks/
     └── <hook>/<name>.yaml      ← 個別フラグメント（一覧は下の表）
 ```
 
 ## 基本設定
 
-リポジトリルートに `lefthook.yaml` を置きます（`hooks/pre-commit/yaml.yaml` は `.yml` を止めるため拡張子は `.yaml` にします）。public リポジトリは `recommended.yaml`、self-hosted runner を使う private リポジトリは `recommended-private.yaml` を参照し、下の表で必要な CLI を導入します。`format` / `lint` ジョブは `oxfmt` / `eslint` を入れた場合だけ書きます。
+リポジトリルートに `lefthook.yaml` を置きます（`hooks/pre-commit/yaml.yaml` は `.yml` を止めるため拡張子は `.yaml` にします）。`recommended.yaml` を使う場合は、下の表で必要な CLI が記載されているものをあわせて導入します。`format` / `lint` ジョブは `oxfmt` / `eslint` を入れた場合だけ書きます。self-hosted runner を使う private リポジトリでは、リポジトリ側の `.github/zizmor.yaml` で `self-hosted-runner` を上書きします（[recommended: zizmor の構成](/ja/docs/workflows/recommended#zizmor-の構成)）。
 
 ```yaml
 # lefthook.yaml（全部まとめて使う場合）
@@ -60,8 +59,9 @@ extends:
 | `hooks/pre-commit/secretlint.yaml` | `pre-commit` | `secretlint` | ステージ済みファイルの秘密情報をスキャン |
 | `hooks/pre-commit/shellcheck.yaml` | `pre-commit` | `shellcheck`（`mise.toml`） | `.github/**/*.sh` 変更時にシェルスクリプトを検査 |
 | `hooks/pre-commit/yaml.yaml` | `pre-commit` | なし | `.yml` 追加を止め `.yaml` 統一 |
-| `hooks/pre-commit/zizmor.yaml` | `pre-commit` | `zizmor`（`mise.toml`） | `.github/` 変更時に公開リポジトリ向け設定で監査 |
-| `hooks/pre-commit/zizmor-private.yaml` | `pre-commit` | `zizmor`（`mise.toml`） | `.github/` 変更時に非公開リポジトリ向け設定（`self-hosted-runner` 許可）で監査 |
+| `hooks/pre-commit/zizmor.yaml` | `pre-commit` | `zizmor`（`mise.toml`） | `.github/` 変更時に監査（`.github/zizmor.yaml` が無ければ `dist/zizmor/zizmor.yaml` を使用） |
+
+`recommended` タグが付いた `pre-commit` フラグメント（`actionlint`・`remark`・`secretlint`・`shellcheck`・`zizmor`）は、CI の [recommended.yaml](/ja/docs/workflows/recommended) からも `lefthook run pre-commit --all-files --tag <ツール名>` でそのまま実行されます。ローカルで全ファイル一括検査したい場合は `lefthook run pre-commit --all-files --tag recommended` で同じチェックを走らせられます。
 
 ## 設定を書くときの注意点
 
@@ -82,7 +82,7 @@ extends:
   - node_modules/@nozomiishii/config/dist/lefthook/hooks/commit-msg/commitlint.yaml
 ```
 
-### `recommended.yaml` / `recommended-private.yaml` と個別フラグメントを混ぜない
+### `recommended.yaml` と個別フラグメントを混ぜない
 
 二重読み込みで `possible recursion in extends` になります。どちらか一方にします。
 

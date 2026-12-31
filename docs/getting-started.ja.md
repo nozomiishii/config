@@ -24,7 +24,7 @@ AI に導入を任せる場合はトップの [概要](/ja/docs) にあるプロ
 | --- | --- | --- |
 | [commitlint](/ja/docs/tools/commitlint) | `@commitlint/cli` | コミットメッセージ検査 |
 | [ESLint](/ja/docs/tools/eslint) | `eslint`・`typescript` | JS / TS のコードがある |
-| [lefthook](/ja/docs/tools/lefthook) | `lefthook`（`mise.toml`） | Git hook の自動実行（`dist/lefthook/recommended*.yaml` 利用時は `@commitlint/cli`・`remark-cli`・`secretlint` と `mise.toml` の `shellcheck`・`zizmor`・`"github:kjanat/actionlint"` も導入） |
+| [lefthook](/ja/docs/tools/lefthook) | `lefthook`（`mise.toml`） | Git hook の自動実行（`dist/lefthook/recommended.yaml` 利用時は `@commitlint/cli`・`remark-cli`・`secretlint` と `mise.toml` の `shellcheck`・`zizmor`・`"github:kjanat/actionlint"` も導入） |
 | [oxfmt](/ja/docs/tools/oxfmt) | `oxfmt` | コード・設定の整形 |
 | [remark](/ja/docs/tools/remark) | `remark-cli` | Markdown の書式検査 |
 | secretlint | `secretlint` | 秘密情報のスキャン（設定ファイル不要で推奨ルールを実行） |

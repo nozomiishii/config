@@ -51,7 +51,7 @@ reusable workflow の check 名は `<caller-job-name> / <reusable-inner-job-name
 | --- | --- | --- | --- |
 | 単一ツール | `pull-request.yaml` | 役割を表す動詞（`validate` / `lint` / `scan` / `build` など） | `pull-request / validate` |
 | Aggregator pattern | `github-actions.yaml` | ツール名（`actionlint` / `zizmor` など）と集約用の `required` | `github-actions / actionlint`、`github-actions / required` |
-| Preset | `recommended.yaml` | `required` 1 つだけ（ツールは job 内の step で直列実行） | `recommended / required` |
+| Preset | `recommended.yaml` | `required` 1 つだけ（ツールは job 内の `parallel:` step で実行） | `recommended / required` |
 
 - `recommended.yaml` を呼ぶ caller 側の job 名は `recommended` にします。Dogfood 層（`_<name>.yaml`）でも同じ規則を守ります。
 
@@ -59,8 +59,7 @@ reusable workflow の check 名は `<caller-job-name> / <reusable-inner-job-name
 
 1 job 内で全チェックを安定して完走させるため、次の原則で組みます。
 
-- 各チェック step には `if: ${{ !cancelled() }}` を付け、前段の失敗で後段のチェックが skip されないようにします。
-  - `always()` はキャンセル時にも動いてしまうため使いません。
+- 独立したチェック step は `- parallel:` ブロックで並列実行し、1 つの失敗で他の並列チェックが skip されないようにします（直列の step で継続が必要な場合のみ `if: ${{ !cancelled() }}` を使い、キャンセル時にも動く `always()` は使いません）。
 - paths-filter などの条件実行は step の `if` で制御します。
   - job 自体は常に完走するため、required check が pending で固まる問題は起きません。
 - どのツールが落ちたかは job 内の step 名で識別します。

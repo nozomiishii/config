@@ -34,7 +34,8 @@ defaults:
     shell: bash
 
 jobs:
-  # 全チェックを 1 job の step として直列実行する Preset workflow。
+  # 全チェックを 1 job 内の parallel ステップとして実行する Preset workflow。
+  # コマンド定義と除外設定は Lefthook 側へ一本化し、CI からも同じフックを --all-files --tag で呼ぶ。
   required:
     runs-on: ${{ inputs.runs-on }}
     timeout-minutes: 10
@@ -49,24 +50,16 @@ jobs:
           persist-credentials: false
 
       - name: Setup caller tools
-        id: caller-mise
-        if: ${{ !cancelled() }}
         uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
         with:
           # self-hosted はマシンの ~/.local/share/mise が永続キャッシュとして機能するため、
           # 数百 MB の GitHub cache 保存がハング・job timeout の原因になる。GitHub-hosted のみ有効化する。
           cache: ${{ runner.environment == 'github-hosted' }}
-          cache_key_prefix: mise-recommended-tools-v1
+          cache_key_prefix: mise-recommended-tools-v2
           add_shims_to_path: false
-          install_args: node pnpm gh shellcheck zizmor github:kjanat/actionlint
-
-      # ----------------------------------------------------------------
-      # install root dependencies
-      # ----------------------------------------------------------------
+          install_args: node pnpm lefthook gh shellcheck zizmor github:kjanat/actionlint
 
       - name: Install root dependencies
-        id: install-deps
-        if: ${{ !cancelled() && steps.caller-mise.outcome == 'success' }}
         env:
           BUILD_SELF: ${{ inputs.build-self }}
         run: |
@@ -78,86 +71,29 @@ jobs:
             pnpm install --frozen-lockfile --ignore-scripts --filter .
           fi
 
-      # ----------------------------------------------------------------
-      # secret-scan (git ls-files で Git 管理下のソースのみをスキャンし node_modules を除外)
-      # ----------------------------------------------------------------
-
-      - name: Run secretlint
-        if: ${{ !cancelled() && steps.caller-mise.outcome == 'success' && steps.install-deps.outcome == 'success' }}
-        run: |
-          set -euo pipefail
-          files=()
-          while IFS= read -r -d '' file; do
-            base="${file##*/}"
-            case "${base}" in
-              .secretlintignore|.secretlintrc|.secretlintrc.*) continue ;;
-            esac
-            if [[ -f "${file}" && ! -L "${file}" ]]; then
-              files+=("${file}")
-            fi
-          done < <(git ls-files -z)
-          if (( ${#files[@]} == 0 )); then
-            exit 0
-          fi
-          printf '%s\0' "${files[@]}" | xargs -0 pnpm exec secretlint --no-glob --no-gitignore --
-
-      # ----------------------------------------------------------------
-      # pull-request
-      # ----------------------------------------------------------------
-
-      - name: Format revert PR title
-        if: ${{ !cancelled() && steps.caller-mise.outcome == 'success' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.event.pull_request.title, 'Revert "') }}
+      # --tag に一致する job が 0 件でも lefthook は終了コード 0 を返すため、必須タグの存在を事前に検証する
+      - name: Verify lefthook config
         env:
-          GH_TOKEN: ${{ github.token }}
-          PR_TITLE: ${{ github.event.pull_request.title }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          REPO: ${{ github.repository }}
+          CHECK_REMARK: ${{ inputs.remark }}
         run: |
           set -euo pipefail
-          # GitHub の Revert ボタンが生成する `Revert "..."` を conventional commits 形式へ変換する。
-          # GitHub 側にテンプレート変更機能はない: https://github.com/orgs/community/discussions/121757
-          new_title="revert: ${PR_TITLE#Revert }"
-          gh pr edit "${PR_NUMBER}" --title "${new_title}" --repo "${REPO}"
-
-      - name: Validate PR title
-        if: ${{ !cancelled() && steps.caller-mise.outcome == 'success' && steps.install-deps.outcome == 'success' && github.event_name == 'pull_request' }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          REPO: ${{ github.repository }}
-        run: |
-          set -euo pipefail
-          pr_title=$(gh pr view "${PR_NUMBER}" --repo "${REPO}" --json title --jq .title)
-          printf '%s' "${pr_title}" | env -u GH_TOKEN pnpm exec commitlint \
-            --help-url https://github.com/nozomiishii/config \
-            --verbose
-
-      # ----------------------------------------------------------------
-      # markdown
-      # ----------------------------------------------------------------
-
-      - name: Run remark
-        if: ${{ !cancelled() && steps.caller-mise.outcome == 'success' && steps.install-deps.outcome == 'success' && inputs.remark }}
-        run: |
-          set -euo pipefail
-          files=()
-          while IFS= read -r -d '' file; do
-            if [[ -f "${file}" && ! -L "${file}" ]]; then
-              files+=("${file}")
-            fi
-          done < <(git ls-files -z '*.md')
-          if (( ${#files[@]} == 0 )); then
-            exit 0
-          fi
-          printf '%s\0' "${files[@]}" | xargs -0 pnpm exec remark --silently-ignore --no-stdout --quiet --
-
-      # ----------------------------------------------------------------
-      # github-actions
-      # ----------------------------------------------------------------
+          lefthook dump --format json | node -e '
+            const fs = require("node:fs");
+            const cfg = JSON.parse(fs.readFileSync(0, "utf8"));
+            const jobs = cfg["pre-commit"]?.jobs ?? [];
+            const tags = new Set(jobs.flatMap((job) => job.tags ?? []));
+            const required = ["secretlint", "actionlint", "shellcheck", "zizmor"];
+            if (process.env.CHECK_REMARK === "true") required.push("remark");
+            const missing = required.filter((tag) => !tags.has(tag));
+            if (missing.length > 0) {
+              console.error("Missing required lefthook pre-commit tags: " + missing.join(", "));
+              process.exit(1);
+            }
+          '
 
       - name: Detect workflow changes
         id: changes
-        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        if: ${{ github.event_name == 'pull_request' }}
         uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         with:
           filters: |
@@ -166,46 +102,45 @@ jobs:
               - '.github/**/*.yml'
               - '.github/**/*.sh'
 
-      - name: Run actionlint
-        if: ${{ !cancelled() && steps.caller-mise.outcome == 'success' && steps.changes.outputs.src == 'true' }}
-        run: actionlint -color
+      - parallel:
+          - name: Run secretlint
+            run: lefthook run pre-commit --all-files --no-auto-install --no-stage-fixed --no-tty --tag secretlint
 
-      - name: Run shellcheck
-        if: ${{ !cancelled() && steps.caller-mise.outcome == 'success' && steps.changes.outputs.src == 'true' }}
-        run: |
-          set -euo pipefail
-          files=()
-          while IFS= read -r -d '' file; do
-            if [[ -f "${file}" && ! -L "${file}" ]]; then
-              files+=("${file}")
-            fi
-          done < <(git ls-files -z '.github/*.sh' '.github/**/*.sh')
-          if (( ${#files[@]} == 0 )); then
-            exit 0
-          fi
-          shellcheck -- "${files[@]}"
+          - name: Validate PR title
+            if: ${{ github.event_name == 'pull_request' }}
+            env:
+              GH_TOKEN: ${{ github.token }}
+              IS_SAME_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+              PR_TITLE: ${{ github.event.pull_request.title }}
+              PR_NUMBER: ${{ github.event.pull_request.number }}
+              REPO: ${{ github.repository }}
+            run: |
+              set -euo pipefail
+              # GitHub の Revert ボタンが生成する `Revert "..."` を conventional commits 形式へ変換する。
+              # GitHub 側にテンプレート変更機能はない: https://github.com/orgs/community/discussions/121757
+              if [[ "${IS_SAME_REPO}" == "true" && "${PR_TITLE}" == 'Revert "'* ]]; then
+                new_title="revert: ${PR_TITLE#Revert }"
+                gh pr edit "${PR_NUMBER}" --title "${new_title}" --repo "${REPO}"
+              fi
+              pr_title=$(gh pr view "${PR_NUMBER}" --repo "${REPO}" --json title --jq .title)
+              printf '%s' "${pr_title}" | env -u GH_TOKEN pnpm exec commitlint \
+                --help-url https://github.com/nozomiishii/config \
+                --verbose
 
-      - name: Run zizmor
-        if: ${{ !cancelled() && steps.caller-mise.outcome == 'success' && steps.install-deps.outcome == 'success' && steps.changes.outputs.src == 'true' }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO_PRIVATE: ${{ github.event.repository.private }}
-        run: |
-          set -euo pipefail
-          config_path=".github/zizmor.yaml"
-          if [[ ! -f "${config_path}" ]]; then
-            if [[ "${REPO_PRIVATE:-false}" == "true" ]]; then
-              config_name="private.yaml"
-            else
-              config_name="public.yaml"
-            fi
-            if [[ -f "node_modules/@nozomiishii/config/dist/zizmor/${config_name}" ]]; then
-              config_path="node_modules/@nozomiishii/config/dist/zizmor/${config_name}"
-            elif [[ -f "dist/zizmor/${config_name}" ]]; then
-              config_path="dist/zizmor/${config_name}"
-            else
-              echo "zizmor config not found: install @nozomiishii/config or add .github/zizmor.yaml" >&2
-              exit 1
-            fi
-          fi
-          zizmor --persona auditor --config "${config_path}" .
+          - name: Run remark
+            if: ${{ inputs.remark }}
+            run: lefthook run pre-commit --all-files --no-auto-install --no-stage-fixed --no-tty --tag remark
+
+          - name: Run actionlint
+            if: ${{ steps.changes.outputs.src == 'true' }}
+            run: lefthook run pre-commit --all-files --no-auto-install --no-stage-fixed --no-tty --tag actionlint
+
+          - name: Run shellcheck
+            if: ${{ steps.changes.outputs.src == 'true' }}
+            run: lefthook run pre-commit --all-files --no-auto-install --no-stage-fixed --no-tty --tag shellcheck
+
+          - name: Run zizmor
+            if: ${{ steps.changes.outputs.src == 'true' }}
+            env:
+              GH_TOKEN: ${{ github.token }}
+            run: lefthook run pre-commit --all-files --no-auto-install --no-stage-fixed --no-tty --tag zizmor

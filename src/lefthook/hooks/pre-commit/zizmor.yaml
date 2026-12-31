@@ -1,6 +1,9 @@
 pre-commit:
   jobs:
     - name: zizmor
+      tags:
+        - recommended
+        - zizmor
       glob:
         - ".github/*.yaml"
         - ".github/*.yml"
@@ -9,16 +12,14 @@ pre-commit:
         - ".github/**/*.yml"
         - ".github/**/*.sh"
       run: |
-        bash -euo pipefail -c '
-          if [[ -f ".github/zizmor.yaml" ]]; then
-            config_path=".github/zizmor.yaml"
-          elif [[ -f "node_modules/@nozomiishii/config/dist/zizmor/public.yaml" ]]; then
-            config_path="node_modules/@nozomiishii/config/dist/zizmor/public.yaml"
-          elif [[ -f "src/zizmor/public.yaml" ]]; then
-            config_path="src/zizmor/public.yaml"
-          else
-            echo "zizmor config not found: install @nozomiishii/config or add .github/zizmor.yaml" >&2
-            exit 1
-          fi
-          zizmor --persona auditor --config "${config_path}" .
-        '
+        if [ -f .github/zizmor.yaml ]; then
+          config=.github/zizmor.yaml
+        elif [ -f node_modules/@nozomiishii/config/dist/zizmor/zizmor.yaml ]; then
+          config=node_modules/@nozomiishii/config/dist/zizmor/zizmor.yaml
+        elif [ -f src/zizmor/zizmor.yaml ]; then
+          config=src/zizmor/zizmor.yaml
+        else
+          echo "zizmor config not found: install @nozomiishii/config or add .github/zizmor.yaml" >&2
+          exit 1
+        fi
+        zizmor --persona auditor --config "$config" .

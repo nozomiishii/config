@@ -1,7 +1,12 @@
 pre-commit:
   jobs:
     - name: remark
+      tags:
+        - recommended
+        - remark
       glob:
         - "*.md"
         - "**/*.md"
+      file_types:
+        - not symlink
       run: node_modules/.bin/remark --silently-ignore --no-stdout --quiet -- {staged_files}
