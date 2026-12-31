@@ -57,7 +57,7 @@ Keep every check inside a single job running reliably:
   - Never use `always()`, which also runs on cancelled jobs.
 - Gate conditional checks (such as `paths-filter`) at the step `if` level so the job always completes and required checks never hang as pending.
 - Identify which tool failed from the step name inside the job.
-- Pin tool configs and versions via flags or environment variables rather than auto-discovery or `latest`.
+- Pin tool versions in the caller's `mise.toml` and `package.json` instead of relying on `latest`, and pass config paths explicitly so local and CI runs behave identically.
 - Add new checks as steps in the Preset first; split out a single-tool workflow only when standalone usage is needed.
 
 ## Aggregator Pattern Principles

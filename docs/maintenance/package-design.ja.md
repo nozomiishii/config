@@ -17,12 +17,12 @@ aliases:
 リポジトリ全体
 ├─ src/                          ← 配布する設定の元ファイル
 │   ├─ <JS/TS ビルド対象>/       ← tsdown (entry) → JS と .d.ts にビルド（ESLint・Storybook 等）
-│   └─ <静的設定ファイル>/       ← tsdown (copy)  → YAML / JSON をそのままコピー（lefthook・TSConfig 等）
+│   └─ <静的設定ファイル>/       ← tsdown (copy)  → YAML / JSON をそのままコピー（lefthook・TSConfig・zizmor 等）
 ├─ dist/                         ← npm 公開対象
 ├─ skills/                       ← npm 公開対象（AI 導入スキル）
 ├─ docs/                         ← ドキュメント本体（npm 対象外）
 ├─ apps/docs/                    ← ドキュメントサイト（Fumadocs + TanStack Start、npm 対象外）
-├─ .github/                      ← reusable workflow・Composite Actions・補助スクリプト（npm 対象外）
+├─ .github/                      ← reusable workflow・Composite Actions（npm 対象外）
 └─ ルートの設定ファイル           ← このリポジトリ専用（npm 対象外）
 ```
 
@@ -52,7 +52,7 @@ aliases:
 
 - ESLint プラグイン群・Storybook アドオン群は `dependencies` のため、一部のツールだけ使うリポジトリでも依存数は増える（pnpm ストア共有でローカル負荷は小さい）。
 - Storybook / Vitest 固有の依存解決や設定上の注意点は [Storybook・Vitest](/ja/docs/tools/storybook) にまとめている。
-- `dist/lefthook/` 配下はパス直指定されるため配置変更は破壊的変更になる。
+- `dist/lefthook/`・`dist/zizmor/` 配下はパス直指定されるため配置変更は破壊的変更になる。
 
 ## 見直しのタイミング
 

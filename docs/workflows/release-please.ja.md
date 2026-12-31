@@ -49,7 +49,7 @@ jobs:
 ### 呼び出し側の前提
 
 - `OP_SERVICE_ACCOUNT_TOKEN` シークレットを渡していること（`op://nozomiishii-ci/github/APP_ID`・`APP_PRIVATE_KEY` を取得）
-- `mise.toml` に `node` と `pnpm` を定義していること
+- `mise.toml` に `node`・`pnpm`・`gh` を定義していること
 - ルートの `package.json` に `remark-cli` と `@nozomiishii/config` または `remark-gfm` が入っていること
 
 ## `CHANGELOG.md` の後段 AST 整形
@@ -65,7 +65,7 @@ jobs:
 
 - `release-please` の [changelog.ts](https://github.com/googleapis/release-please/blob/main/src/updaters/changelog.ts#L22-L39) は `\n###? v?[0-9[]` のバージョン見出し位置を探して上に追記するため、既存の箇条書き記号や太字を書き換えても次回のリリース生成に影響しません。
 - Release PR が開かれなかった実行では `prs` 出力が空になり、checkout・mise・整形ステップはすべてスキップされます。
-- Release PR ブランチを取得した後、ルートの依存だけを `env -u GH_TOKEN pnpm install --frozen-lockfile --ignore-scripts --filter .` で導入し、`remark-gfm` と `.github/scripts/unwrap-strong.js` を使って全 `CHANGELOG.md`（モノレポ配下を含む）を整形します。
+- Release PR ブランチを取得した後、ルートの依存だけを `env -u GH_TOKEN pnpm install --frozen-lockfile --ignore-scripts --filter .` で導入し、Composite Action（`.github/actions/format-changelog/`）内の `remark-gfm` 解決と `unwrap-strong.js` を使って全 `CHANGELOG.md`（モノレポ配下を含む）を整形します。
 - `node` / `pnpm` 実行時は `env -u GH_TOKEN` と `--ignore-scripts` を付け、GitHub App トークン漏洩と lifecycle script 実行を防ぎます。
 - 整形差分が出たときだけ `chore: format CHANGELOG.md` を `--no-verify` でコミットして push します。
 

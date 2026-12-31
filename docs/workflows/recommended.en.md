@@ -12,7 +12,7 @@ tags:
   - renovate
 ---
 
-[`recommended.yaml`](https://github.com/nozomiishii/config/blob/main/.github/workflows/recommended.yaml) is a Preset workflow that runs shared repository checks sequentially in a single `recommended / required` job. PR title validation and Markdown linting run the caller's own `package.json` CLIs and config files so local and CI behavior match.
+[`recommended.yaml`](https://github.com/nozomiishii/config/blob/main/.github/workflows/recommended.yaml) is a Preset workflow that runs shared repository checks sequentially in a single `recommended / required` job. Every check runs the CLIs and config files declared in the caller's `mise.toml` and `package.json` so local and CI behavior match.
 
 ## Caller Example
 
@@ -45,8 +45,8 @@ jobs:
 
 ### Caller Prerequisites
 
-- `mise.toml` defines `node` and `pnpm`
-- Root `package.json` includes `@nozomiishii/config` and `@commitlint/cli`
+- `mise.toml` defines `node`, `pnpm`, `gh`, `shellcheck`, `zizmor`, and `"github:kjanat/actionlint"`
+- Root `package.json` includes `@nozomiishii/config`, `@commitlint/cli`, and `secretlint`
   - Also requires `remark-cli` when `remark` is `true` (default)
 - Root contains `commitlint.config.ts`
   - Also requires `.remarkrc.js` when `remark` is `true` (default)
@@ -63,37 +63,32 @@ jobs:
 
 | Check | Trigger | Tool / Config |
 | --- | --- | --- |
-| Secret scan | Always (before `pnpm install`) | `@secretlint/quick-start` |
+| Secret scan | Always | Caller `secretlint` (scans Git-tracked files via `git ls-files`) |
 | PR title validation | `pull_request` | Revert title normalization (same-repo PRs only) + caller `@commitlint/cli` and `commitlint.config.ts` |
 | Markdown lint | Default always (`inputs.remark`) | Caller `remark-cli` and `.remarkrc.js` |
-| Workflow syntax check | `pull_request` touching `.github/**/*.{yaml,yml,sh}` | `kjanat/actionlint` and `shellcheck` |
-| Workflow audit | `pull_request` touching `.github/**/*.{yaml,yml,sh}` | `zizmor --persona auditor` |
+| Workflow syntax check | `pull_request` touching `.github/**/*.{yaml,yml,sh}` | Caller `kjanat/actionlint` and `shellcheck` |
+| Workflow audit | `pull_request` touching `.github/**/*.{yaml,yml,sh}` | Caller `zizmor --persona auditor` and `dist/zizmor/` configs from `@nozomiishii/config` |
 
 ## Execution Architecture
 
-Workflow helper scripts and pinned tools live outside `$GITHUB_WORKSPACE` (under `$RUNNER_TEMP`) so they never mix with caller repository files.
+All tools install in a single stage from the caller's `mise.toml` and `package.json`, with no tarball asset fetching or temporary tool configs.
 
 ```text
-RUNNER_TEMP/
-├─ mise-workflow/mise.toml  ← installs uv, gh, shellcheck, kjanat/actionlint in isolation
-├─ workflows/.github/       ← scripts/*.sh and zizmor*.yaml extracted from job.workflow_sha
-└─ (pnpm dlx cwd)           ← resolves secretlint without touching caller package.json
-
-GITHUB_WORKSPACE/           ← caller repository
-└─ node_modules/            ← installed after secretlint via pnpm install --filter .
+GITHUB_WORKSPACE/ (caller repository)
+├─ mise.toml                ← installs node, pnpm, gh, shellcheck, zizmor, kjanat/actionlint in one pass
+├─ package.json             ← installs @nozomiishii/config, @commitlint/cli, remark-cli, secretlint
+└─ node_modules/
+    └─ @nozomiishii/config/dist/zizmor/  ← default public / private zizmor configs
 ```
 
-- Tools are set up in two `mise` stages:
-  - First, install only `node` and `pnpm` from the caller's `mise.toml` (`install_args: node pnpm`).
-  - Second, write workflow-pinned tools (`uv`, `gh`, `shellcheck`, `github:kjanat/actionlint`) to `${RUNNER_TEMP}/mise-workflow/mise.toml` and install with `working_directory`. `jdx/mise-action`'s `mise_toml` input ignores `working_directory` and overwrites `cwd/mise.toml`, so writing the file in a preceding step avoids touching the caller's `mise.toml`.
+- `jdx/mise-action` installs only the 6 tools needed from the caller's `mise.toml` via `install_args: node pnpm gh shellcheck zizmor github:kjanat/actionlint`.
+  - Repo-specific tools such as `xcodegen` or `tofu` are skipped.
   - Enable `cache` only when `runner.environment == 'github-hosted'`. Self-hosted runners already persist `~/.local/share/mise`, and saving large GitHub Caches on them can hang.
-- `.github/scripts/*.sh` and `.github/zizmor*.yaml` are fetched as a tarball from `job.workflow_repository` at `job.workflow_sha` into `${RUNNER_TEMP}/workflows`.
-  - `actions/checkout` only checks out inside `$GITHUB_WORKSPACE`, which would pollute `secretlint` and `zizmor` scans.
-- `secretlint` runs before `pnpm install` so `node_modules/` is never scanned.
-  - Binary resolution runs in `${RUNNER_TEMP}` with `PNPM_CONFIG_IGNORE_SCRIPTS=true` to avoid colliding with caller `devEngines` or `packageManager`.
 - Root dependencies install via `pnpm install --frozen-lockfile --ignore-scripts --filter .`.
   - Installs only root dependencies even in monorepos and blocks lifecycle scripts. Only `build-self: true` drops `--ignore-scripts` so `prepare` builds `@nozomiishii/config`.
-- Tool versions are pinned in `recommended.yaml` `env:` with Renovate annotations and passed to scripts.
+- `secretlint` collects Git-tracked non-symlink files via `git ls-files -z` and runs `pnpm exec secretlint --no-glob --no-gitignore`.
+  - Scanning only tracked files excludes `node_modules/` even after `pnpm install`.
+  - Starting in `secretlint` v14, the recommended rules ship built into the package with zero config required.
 
 ## PR Title Validation
 
@@ -140,7 +135,7 @@ GITHUB_WORKSPACE/           ← caller repository
 
 ### When to Revisit
 
-- If upstream merges and releases the fixes, decide whether to return via the [tracking issue](https://github.com/nozomiishii/workflows/issues/137).
+- If upstream merges and releases the fixes, decide whether to return via the [tracking issue](https://github.com/nozomiishii/config/issues/3277).
 - If signer workflow pinning is needed, switch to explicit `gh attestation verify --signer-workflow`.
 
 ## zizmor Setup
@@ -148,8 +143,8 @@ GITHUB_WORKSPACE/           ← caller repository
 - Runs with `--persona auditor` fixed; does not soften severity with `--min-severity` or `--no-exit-codes`, and avoids SARIF uploads whose PR comments tend to linger.
 - Config file lookup order:
   - Caller's `.github/zizmor.yaml`
-  - Otherwise, `${RUNNER_TEMP}/workflows/.github/zizmor-private.yaml` for private repositories (disables `self-hosted-runner`)
-  - Otherwise, `${RUNNER_TEMP}/workflows/.github/zizmor.yaml` for public repositories (keeps `self-hosted-runner` active)
+  - Otherwise, `node_modules/@nozomiishii/config/dist/zizmor/private.yaml` for private repositories (disables `self-hosted-runner`)
+  - Otherwise, `node_modules/@nozomiishii/config/dist/zizmor/public.yaml` for public repositories (keeps `self-hosted-runner` active; `nozomiishii/config` itself reads built `dist/zizmor/public.yaml`)
 - Approved suppressions go in `.github/zizmor.yaml` for ongoing exceptions or `# zizmor: ignore[<rule>]` for one-off lines, always with a one-line comment explaining why.
 
 ## Caller `concurrency.group`

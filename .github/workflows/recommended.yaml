@@ -21,8 +21,8 @@ on:
         default: true
       build-self:
         description: >-
-          Build this repository before running commitlint and remark (for
-          nozomiishii/config self-dogfooding only).
+          Build this repository before running checks (for nozomiishii/config
+          self-dogfooding only).
         type: boolean
         required: false
         default: false
@@ -48,7 +48,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Setup caller node and pnpm
+      - name: Setup caller tools
         id: caller-mise
         if: ${{ !cancelled() }}
         uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
@@ -56,80 +56,17 @@ jobs:
           # self-hosted はマシンの ~/.local/share/mise が永続キャッシュとして機能するため、
           # 数百 MB の GitHub cache 保存がハング・job timeout の原因になる。GitHub-hosted のみ有効化する。
           cache: ${{ runner.environment == 'github-hosted' }}
-          cache_key_prefix: mise-caller-node-pnpm-v1
+          cache_key_prefix: mise-recommended-tools-v1
           add_shims_to_path: false
-          install_args: node pnpm
-
-      # jdx/mise-action の mise_toml 入力は working_directory を無視して cwd/mise.toml を上書きするため、
-      # ワークフロー固定ツールは RUNNER_TEMP 配下へ書き出して working_directory で渡す
-      - name: Prepare workflow tools config
-        if: ${{ !cancelled() && steps.caller-mise.outcome == 'success' }}
-        env:
-          # renovate: datasource=github-releases depName=astral-sh/uv
-          UV_VERSION: "0.14.0"
-          # renovate: datasource=github-releases depName=cli/cli
-          GH_VERSION: "2.108.0"
-          # renovate: datasource=github-releases depName=koalaman/shellcheck
-          SHELLCHECK_VERSION: "0.12.0"
-          # renovate: datasource=github-releases depName=kjanat/actionlint
-          ACTIONLINT_VERSION: "1.17.1"
-        run: |
-          set -euo pipefail
-          mise_dir="${RUNNER_TEMP}/mise-workflow"
-          mkdir -p "${mise_dir}"
-          cat > "${mise_dir}/mise.toml" <<EOF
-          [tools]
-          uv = "${UV_VERSION}"
-          gh = "${GH_VERSION}"
-          shellcheck = "${SHELLCHECK_VERSION}"
-          "github:kjanat/actionlint" = "${ACTIONLINT_VERSION}"
-          EOF
-          mise trust "${mise_dir}/mise.toml"
-
-      - name: Setup workflow tools
-        if: ${{ !cancelled() && steps.caller-mise.outcome == 'success' }}
-        uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
-        with:
-          working_directory: ${{ runner.temp }}/mise-workflow
-          cache: ${{ runner.environment == 'github-hosted' }}
-          cache_key_prefix: mise-workflow-tools-v1
-          add_shims_to_path: false
-
-      # checkout されるのは caller リポジトリのみのため、このリポジトリの
-      # .github/scripts/*.sh と .github/zizmor*.yaml を workspace 外の RUNNER_TEMP へ展開する
-      - name: Fetch workflow assets
-        if: ${{ !cancelled() }}
-        env:
-          WORKFLOW_REPO: ${{ job.workflow_repository }}
-          WORKFLOW_SHA: ${{ job.workflow_sha }}
-        run: |
-          set -euo pipefail
-          if [[ ! "${WORKFLOW_SHA}" =~ ^[0-9a-f]{40}$ ]]; then
-            echo "Invalid workflow SHA: ${WORKFLOW_SHA}" >&2
-            exit 1
-          fi
-          rm -rf "${RUNNER_TEMP}/workflows"
-          mkdir -p "${RUNNER_TEMP}/workflows"
-          curl -sSfL --retry 3 "https://codeload.github.com/${WORKFLOW_REPO}/tar.gz/${WORKFLOW_SHA}" \
-            | tar -xz -C "${RUNNER_TEMP}/workflows" --strip-components=1
-
-      # ----------------------------------------------------------------
-      # secret-scan (node_modules 配置前に実行してスキャン対象をソースのみに絞る)
-      # ----------------------------------------------------------------
-
-      - name: Run secretlint
-        if: ${{ !cancelled() }}
-        env:
-          # renovate: datasource=npm depName=@secretlint/quick-start
-          SECRETLINT_VERSION: "14.0.0"
-        run: bash "${RUNNER_TEMP}/workflows/.github/scripts/run-secretlint.sh"
+          install_args: node pnpm gh shellcheck zizmor github:kjanat/actionlint
 
       # ----------------------------------------------------------------
       # install root dependencies
       # ----------------------------------------------------------------
 
       - name: Install root dependencies
-        if: ${{ !cancelled() && steps.caller-mise.outcome == 'success' && (github.event_name == 'pull_request' || inputs.remark) }}
+        id: install-deps
+        if: ${{ !cancelled() && steps.caller-mise.outcome == 'success' }}
         env:
           BUILD_SELF: ${{ inputs.build-self }}
         run: |
@@ -142,33 +79,77 @@ jobs:
           fi
 
       # ----------------------------------------------------------------
+      # secret-scan (git ls-files で Git 管理下のソースのみをスキャンし node_modules を除外)
+      # ----------------------------------------------------------------
+
+      - name: Run secretlint
+        if: ${{ !cancelled() && steps.caller-mise.outcome == 'success' && steps.install-deps.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          files=()
+          while IFS= read -r -d '' file; do
+            base="${file##*/}"
+            case "${base}" in
+              .secretlintignore|.secretlintrc|.secretlintrc.*) continue ;;
+            esac
+            if [[ -f "${file}" && ! -L "${file}" ]]; then
+              files+=("${file}")
+            fi
+          done < <(git ls-files -z)
+          if (( ${#files[@]} == 0 )); then
+            exit 0
+          fi
+          printf '%s\0' "${files[@]}" | xargs -0 pnpm exec secretlint --no-glob --no-gitignore --
+
+      # ----------------------------------------------------------------
       # pull-request
       # ----------------------------------------------------------------
 
       - name: Format revert PR title
-        if: ${{ !cancelled() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.event.pull_request.title, 'Revert "') }}
+        if: ${{ !cancelled() && steps.caller-mise.outcome == 'success' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.event.pull_request.title, 'Revert "') }}
         env:
           GH_TOKEN: ${{ github.token }}
           PR_TITLE: ${{ github.event.pull_request.title }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           REPO: ${{ github.repository }}
-        run: bash "${RUNNER_TEMP}/workflows/.github/scripts/format-revert-pr-title.sh"
+        run: |
+          set -euo pipefail
+          # GitHub の Revert ボタンが生成する `Revert "..."` を conventional commits 形式へ変換する。
+          # GitHub 側にテンプレート変更機能はない: https://github.com/orgs/community/discussions/121757
+          new_title="revert: ${PR_TITLE#Revert }"
+          gh pr edit "${PR_NUMBER}" --title "${new_title}" --repo "${REPO}"
 
       - name: Validate PR title
-        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        if: ${{ !cancelled() && steps.caller-mise.outcome == 'success' && steps.install-deps.outcome == 'success' && github.event_name == 'pull_request' }}
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           REPO: ${{ github.repository }}
-        run: bash "${RUNNER_TEMP}/workflows/.github/scripts/validate-pr-title.sh"
+        run: |
+          set -euo pipefail
+          pr_title=$(gh pr view "${PR_NUMBER}" --repo "${REPO}" --json title --jq .title)
+          printf '%s' "${pr_title}" | env -u GH_TOKEN pnpm exec commitlint \
+            --help-url https://github.com/nozomiishii/config \
+            --verbose
 
       # ----------------------------------------------------------------
       # markdown
       # ----------------------------------------------------------------
 
       - name: Run remark
-        if: ${{ !cancelled() && inputs.remark }}
-        run: bash "${RUNNER_TEMP}/workflows/.github/scripts/run-remark.sh"
+        if: ${{ !cancelled() && steps.caller-mise.outcome == 'success' && steps.install-deps.outcome == 'success' && inputs.remark }}
+        run: |
+          set -euo pipefail
+          files=()
+          while IFS= read -r -d '' file; do
+            if [[ -f "${file}" && ! -L "${file}" ]]; then
+              files+=("${file}")
+            fi
+          done < <(git ls-files -z '*.md')
+          if (( ${#files[@]} == 0 )); then
+            exit 0
+          fi
+          printf '%s\0' "${files[@]}" | xargs -0 pnpm exec remark --silently-ignore --no-stdout --quiet --
 
       # ----------------------------------------------------------------
       # github-actions
@@ -186,18 +167,45 @@ jobs:
               - '.github/**/*.sh'
 
       - name: Run actionlint
-        if: ${{ !cancelled() && steps.changes.outputs.src == 'true' }}
+        if: ${{ !cancelled() && steps.caller-mise.outcome == 'success' && steps.changes.outputs.src == 'true' }}
         run: actionlint -color
 
       - name: Run shellcheck
-        if: ${{ !cancelled() && steps.changes.outputs.src == 'true' }}
-        run: bash "${RUNNER_TEMP}/workflows/.github/scripts/run-shellcheck.sh"
+        if: ${{ !cancelled() && steps.caller-mise.outcome == 'success' && steps.changes.outputs.src == 'true' }}
+        run: |
+          set -euo pipefail
+          files=()
+          while IFS= read -r -d '' file; do
+            if [[ -f "${file}" && ! -L "${file}" ]]; then
+              files+=("${file}")
+            fi
+          done < <(git ls-files -z '.github/*.sh' '.github/**/*.sh')
+          if (( ${#files[@]} == 0 )); then
+            exit 0
+          fi
+          shellcheck -- "${files[@]}"
 
       - name: Run zizmor
-        if: ${{ !cancelled() && steps.changes.outputs.src == 'true' }}
+        if: ${{ !cancelled() && steps.caller-mise.outcome == 'success' && steps.install-deps.outcome == 'success' && steps.changes.outputs.src == 'true' }}
         env:
           GH_TOKEN: ${{ github.token }}
           REPO_PRIVATE: ${{ github.event.repository.private }}
-          # renovate: datasource=pypi depName=zizmor
-          ZIZMOR_VERSION: "1.33.1"
-        run: bash "${RUNNER_TEMP}/workflows/.github/scripts/run-zizmor.sh"
+        run: |
+          set -euo pipefail
+          config_path=".github/zizmor.yaml"
+          if [[ ! -f "${config_path}" ]]; then
+            if [[ "${REPO_PRIVATE:-false}" == "true" ]]; then
+              config_name="private.yaml"
+            else
+              config_name="public.yaml"
+            fi
+            if [[ -f "node_modules/@nozomiishii/config/dist/zizmor/${config_name}" ]]; then
+              config_path="node_modules/@nozomiishii/config/dist/zizmor/${config_name}"
+            elif [[ -f "dist/zizmor/${config_name}" ]]; then
+              config_path="dist/zizmor/${config_name}"
+            else
+              echo "zizmor config not found: install @nozomiishii/config or add .github/zizmor.yaml" >&2
+              exit 1
+            fi
+          fi
+          zizmor --persona auditor --config "${config_path}" .

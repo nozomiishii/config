@@ -64,7 +64,7 @@ reusable workflow の check 名は `<caller-job-name> / <reusable-inner-job-name
 - paths-filter などの条件実行は step の `if` で制御します。
   - job 自体は常に完走するため、required check が pending で固まる問題は起きません。
 - どのツールが落ちたかは job 内の step 名で識別します。
-- ツールの config やバージョンは自動発見や `latest` に頼らず、フラグや環境変数で明示します。
+- ツールのバージョンは `latest` に頼らず呼び出し側の `mise.toml`・`package.json` で固定し、設定ファイルはフラグ等で明示してローカルと CI の挙動を揃えます。
 - 新しいチェックはまず Preset に step として足し、単体で呼びたい需要が出たときだけ単一ツール workflow として切り出します。
 
 ## Aggregator pattern の設計原則

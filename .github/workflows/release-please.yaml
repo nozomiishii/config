@@ -129,59 +129,19 @@ jobs:
           token: ${{ steps.app-token.outputs.token }}
           persist-credentials: false
 
-      - name: Setup caller node and pnpm
+      - name: Setup caller tools
         if: ${{ steps.release-please.outputs.prs != '' && steps.release-please.outputs.prs != '[]' }}
         uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
         with:
           # main push のみで実行頻度が低く、mise キャッシュの二重保存も避けるため無効化する
           cache: false
           add_shims_to_path: false
-          install_args: node pnpm
-
-      # jdx/mise-action の mise_toml 入力は working_directory を無視して cwd/mise.toml を上書きするため、
-      # ワークフロー固定ツールは RUNNER_TEMP 配下へ書き出して working_directory で渡す
-      - name: Prepare workflow tools config
-        if: ${{ steps.release-please.outputs.prs != '' && steps.release-please.outputs.prs != '[]' }}
-        env:
-          # renovate: datasource=github-releases depName=cli/cli
-          GH_VERSION: "2.108.0"
-        run: |
-          set -euo pipefail
-          mise_dir="${RUNNER_TEMP}/mise-workflow"
-          mkdir -p "${mise_dir}"
-          cat > "${mise_dir}/mise.toml" <<EOF
-          [tools]
-          gh = "${GH_VERSION}"
-          EOF
-          mise trust "${mise_dir}/mise.toml"
-
-      - name: Setup workflow tools
-        if: ${{ steps.release-please.outputs.prs != '' && steps.release-please.outputs.prs != '[]' }}
-        uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
-        with:
-          working_directory: ${{ runner.temp }}/mise-workflow
-          cache: false
-          add_shims_to_path: false
-
-      - name: Fetch workflow assets
-        if: ${{ steps.release-please.outputs.prs != '' && steps.release-please.outputs.prs != '[]' }}
-        env:
-          WORKFLOW_REPO: ${{ job.workflow_repository }}
-          WORKFLOW_SHA: ${{ job.workflow_sha }}
-        run: |
-          set -euo pipefail
-          if [[ ! "${WORKFLOW_SHA}" =~ ^[0-9a-f]{40}$ ]]; then
-            echo "Invalid workflow SHA: ${WORKFLOW_SHA}" >&2
-            exit 1
-          fi
-          rm -rf "${RUNNER_TEMP}/workflows"
-          mkdir -p "${RUNNER_TEMP}/workflows"
-          curl -sSfL --retry 3 "https://codeload.github.com/${WORKFLOW_REPO}/tar.gz/${WORKFLOW_SHA}" \
-            | tar -xz -C "${RUNNER_TEMP}/workflows" --strip-components=1
+          install_args: node pnpm gh
 
       - name: Format CHANGELOG.md on release PR
         if: ${{ steps.release-please.outputs.prs != '' && steps.release-please.outputs.prs != '[]' }}
+        uses: $/.github/actions/format-changelog
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
-          RELEASE_PRS_JSON: ${{ steps.release-please.outputs.prs }}
-        run: bash "${RUNNER_TEMP}/workflows/.github/scripts/format-changelog.sh"
+        with:
+          release-prs-json: ${{ steps.release-please.outputs.prs }}

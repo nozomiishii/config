@@ -6,6 +6,7 @@ export default defineConfig({
   copy: [
     { from: "src/lefthook", to: "dist" },
     { from: "src/tsconfig", to: "dist" },
+    { from: "src/zizmor", to: "dist" },
   ],
   dts: true,
   entry: {
