@@ -92,4 +92,4 @@ Add `.github/workflows/recommended.yaml` to run PR title, secret scan, Markdown,
 - [Package Design](/en/docs/maintenance/package-design)
 - [Workflow Design](/en/docs/maintenance/workflow-design)
 - [Release Operations](/en/docs/maintenance/release-operations)
-- [ESLint Troubleshooting](/en/docs/tools/eslint/troubleshooting)
+- [ESLint Troubleshooting](/en/docs/tools/eslint#troubleshooting)

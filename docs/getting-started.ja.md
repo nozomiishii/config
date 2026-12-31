@@ -96,4 +96,4 @@ PR タイトル・秘密情報・Markdown・GitHub Actions の検査をローカ
 - [パッケージ設計](/ja/docs/maintenance/package-design)
 - [ワークフロー設計](/ja/docs/maintenance/workflow-design)
 - [リリース運用](/ja/docs/maintenance/release-operations)
-- [ESLint トラブルシューティング](/ja/docs/tools/eslint/troubleshooting)
+- [ESLint トラブルシューティング](/ja/docs/tools/eslint#トラブルシューティング)
