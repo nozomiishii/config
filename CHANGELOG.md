@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.6.0](https://github.com/nozomiishii/config/compare/v1.5.1...v1.6.0) (2026-12-31)
+
+### Features
+
+- unify workflow tools and remove .github/scripts ([#3282](https://github.com/nozomiishii/config/issues/3282)) ([accd08f](https://github.com/nozomiishii/config/commit/accd08f45f7985dcf45c629c05318f58978b203b))
+
 ## [1.5.1](https://github.com/nozomiishii/config/compare/v1.5.0...v1.5.1) (2026-12-31)
 
 ### Bug Fixes
