@@ -17,9 +17,9 @@ Set `"type": "module"` in `package.json` and add `.remarkrc.js` (`.remarkrc.ts` 
 export { default } from "@nozomiishii/config/remark";
 ```
 
-## Policy and Why remark
+## Design Approach
 
-- Lint-only (no autofix). Every rule is registered at `error` so runs fail without `--frail`.
+- Lint-only without autofix. Every rule is registered at `error` so runs fail without `--frail`.
 - Runs via the consumer's `remark-cli`. Independent of the JS / TS linter, so migrating to Oxlint won't keep ESLint around for Markdown.
 - Needs only `remark-cli`, making shared CI ([recommended.yaml](/en/docs/workflows/recommended)) consistent even for repos without `eslint` or `typescript`.
 - Built on `unified`, so MDX or Obsidian plugins can be added later.

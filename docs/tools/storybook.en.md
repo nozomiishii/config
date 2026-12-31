@@ -156,7 +156,7 @@ pnpm test --project storybook --update
 
 ## Key Design Decisions
 
-### Addons and Dependencies
+### Dependency Placement
 
 - Bundle shared addons in `@nozomiishii/config`'s `dependencies`.
   - `@storybook/addon-a11y`, `@storybook/addon-docs`, `@storybook/addon-vitest`, `storybook-addon-pseudo-states`, `msw-storybook-addon` (+ `msw`)
@@ -196,7 +196,7 @@ definePreview({
 - Include `Renderer & { csf4: true }` in `basePreview`'s `satisfies`.
   - Without `TRenderer["csf4"] extends true` in Storybook 11, `layout` and `a11y.test` widen and fail type checks.
 
-### A11y and VRT Defaults
+### A11y Defaults
 
 - Default `a11y.test` to `"error"` to fail on `axe-core` violations across every story.
 
@@ -207,11 +207,14 @@ export const Legacy = meta.story({
 });
 ```
 
+### VRT Defaults
+
 - Set `test.api.allowWrite: true` explicitly.
   - `@storybook/addon-vitest` 11.1+ defaults to `false`, which blocks baseline writes.
 - Skip rewriting PNGs within `threshold: 0.2` and skip capture on failures (`state === "fail"`).
   - Prevents noisy diffs and never saves broken DOM screenshots.
-- Store baselines in `-screenshots/` (leading `-` excludes them from TanStack Router discovery).
+- Store baselines in `-screenshots/`.
+  - The leading `-` excludes them from TanStack Router discovery.
 
 ```text
 src/routes/
@@ -219,12 +222,6 @@ src/routes/
 └── -screenshots/
     └── button.Primary.png
 ```
-
-- Push screenshot commits with the GitHub App (`nozomiishii-ci`) token instead of `GITHUB_TOKEN`.
-  - `GITHUB_TOKEN` pushes do not trigger follow-up CI, leaving required checks stuck.
-  - On Renovate PRs, bot commits are added only when visuals change, automatically pausing `automerge`.
-- Separate job-level `concurrency` groups when deploying both production app and Storybook from the same CD workflow.
-  - Prevents production deploys from waiting on Storybook builds (`cancel-in-progress: true` on Storybook).
 
 ## Bundled Reusable Workflows
 
@@ -242,6 +239,9 @@ Merge to main
 [storybook-test.yaml](https://github.com/nozomiishii/config/blob/main/.github/workflows/storybook-test.yaml) runs `--update` on same-repo PRs and auto-commits updated screenshots via GitHub App only when diffs exist; checks diffs only on fork PRs, `push`, or `workflow_dispatch`.
 
 - Prerequisites: `OP_SERVICE_ACCOUNT_TOKEN` (`op://nozomiishii-ci/github/APP_ID`, `APP_PRIVATE_KEY`), `mise.toml` (`node`, `pnpm`, `gh`), `pnpm test --project storybook`
+- Screenshot commits are pushed with the GitHub App (`nozomiishii-ci`) token instead of `GITHUB_TOKEN`.
+  - `GITHUB_TOKEN` pushes do not trigger follow-up CI, leaving required checks stuck.
+  - On Renovate PRs, bot commits are added only when visuals change, automatically pausing `automerge`.
 
 ```yaml
 storybook-test:
@@ -279,6 +279,8 @@ storybook-preview:
 [storybook-deploy.yaml](https://github.com/nozomiishii/config/blob/main/.github/workflows/storybook-deploy.yaml) builds Storybook on `main` merges, deploys to Workers production, and verifies Access.
 
 - Prerequisites: `OP_SERVICE_ACCOUNT_TOKEN`, `mise.toml` (`node`, `pnpm`, `op`), `pnpm storybook:build`, `cf`, `.env.deploy`, `.storybook/cloudflare.config.ts`, `verify-url`
+- Separate job-level `concurrency` groups when deploying both production app and Storybook from the same CD workflow.
+  - Prevents production deploys from waiting on Storybook builds. Set `cancel-in-progress: true` on the Storybook job.
 
 ```yaml
 storybook-deploy:

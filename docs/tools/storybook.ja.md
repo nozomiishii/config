@@ -167,7 +167,7 @@ pnpm test --project storybook --update
 
 ## 設計のポイント
 
-### アドオンと依存の分け方
+### 依存パッケージの分け方
 
 - 共通アドオンは `@nozomiishii/config` の `dependencies` に同梱します。
   - `@storybook/addon-a11y`・`@storybook/addon-docs`・`@storybook/addon-vitest`・`storybook-addon-pseudo-states`・`msw-storybook-addon`（+ `msw`）
@@ -207,7 +207,7 @@ definePreview({
 - `basePreview` の `satisfies` には `Renderer & { csf4: true }` を含めます。
   - Storybook 11 では `TRenderer["csf4"] extends true` が無いと `layout` や `a11y.test` の型が広がり型エラーになります。
 
-### A11y と VRT の既定値
+### A11y の既定値
 
 - `a11y.test` の既定値は `"error"` で、全 story の `axe-core` 違反を自動で落とします。
 
@@ -218,11 +218,14 @@ export const Legacy = meta.story({
 });
 ```
 
+### VRT の既定値
+
 - `test.api.allowWrite: true` を明示します。
   - `@storybook/addon-vitest` 11.1 以降は既定が `false` のため、無いと基準画像を保存できません。
 - `threshold: 0.2` で一致した PNG は書き換えず、失敗時（`state === "fail"`）は撮影をスキップします。
   - ノイズ差分や壊れた DOM の保存を防ぎます。
-- 基準画像は `-screenshots/` に置きます（先頭 `-` で TanStack Router のルート認識から自動除外）。
+- 基準画像は `-screenshots/` に置きます。
+  - 先頭 `-` で TanStack Router のルート認識から自動で外れます。
 
 ```text
 src/routes/
@@ -230,12 +233,6 @@ src/routes/
 └── -screenshots/
     └── button.Primary.png
 ```
-
-- 自動 commit の push には GitHub App（`nozomiishii-ci`）のトークンを使います。
-  - 標準の `GITHUB_TOKEN` では後続 CI が起動せず required チェックが止まるためです。
-  - Renovate PR では差分があるときだけ bot commit が積まれ、自動で `automerge` が止まります。
-- CD で本番アプリと Storybook を同じワークフローから配信するときは、job 単位で `concurrency` group を分けます。
-  - Storybook ビルドの完了を本番アプリ配信が待たずに済むようにするためです（Storybook 側は `cancel-in-progress: true`）。
 
 ## 同梱する reusable workflow
 
@@ -253,6 +250,9 @@ main マージ
 [storybook-test.yaml](https://github.com/nozomiishii/config/blob/main/.github/workflows/storybook-test.yaml) は、同一リポジトリの PR では `--update` で検証し、差分があるときだけ GitHub App 経由で画像を自動 commit・push します。fork PR・`push`・`workflow_dispatch` では差分検知のみ実行します。
 
 - 前提: `OP_SERVICE_ACCOUNT_TOKEN`（`op://nozomiishii-ci/github/APP_ID`・`APP_PRIVATE_KEY`）・`mise.toml`（`node`・`pnpm`・`gh`）・`pnpm test --project storybook`
+- 自動 commit の push には `GITHUB_TOKEN` ではなく GitHub App（`nozomiishii-ci`）のトークンを使います。
+  - 標準の `GITHUB_TOKEN` では後続 CI が起動せず required チェックが止まるためです。
+  - Renovate PR では差分があるときだけ bot commit が積まれ、自動で `automerge` が止まります。
 
 ```yaml
 storybook-test:
@@ -290,6 +290,8 @@ storybook-preview:
 [storybook-deploy.yaml](https://github.com/nozomiishii/config/blob/main/.github/workflows/storybook-deploy.yaml) は、`main` マージ時にビルド・Workers 本番配信・Access 検証を行います。
 
 - 前提: `OP_SERVICE_ACCOUNT_TOKEN`・`mise.toml`（`node`・`pnpm`・`op`）・`pnpm storybook:build`・`cf`・`.env.deploy`・`.storybook/cloudflare.config.ts`・`verify-url`
+- CD で本番アプリと Storybook を同じワークフローから配信するときは、job 単位で `concurrency` group を分けます。
+  - Storybook ビルドの完了を本番アプリ配信が待たずに済むようにするためです。Storybook 側は `cancel-in-progress: true` にします。
 
 ```yaml
 storybook-deploy:

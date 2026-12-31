@@ -37,29 +37,32 @@ Extend the matching preset in `tsconfig.json`.
 
 ## Base (`tsconfig.json`) Design
 
-### Module Resolution and Transpilation
+### Module Resolution
 
 - `module: "preserve"`: implies `moduleResolution: "bundler"` ([reference](https://www.typescriptlang.org/tsconfig/module.html#preserve))
-- `noEmit: true`: leave JS emit to bundlers
 - `allowImportingTsExtensions: true`: allow `.ts` relative imports for Vite configs; extensionless imports stay valid ([Vite#21546](https://github.com/vitejs/vite/issues/21546), [Vite#22850](https://github.com/vitejs/vite/pull/22850))
-- `esModuleInterop`, `allowJs`, `resolveJsonModule: true`: CJS / `.js` / `.json` imports (`/lib` sets `allowJs: false`)
+- `esModuleInterop`, `allowJs`, `resolveJsonModule: true`: CJS / `.js` / `.json` imports; `/lib` sets `allowJs: false`
 - `forceConsistentCasingInFileNames: true`: prevent macOS vs Linux CI casing bugs
 - `moduleDetection: "force"`: treat every file as a module to avoid global collisions ([guide](https://www.totaltypescript.com/cannot-redeclare-block-scoped-variable))
+
+### Transpilation
+
+- `noEmit: true`: leave JS emit to bundlers
 - `isolatedModules: true`: restrict to syntax safe for single-file transpilers
 - `verbatimModuleSyntax: true`: require explicit `import type` / `export type`
 - `erasableSyntaxOnly: true`: forbid `enum` etc. for native Node TS and `tsgo` ([TS 5.8](https://devblogs.microsoft.com/typescript/announcing-typescript-5-8/))
 
-### Strictness and Speed
+### Type Checking
 
 - `noUncheckedIndexedAccess: true`: extra check beyond `strict`; include `undefined` on index reads
 - `exactOptionalPropertyTypes: true`: extra check beyond `strict`; forbid passing `undefined` explicitly to `x?: T`
 - `noImplicitOverride: true`: require `override` on overridden methods
 - `skipLibCheck: true`: skip re-checking `node_modules` `.d.ts` files ([video](https://www.youtube.com/watch?v=zu-EgnbmcLY))
 
-### Target Runtime and Standard Library
+### Target Runtime
 
 - `target: "ES2025"`: Iterator helpers, Set methods, and `Promise.try` for Node 22+ and modern browsers ([Node Target Mapping](https://github.com/microsoft/TypeScript/wiki/Node-Target-Mapping))
-- `lib: ["ES2025", "ESNext.Disposable"]`: skip unfinished `ESNext` APIs while adding Node 24+ `using` / `await using` types ([MDN](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Symbol/dispose), [caniuse](https://caniuse.com/wf-explicit-resource-management); Safari lacks support in browser code)
+- `lib: ["ES2025", "ESNext.Disposable"]`: skip unfinished `ESNext` APIs while adding Node 24+ `using` / `await using` types ([MDN](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Symbol/dispose), [caniuse](https://caniuse.com/wf-explicit-resource-management)). Safari lacks support in browser code
 
 ## Variant Differences
 
