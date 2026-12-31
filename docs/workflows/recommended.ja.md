@@ -20,7 +20,7 @@ aliases:
   - github.event.action
 ---
 
-[`recommended.yaml`](https://github.com/nozomiishii/config/blob/main/.github/workflows/recommended.yaml) は、全リポジトリ共通のチェックを 1 ジョブ（`recommended / required`）で直列実行する Preset workflow です。PR タイトル検証と Markdown 検証は呼び出し側の `package.json` に入った CLI と設定ファイルをそのまま実行するため、ローカルと CI で挙動が揃います。
+[`recommended.yaml`](https://github.com/nozomiishii/config/blob/main/.github/workflows/recommended.yaml) は、全リポジトリ共通のチェックを 1 ジョブ（`recommended / required`）内の `parallel:` ステップで並列実行する Preset workflow です。ファイル検査のコマンド定義は [lefthook](/ja/docs/tools/lefthook) フラグメントへ一本化し、CI からも `LEFTHOOK_CONFIG` で同じファイルを `--all-files` 実行するため、ローカルと CI で挙動が揃います。
 
 ## 呼び出し例
 
@@ -46,18 +46,20 @@ jobs:
   recommended:
     permissions:
       contents: read # actions/checkout
-      pull-requests: write # write: Revert PR タイトルの変換, read: PR タイトルと変更ファイルの取得
+      pull-requests: write # write: Revert PR タイトルの変換, read: PR タイトルの取得
       actions: read # zizmor 監査に必要
     uses: nozomiishii/config/.github/workflows/recommended.yaml@<sha> # vX.Y.Z
 ```
 
 ### 呼び出し側の前提
 
-- `mise.toml` に `node` と `pnpm` を定義していること
-- ルートの `package.json` に `@nozomiishii/config` と `@commitlint/cli` を入れていること
+- `mise.toml` に `node`・`pnpm`・`lefthook`・`gh`・`shellcheck`・`zizmor`・`"github:kjanat/actionlint"` を定義していること
+- ルートの `package.json` に `@nozomiishii/config`・`@commitlint/cli`・`secretlint` を入れていること
   - `remark: true`（既定）のときは `remark-cli` も必要
 - ルートに `commitlint.config.ts` を置いていること
   - `remark: true`（既定）のときは `.remarkrc.js` も必要
+
+ローカルの Git hook でも同じチェックを動かすには、ルートに `lefthook.yaml` を置き `dist/lefthook/recommended.yaml` を `extends` します（`remark: false` かつ `remark-cli` を入れない場合は必要な個別フラグメントを `extends` します）。
 
 ### 入力パラメータ
 
@@ -65,43 +67,44 @@ jobs:
 | --- | --- | --- |
 | `runs-on` | `ubuntu-slim` | private リポジトリで self-hosted runner を使うときだけ `self-hosted` を指定。public リポジトリは [GitHub のセキュリティガイド](https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions#hardening-for-self-hosted-runners) に従い既定のままにする |
 | `remark` | `true` | 自前ワークフローで `remark` を別途実行する場合のみ `false` を指定 |
-| `build-self` | `false` | `nozomiishii/config` 自身の PR 検証用。`pnpm install` で `prepare` のビルドを実行する |
+| `build-self` | `false` | `nozomiishii/config` 自身の PR 検証用。`pnpm install` で `prepare` のビルドを実行し、ビルド後の `dist/lefthook/` を参照する |
 
 ## 実行するチェック
 
 | チェック | 実行タイミング | ツール・設定 |
 | --- | --- | --- |
-| 秘密情報スキャン | 常時（`pnpm install` の前） | `@secretlint/quick-start` |
+| 秘密情報スキャン | 常時 | `lefthook`（`secretlint.yaml`、呼び出し側の `secretlint`） |
 | PR タイトル検証 | `pull_request` | Revert タイトル変換（同一 repo PR のみ）+ 呼び出し側の `@commitlint/cli` と `commitlint.config.ts` |
-| Markdown 検証 | 既定で常時（`inputs.remark`） | 呼び出し側の `remark-cli` と `.remarkrc.js` |
-| workflow 構文検証 | `pull_request` で `.github/**/*.{yaml,yml,sh}` 変更時 | `kjanat/actionlint`・`shellcheck` |
-| workflow 監査 | `pull_request` で `.github/**/*.{yaml,yml,sh}` 変更時 | `zizmor --persona auditor` |
+| Markdown 検証 | 既定で常時（`inputs.remark`） | `lefthook`（`remark.yaml`、呼び出し側の `remark-cli` と `.remarkrc.js`） |
+| workflow 構文検証 | 常時 | `lefthook`（`actionlint.yaml`・`shellcheck.yaml`） |
+| workflow 監査 | 常時 | `lefthook`（`zizmor.yaml`、`.github/zizmor.yaml` または `dist/zizmor/zizmor.yaml`） |
 
 ## 実行構成
 
-ワークフロー側のスクリプトや固定ツールは `$GITHUB_WORKSPACE` の外（`$RUNNER_TEMP`）へ配置し、caller リポジトリのファイルと混ぜません。
+すべてのツールを呼び出し側の `mise.toml` と `package.json` から 1 段階で導入し、5 つのファイル検査は `@nozomiishii/config` 配下の `lefthook` フラグメントを `LEFTHOOK_CONFIG` で直接指定して実行します。
 
 ```text
-RUNNER_TEMP/
-├─ mise-workflow/mise.toml  ← uv・gh・shellcheck・kjanat/actionlint を分離導入
-├─ workflows/.github/       ← job.workflow_sha から展開した scripts/*.sh と zizmor*.yaml
-└─ (pnpm dlx 実行場所)       ← secretlint を caller の package.json と隔離して解決
-
-GITHUB_WORKSPACE/           ← caller リポジトリ
-└─ node_modules/            ← secretlint 完了後に pnpm install --filter . で配置
+GITHUB_WORKSPACE/（caller リポジトリ）
+├─ mise.toml                ← node・pnpm・lefthook・gh・shellcheck・zizmor・kjanat/actionlint を 1 段階で導入
+├─ package.json             ← @nozomiishii/config・@commitlint/cli・remark-cli・secretlint を導入
+└─ node_modules/@nozomiishii/config/dist/
+    ├─ lefthook/hooks/pre-commit/*.yaml  ← ローカルと CI で同じフック定義を実行
+    └─ zizmor/zizmor.yaml                ← 既定の zizmor 設定（公開リポジトリ基準）
 ```
 
-- 2 段階の `mise` 導入を行います。
-  - 先に caller の `mise.toml` から `node` と `pnpm` だけを導入（`install_args: node pnpm`）します。
-  - 次にワークフロー固定ツール（`uv`・`gh`・`shellcheck`・`github:kjanat/actionlint`）を `${RUNNER_TEMP}/mise-workflow/mise.toml` へ書き出し、`working_directory` で導入します。`jdx/mise-action` の `mise_toml` 入力は `working_directory` を無視して `cwd/mise.toml` を上書きするため、事前ステップで別ディレクトリへ出力する形にしています。
+- `jdx/mise-action` の `install_args` で、caller の `mise.toml` から必要な 7 ツール（`node pnpm lefthook gh shellcheck zizmor github:kjanat/actionlint`）だけを導入します。
+  - `xcodegen` や `tofu` のようなリポジトリ固有のツールは入れません。
   - `cache` は `runner.environment == 'github-hosted'` のときだけ有効にします。self-hosted runner では永続領域 `~/.local/share/mise` が効くため、GitHub Cache の保存によるハングを防ぎます。
-- `.github/scripts/*.sh` と `.github/zizmor*.yaml` は `job.workflow_repository` と `job.workflow_sha` から `${RUNNER_TEMP}/workflows` へ tarball 展開します。
-  - `actions/checkout` は出力先が `$GITHUB_WORKSPACE` 配下に限られ、`secretlint` や `zizmor` の走査対象へ混ざるため使いません。
-- `secretlint` は `pnpm install` より前に実行し、`node_modules/` を走査対象から外します。
-  - バイナリ解決は `${RUNNER_TEMP}` で `PNPM_CONFIG_IGNORE_SCRIPTS=true` を付けて行い、caller の `devEngines` や `packageManager` と衝突しないようにします。
 - ルート依存の導入は `pnpm install --frozen-lockfile --ignore-scripts --filter .` で行います。
   - モノレポでもルートのみを導入し、lifecycle script の実行を防ぎます。`build-self: true` のときだけ `--ignore-scripts` を外し、`package.json` の `prepare` でビルドします。
-- ツールバージョンは `recommended.yaml` の `env:` に Renovate 注釈付きで固定し、スクリプトへ渡します。
+- 5 つのファイル検査（`secretlint`・`remark`・`actionlint`・`shellcheck`・`zizmor`）は、`LEFTHOOK_CONFIG` に各フラグメントファイルを指定して `lefthook run pre-commit --all-files --no-auto-install --no-stage-fixed --no-tty` を実行します。
+  - `--all-files` でフック内の `{staged_files}` が全 Git 追跡ファイルへ切り替わり、`file_types: [not symlink]` と `exclude` もローカルとまったく同じ条件で効きます。
+  - 個別フラグメントを直接指定するため、各リポジトリ固有の `lefthook.yaml`（`tofu-fmt` や `oxfmt` など）を巻き込まず、対象ファイルが 0 件のときも終了コード 0 でスキップされます。
+  - `secretlint` は `--no-glob --no-gitignore` で呼び出し、強制追跡された `.gitignore` 対象ファイルも漏れなく検査します（未追跡の `node_modules/` は `{all_files}` に含まれません）。
+- 全チェックを `- parallel:` ブロックで並列実行します。
+  - 前段の準備ステップ（`Setup caller tools`・`Install root dependencies`）が失敗すれば並列ブロック全体がスキップされ、ブロック内で 1 つ失敗しても他の並列チェックは最後まで完走するため 1 回の CI で全エラーを確認できます。
+  - `actionlint`・`shellcheck`・`zizmor` も毎回実行するため、`mise.toml` だけ更新する Renovate PR でも新ルールによる違反を即座に検知できます。
+  - `GH_TOKEN` は `Run zizmor` と `Validate PR title` ステップのみに渡し、`secretlint` や `remark` からは隔離します。
 
 ## PR タイトル検証
 
@@ -112,10 +115,9 @@ GITHUB_WORKSPACE/           ← caller リポジトリ
 
 ## Markdown 検証
 
-- `git ls-files -z '*.md'` で Git 管理下の全 `.md` を対象にし、シンボリックリンクは除外します。
+- `lefthook` の `remark.yaml` フラグメント（`LEFTHOOK_CONFIG` + `--all-files`）で Git 管理下の全 `.md`（シンボリックリンクを除く）を対象に検証します。
   - PR 差分だけでなく全体を対象にすることで、Renovate による設定更新 PR でも既存違反を検知します。
-- 呼び出し側の `pnpm exec remark --silently-ignore --no-stdout --quiet -- "${files[@]}"` を実行します。
-  - ルート依存が導入済みのため、呼び出し側の `.remarkrc.js` やサブフォルダの `.remarkrc.js`、`.remarkignore` がローカルとまったく同じ挙動で動きます。
+- ルート依存が導入済みのため、呼び出し側の `.remarkrc.js` やサブフォルダの `.remarkrc.js`、`.remarkignore` がローカルとまったく同じ挙動で動きます。
 
 ## actionlint の構成
 
@@ -148,7 +150,7 @@ GITHUB_WORKSPACE/           ← caller リポジトリ
 
 ### 見直しのタイミング
 
-- upstream で対象 PR がマージ・リリースされたら、[追跡 issue](https://github.com/nozomiishii/workflows/issues/137) で upstream へ戻すか判断します。
+- upstream で対象 PR がマージ・リリースされたら、[追跡 issue](https://github.com/nozomiishii/config/issues/3277) で upstream へ戻すか判断します。
 - signer workflow まで検証する必要が出たら、`gh attestation verify --signer-workflow` の直書きへ切り替えます。
 
 ## zizmor の構成
@@ -156,8 +158,21 @@ GITHUB_WORKSPACE/           ← caller リポジトリ
 - `--persona auditor` 固定で実行し、`--min-severity` や `--no-exit-codes` で警告を緩めません。PR コメントが放置されやすい SARIF upload も使いません。
 - 設定ファイルは次の優先順位で選びます。
   - caller リポジトリの `.github/zizmor.yaml`
-  - 無い場合、private リポジトリは `${RUNNER_TEMP}/workflows/.github/zizmor-private.yaml`（`self-hosted-runner` を許可）
-  - public リポジトリは `${RUNNER_TEMP}/workflows/.github/zizmor.yaml`（`self-hosted-runner` を有効のまま維持）
+  - 無い場合は `node_modules/@nozomiishii/config/dist/zizmor/zizmor.yaml`（公開リポジトリ基準、`self-hosted-runner` を有効のまま維持。`nozomiishii/config` 自身は `src/zizmor/zizmor.yaml` を参照）
+- self-hosted runner を使う private リポジトリでは、リポジトリ側の `.github/zizmor.yaml` を置いて `self-hosted-runner: disable: true` を上書きします（`zizmor` には設定継承 `extends` が無いため、[`src/zizmor/zizmor.yaml`](https://github.com/nozomiishii/config/blob/main/src/zizmor/zizmor.yaml) の共通ルールも含めて記述します）。
+
+```yaml
+rules:
+  anonymous-definition:
+    disable: true
+  secrets-outside-env:
+    config:
+      allow:
+        - OP_SERVICE_ACCOUNT_TOKEN
+  # private リポジトリでは自宅 Mac mini の self-hosted runner を使う
+  self-hosted-runner:
+    disable: true
+```
 - 承認を得て抑制するときは、継続的な例外を `.github/zizmor.yaml`、単発の例外を該当行の `# zizmor: ignore[<rule>]` に書き、理由を 1 行コメントで添えます。
 
 ## caller の `concurrency.group`

@@ -1,0 +1,20 @@
+pre-commit:
+  jobs:
+    - name: zizmor
+      glob:
+        - ".github/*.yaml"
+        - ".github/*.sh"
+        - ".github/**/*.yaml"
+        - ".github/**/*.sh"
+      run: |
+        if [ -f .github/zizmor.yaml ]; then
+          config=.github/zizmor.yaml
+        elif [ -f node_modules/@nozomiishii/config/dist/zizmor/zizmor.yaml ]; then
+          config=node_modules/@nozomiishii/config/dist/zizmor/zizmor.yaml
+        elif [ -f src/zizmor/zizmor.yaml ]; then
+          config=src/zizmor/zizmor.yaml
+        else
+          echo "zizmor config not found: install @nozomiishii/config or add .github/zizmor.yaml" >&2
+          exit 1
+        fi
+        zizmor --persona auditor --config "$config" .

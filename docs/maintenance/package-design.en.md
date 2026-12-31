@@ -12,12 +12,12 @@ Shared development tool configs ship in a single npm package, `@nozomiishii/conf
 Repository root
 ├─ src/                          ← source config files
 │   ├─ <JS/TS build entries>/    ← tsdown (entry) → compiled to JS and .d.ts (ESLint, Storybook, etc.)
-│   └─ <static configs>/         ← tsdown (copy)  → copied as-is as YAML / JSON (lefthook, TSConfig, etc.)
+│   └─ <static configs>/         ← tsdown (copy)  → copied as-is as YAML / JSON (lefthook, TSConfig, zizmor, etc.)
 ├─ dist/                         ← published to npm
 ├─ skills/                       ← published to npm (AI setup skill)
 ├─ docs/                         ← documentation source (excluded from npm)
 ├─ apps/docs/                    ← docs site (Fumadocs + TanStack Start, excluded from npm)
-├─ .github/                      ← reusable workflows, Composite Actions, helper scripts (excluded from npm)
+├─ .github/                      ← reusable workflows and Composite Actions (excluded from npm)
 └─ root config files             ← repo dev only (excluded from npm)
 ```
 
@@ -47,7 +47,7 @@ Consumer (e.g. TSConfig only)
 
 - ESLint plugins and Storybook addons live in `dependencies`, so repos using only a subset of tools still download them (pnpm's shared store keeps disk overhead small).
 - See [Storybook & Vitest](/en/docs/tools/storybook) for Storybook / Vitest dependency resolution and setup notes.
-- Moving files under `dist/lefthook/` is a breaking change because consumers reference explicit paths.
+- Moving files under `dist/lefthook/` or `dist/zizmor/` is a breaking change because consumers reference explicit paths.
 
 ## When to Revisit
 

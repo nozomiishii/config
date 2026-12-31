@@ -1,0 +1,6 @@
+pre-commit:
+  jobs:
+    - name: actionlint
+      glob:
+        - ".github/workflows/*.yaml"
+      run: actionlint -color

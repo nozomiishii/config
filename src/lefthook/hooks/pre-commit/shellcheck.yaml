@@ -1,0 +1,9 @@
+pre-commit:
+  jobs:
+    - name: shellcheck
+      glob:
+        - ".github/*.sh"
+        - ".github/**/*.sh"
+      file_types:
+        - not symlink
+      run: shellcheck -- {staged_files}
