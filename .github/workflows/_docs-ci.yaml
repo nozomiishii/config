@@ -131,8 +131,7 @@ jobs:
 
   cloudflare-preview:
     needs: [changes, docs]
-    # 公開リポジトリのため fork PR では OP_SERVICE_ACCOUNT_TOKEN を使わないよう除外する
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && needs.changes.outputs.docs == 'true'
+    if: github.event_name == 'pull_request' && needs.changes.outputs.docs == 'true'
     permissions:
       contents: read # actions/checkout でリポジトリのコードを取得するため
       pull-requests: write # preview URL を PR にコメントするため

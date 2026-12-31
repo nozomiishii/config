@@ -3,7 +3,7 @@ name: Storybook Preview
 on:
   workflow_call:
     # 前提:
-    # - pull_request イベント（同一リポジトリ PR）から呼び出すこと。
+    # - pull_request イベントから呼び出すこと。fork PR では deploy ジョブをスキップする。
     # - 利用側の mise.toml に node・pnpm・op・jq・gh が定義されており、pnpm storybook:build と cf CLI が使えること。
     # - working-directory に .env.deploy、cf-config-dir に cloudflare.config.ts があること。
     #
@@ -58,6 +58,9 @@ env:
 
 jobs:
   deploy:
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ${{ inputs.runs-on }}
     timeout-minutes: 20
     permissions:
