@@ -9,6 +9,7 @@ on:
       - "apps/docs/**"
       - "docs/**"
       - ".github/workflows/__docs-cd.yaml"
+      - ".github/workflows/docs-check.internal.yaml"
       - "mise.toml"
       - "mise.lock"
       - "pnpm-lock.yaml"
@@ -22,7 +23,7 @@ env:
   CF_SEND_TELEMETRY: "false"
 
 concurrency:
-  group: docs-cd
+  group: docs-cd-${{ github.ref }}
   cancel-in-progress: false
 
 defaults:
@@ -30,8 +31,16 @@ defaults:
     shell: bash
 
 jobs:
+  check:
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: read # docs-check.internal.yaml の checkout に必要
+    uses: $/.github/workflows/docs-check.internal.yaml
+    secrets:
+      OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
+
   deploy:
-    if: github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main'
+    needs: [check]
     runs-on: ubuntu-slim
     timeout-minutes: 15
     permissions:
@@ -45,6 +54,9 @@ jobs:
 
       - name: Setup mise
         uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
+        with:
+          # デプロイ系 workflow は cache poisoning を避けるためキャッシュを使わない
+          cache: false
 
       - name: Install dependencies
         run: pnpm install

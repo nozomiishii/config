@@ -1,0 +1,82 @@
+name: Docs Check
+
+on:
+  workflow_call:
+    secrets:
+      OP_SERVICE_ACCOUNT_TOKEN:
+        required: true
+
+permissions: {}
+
+env:
+  CF_SEND_TELEMETRY: "false"
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  docs:
+    runs-on: ubuntu-slim
+    timeout-minutes: 15
+    permissions:
+      contents: read # actions/checkout でリポジトリのコードを取得するため
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup mise
+        uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
+
+      - name: Install dependencies
+        run: pnpm install
+
+      # apps/docs/tsconfig.json が eslint.config.ts を含み ../../src/eslint を読むため先に生成する
+      - name: Generate ESLint types
+        run: pnpm run typegen
+
+      - name: Build docs
+        run: pnpm --filter @nozomiishii/config-docs build
+
+      - name: Check generated route tree
+        run: git diff --exit-code apps/docs/src/routeTree.gen.ts
+
+      - name: Docs type check
+        run: pnpm --filter @nozomiishii/config-docs typecheck
+
+      - name: Dry-run Cloudflare deploy
+        run: pnpm --filter @nozomiishii/config-docs exec cf deploy --prebuilt --dry-run
+
+  storybook:
+    # Storybook の docgen worker は TypeScript プログラム全体を読み込み ubuntu-slim (5 GB) で OOM するため ubuntu-latest を使う
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read # actions/checkout でリポジトリのコードを取得するため
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup mise
+        uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
+
+      - name: Install dependencies
+        run: pnpm install
+
+      - name: Build Storybook
+        run: pnpm --filter @nozomiishii/config-docs storybook:build
+
+  storybook-test:
+    permissions:
+      contents: read
+    uses: $/.github/workflows/storybook-test.yaml
+    with:
+      working-directory: apps/docs
+    secrets:
+      OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
