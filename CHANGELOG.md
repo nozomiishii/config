@@ -2,19 +2,17 @@
 
 ## [1.5.1](https://github.com/nozomiishii/config/compare/v1.5.0...v1.5.1) (2026-12-31)
 
-
 ### Bug Fixes
 
-* skip fork PRs inside storybook-preview workflow ([#3283](https://github.com/nozomiishii/config/issues/3283)) ([8c4197f](https://github.com/nozomiishii/config/commit/8c4197f240f5e1d0c2aa30c58edd6970a2623ea9))
-
+- skip fork PRs inside storybook-preview workflow ([#3283](https://github.com/nozomiishii/config/issues/3283)) ([8c4197f](https://github.com/nozomiishii/config/commit/8c4197f240f5e1d0c2aa30c58edd6970a2623ea9))
 
 ### Miscellaneous
 
-* integrate preview D1 docs into cloudflare-preview ([#3272](https://github.com/nozomiishii/config/issues/3272)) ([12b6337](https://github.com/nozomiishii/config/commit/12b63370652953ca53eb08a3a875628405c3c5f4))
-* update dependency @tanstack/eslint-plugin-query to v5.108.11 ([#3274](https://github.com/nozomiishii/config/issues/3274)) ([74c9133](https://github.com/nozomiishii/config/commit/74c913313c493c42d1fc9e89f895b4ea27892f37))
-* update dependency eslint-plugin-jsdoc to v65.10.4 ([#3275](https://github.com/nozomiishii/config/issues/3275)) ([087c29f](https://github.com/nozomiishii/config/commit/087c29fbce35181b35f8cd5a87833028ef45cb88))
-* update dependency eslint-plugin-package-json to v1.15.3 ([#3279](https://github.com/nozomiishii/config/issues/3279)) ([dd10b2b](https://github.com/nozomiishii/config/commit/dd10b2b28822fa6ce55624541f3d7308a6d17caa))
-* update jdx/mise-action action to v5.7.1 ([#3280](https://github.com/nozomiishii/config/issues/3280)) ([aa7ed42](https://github.com/nozomiishii/config/commit/aa7ed421380f29a20374d41191fbbc58e67d6a48))
+- integrate preview D1 docs into cloudflare-preview ([#3272](https://github.com/nozomiishii/config/issues/3272)) ([12b6337](https://github.com/nozomiishii/config/commit/12b63370652953ca53eb08a3a875628405c3c5f4))
+- update dependency @tanstack/eslint-plugin-query to v5.108.11 ([#3274](https://github.com/nozomiishii/config/issues/3274)) ([74c9133](https://github.com/nozomiishii/config/commit/74c913313c493c42d1fc9e89f895b4ea27892f37))
+- update dependency eslint-plugin-jsdoc to v65.10.4 ([#3275](https://github.com/nozomiishii/config/issues/3275)) ([087c29f](https://github.com/nozomiishii/config/commit/087c29fbce35181b35f8cd5a87833028ef45cb88))
+- update dependency eslint-plugin-package-json to v1.15.3 ([#3279](https://github.com/nozomiishii/config/issues/3279)) ([dd10b2b](https://github.com/nozomiishii/config/commit/dd10b2b28822fa6ce55624541f3d7308a6d17caa))
+- update jdx/mise-action action to v5.7.1 ([#3280](https://github.com/nozomiishii/config/issues/3280)) ([aa7ed42](https://github.com/nozomiishii/config/commit/aa7ed421380f29a20374d41191fbbc58e67d6a48))
 
 ## [1.5.0](https://github.com/nozomiishii/config/compare/v1.4.1...v1.5.0) (2026-12-30)
 
