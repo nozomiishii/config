@@ -9,10 +9,10 @@ tags:
 To let an AI agent handle setup, paste the prompt on [Overview](/en/docs). Use this page for manual setup or to check the setup reference.
 
 ```text
-Install needed CLIs → Add config files → Add scripts / mise → Add shared CI → Verify checks
+Install needed tools → Add config files → Add scripts / mise → Add shared CI → Verify checks
 ```
 
-## Pick Tools and Peer Dependencies
+## Install Needed Tools
 
 Install `@nozomiishii/config` together with the peer dependencies for the tools you use. Put `lefthook`, `gh`, `shellcheck`, `zizmor`, and `"github:kjanat/actionlint"` in `mise.toml` `[tools]`, and all other packages in `devDependencies`. Repositories calling the shared [recommended.yaml](/en/docs/workflows/recommended) workflow (including non-JS/TS repositories) declare `node`, `pnpm`, `lefthook`, `gh`, `shellcheck`, `zizmor`, and `"github:kjanat/actionlint"` in `mise.toml`, and install `@nozomiishii/config`, `@commitlint/cli`, `remark-cli`, and `secretlint` in root `package.json`.
 

@@ -40,29 +40,32 @@ aliases:
 
 ## base（`tsconfig.json`）の設計
 
-### モジュール解決とトランスパイル
+### モジュール解決
 
 - `module: "preserve"`: `moduleResolution: "bundler"` 自動有効（[公式](https://www.typescriptlang.org/tsconfig/module.html#preserve)）
-- `noEmit: true`: JS 出力はバンドラへ任せる
-- `allowImportingTsExtensions: true`: Vite 設定等の `.ts` 相対 import を許可（拡張子なしも有効。[Vite#21546](https://github.com/vitejs/vite/issues/21546)・[Vite#22850](https://github.com/vitejs/vite/pull/22850)）
-- `esModuleInterop`・`allowJs`・`resolveJsonModule: true`: CJS / `.js` / `.json` import 用（`/lib` のみ `allowJs: false`）
+- `allowImportingTsExtensions: true`: Vite 設定等の `.ts` 相対 import を許可。拡張子なしも有効（[Vite#21546](https://github.com/vitejs/vite/issues/21546)・[Vite#22850](https://github.com/vitejs/vite/pull/22850)）
+- `esModuleInterop`・`allowJs`・`resolveJsonModule: true`: CJS / `.js` / `.json` import 用。`/lib` のみ `allowJs: false`
 - `forceConsistentCasingInFileNames: true`: macOS と Linux CI の大文字・小文字差を防ぐ
 - `moduleDetection: "force"`: 全ファイルをモジュール化し変数衝突を防ぐ（[解説](https://www.totaltypescript.com/cannot-redeclare-block-scoped-variable)）
+
+### トランスパイル
+
+- `noEmit: true`: JS 出力はバンドラへ任せる
 - `isolatedModules: true`: 単一ファイル変換ツールで安全な構文のみ許可
 - `verbatimModuleSyntax: true`: `import type` / `export type` を明示させる
 - `erasableSyntaxOnly: true`: `enum` 等を禁止し Node ネイティブ TS や `tsgo` でも動かす（[TS 5.8](https://devblogs.microsoft.com/typescript/announcing-typescript-5-8/)）
 
-### 型チェックの厳格さと速度
+### 型チェック
 
 - `noUncheckedIndexedAccess: true`: `strict` 外の追加チェック。添字アクセスに `undefined` を含める
 - `exactOptionalPropertyTypes: true`: `strict` 外の追加チェック。`x?: T` への明示的 `undefined` 代入を禁止
 - `noImplicitOverride: true`: 上書きメソッドに `override` を必須化
 - `skipLibCheck: true`: `node_modules` 内 `.d.ts` の再検査を省略（[解説動画](https://www.youtube.com/watch?v=zu-EgnbmcLY)）
 
-### 対象ランタイムと標準ライブラリ
+### 対象ランタイム
 
 - `target: "ES2025"`: Node 22+・モダンブラウザ向け（Iterator helpers・Set メソッド・`Promise.try`。[Node Target Mapping](https://github.com/microsoft/TypeScript/wiki/Node-Target-Mapping)）
-- `lib: ["ES2025", "ESNext.Disposable"]`: 未実装 `ESNext` を避けつつ Node 24+ の `using` / `await using` 型のみ追加（[MDN](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Symbol/dispose)・[caniuse](https://caniuse.com/wf-explicit-resource-management)。Safari 未対応のためブラウザコードは注意）
+- `lib: ["ES2025", "ESNext.Disposable"]`: 未実装 `ESNext` を避けつつ Node 24+ の `using` / `await using` 型のみ追加（[MDN](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Symbol/dispose)・[caniuse](https://caniuse.com/wf-explicit-resource-management)）。Safari 未対応のためブラウザコードは注意
 
 ## バリアントごとの差分
 

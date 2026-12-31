@@ -25,9 +25,9 @@ Markdown の検査に `@nozomiishii/config/remark`（remark + `remark-lint`）�
 export { default } from "@nozomiishii/config/remark";
 ```
 
-## 方針と選定理由
+## 設計方針
 
-- 検査専用（自動修正なし）。全ルールを `error` 登録し `--frail` なしで失敗させます。
+- 自動修正を行わない検査専用で、全ルールを `error` 登録し `--frail` なしで失敗させます。
 - 実行は利用側の `remark-cli` に任せます。JS / TS リンタから独立しているため、Oxlint 移行後も ESLint を残さずに済みます。
 - 必要な CLI が `remark-cli` だけなので、`eslint` や `typescript` を持たないリポジトリでも共通 CI（[recommended.yaml](/ja/docs/workflows/recommended)）から同じ設定で実行できます。
 - `unified` ベースのため MDX や Obsidian 構文もプラグインで拡張できます。
