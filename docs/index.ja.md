@@ -33,7 +33,7 @@ npx skills add nozomiishii/config --skill nozomiishii-config-setup -g
 | ツール | 参照先 | ドキュメント |
 | --- | --- | --- |
 | [commitlint](https://commitlint.js.org) | `@nozomiishii/config/commitlint` | [commitlint](/ja/docs/tools/commitlint) |
-| [ESLint](https://eslint.org/) | `@nozomiishii/config/eslint` | [ESLint](/ja/docs/tools/eslint) / [トラブルシューティング](/ja/docs/tools/eslint/troubleshooting) |
+| [ESLint](https://eslint.org/) | `@nozomiishii/config/eslint` | [ESLint](/ja/docs/tools/eslint) |
 | [lefthook](https://github.com/evilmartians/lefthook) | `node_modules/@nozomiishii/config/dist/lefthook/recommended.yaml` | [lefthook](/ja/docs/tools/lefthook) |
 | [oxfmt](https://oxc.rs/docs/guide/usage/formatter) | `@nozomiishii/config/oxfmt` | [oxfmt](/ja/docs/tools/oxfmt) |
 | [remark](https://remark.js.org) | `@nozomiishii/config/remark` | [remark](/ja/docs/tools/remark) |

@@ -24,8 +24,6 @@ const ROOT_PAGES = [
 
 const MAINTENANCE_PAGES = ["package-design", "workflow-design", "release-operations", "..."];
 
-const SORTED_SECTIONS = new Set(["Tools", "Workflows"]);
-
 const VIRTUAL_META: VirtualMetaEntry[] = [
   {
     locale: "ja",
@@ -78,64 +76,6 @@ export const docsClient = docs.client();
 export const source = loader(docsSource, {
   baseUrl: "/docs",
   i18n,
-  pageTree: {
-    transformers: [
-      {
-        root(node) {
-          const sortKey = (child: (typeof node.children)[number]): string => {
-            if (child.type === "page") {
-              return child.url;
-            }
-
-            if (child.type === "folder") {
-              return child.index?.url ?? (typeof child.name === "string" ? child.name : "");
-            }
-
-            return "";
-          };
-
-          const children: typeof node.children = [];
-          let index = 0;
-
-          while (index < node.children.length) {
-            const current = node.children[index];
-
-            if (!current) {
-              break;
-            }
-
-            children.push(current);
-            index += 1;
-
-            if (
-              current.type !== "separator" ||
-              typeof current.name !== "string" ||
-              !SORTED_SECTIONS.has(current.name)
-            ) {
-              continue;
-            }
-
-            const start = index;
-
-            while (index < node.children.length && node.children[index]?.type !== "separator") {
-              index += 1;
-            }
-
-            children.push(
-              ...node.children
-                .slice(start, index)
-                .toSorted((a, b) => sortKey(a).localeCompare(sortKey(b))),
-            );
-          }
-
-          return {
-            ...node,
-            children,
-          };
-        },
-      },
-    ],
-  },
 });
 
 export const docsLlms = llms(source, {

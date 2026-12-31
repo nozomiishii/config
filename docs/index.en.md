@@ -29,7 +29,7 @@ For manual setup and the peer dependency table, see [Getting Started](/en/docs/g
 | Tool | Entry / Path | Docs |
 | --- | --- | --- |
 | [commitlint](https://commitlint.js.org) | `@nozomiishii/config/commitlint` | [commitlint](/en/docs/tools/commitlint) |
-| [ESLint](https://eslint.org/) | `@nozomiishii/config/eslint` | [ESLint](/en/docs/tools/eslint) / [Troubleshooting](/en/docs/tools/eslint/troubleshooting) |
+| [ESLint](https://eslint.org/) | `@nozomiishii/config/eslint` | [ESLint](/en/docs/tools/eslint) |
 | [lefthook](https://github.com/evilmartians/lefthook) | `node_modules/@nozomiishii/config/dist/lefthook/recommended.yaml` | [lefthook](/en/docs/tools/lefthook) |
 | [oxfmt](https://oxc.rs/docs/guide/usage/formatter) | `@nozomiishii/config/oxfmt` | [oxfmt](/en/docs/tools/oxfmt) |
 | [remark](https://remark.js.org) | `@nozomiishii/config/remark` | [remark](/en/docs/tools/remark) |
