@@ -13,8 +13,12 @@ assert_lefthook_installed: true
 extends:
   - ./src/lefthook/hooks/commit-msg/commitlint.yaml
   - ./src/lefthook/hooks/post-merge/update-node-modules.yaml
+  - ./src/lefthook/hooks/pre-commit/actionlint.yaml
   - ./src/lefthook/hooks/pre-commit/remark.yaml
+  - ./src/lefthook/hooks/pre-commit/secretlint.yaml
+  - ./src/lefthook/hooks/pre-commit/shellcheck.yaml
   - ./src/lefthook/hooks/pre-commit/yaml.yaml
+  - ./src/lefthook/hooks/pre-commit/zizmor.yaml
 
 commit-msg:
   parallel: true

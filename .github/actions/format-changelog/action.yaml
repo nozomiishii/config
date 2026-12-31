@@ -1,0 +1,16 @@
+name: Format CHANGELOG.md on release PR
+description: Format CHANGELOG.md files on release-please PR branches with remark and unwrap-strong.
+
+inputs:
+  release-prs-json:
+    description: JSON array of release PR objects from release-please-action.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Format CHANGELOG.md
+      shell: bash
+      env:
+        RELEASE_PRS_JSON: ${{ inputs.release-prs-json }}
+      run: bash "${GITHUB_ACTION_PATH}/format-changelog.sh"

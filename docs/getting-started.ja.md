@@ -18,15 +18,16 @@ AI に導入を任せる場合はトップの [概要](/ja/docs) にあるプロ
 
 ## 使うツールと peer 依存を選ぶ
 
-`@nozomiishii/config` 本体と、使うツールの peer 依存を追加します。`lefthook` は `mise.toml` の `[tools]`、それ以外は `devDependencies` に入れます。共通 CI の [recommended.yaml](/ja/docs/workflows/recommended) を使うリポジトリでは、JS / TS 以外のリポジトリも含めて `mise.toml` に `node`・`pnpm`・`lefthook`、ルート `package.json` に `@nozomiishii/config`・`@commitlint/cli`・`remark-cli` を入れます。
+`@nozomiishii/config` 本体と、使うツールの peer 依存を追加します。`lefthook`・`gh`・`shellcheck`・`zizmor`・`"github:kjanat/actionlint"` は `mise.toml` の `[tools]`、それ以外は `devDependencies` に入れます。共通 CI の [recommended.yaml](/ja/docs/workflows/recommended) を使うリポジトリでは、JS / TS 以外のリポジトリも含めて `mise.toml` に `node`・`pnpm`・`lefthook`・`gh`・`shellcheck`・`zizmor`・`"github:kjanat/actionlint"`、ルート `package.json` に `@nozomiishii/config`・`@commitlint/cli`・`remark-cli`・`secretlint` を入れます。
 
 | 設定 | 追加する peer 依存・CLI | 目安 |
 | --- | --- | --- |
 | [commitlint](/ja/docs/tools/commitlint) | `@commitlint/cli` | コミットメッセージ検査 |
 | [ESLint](/ja/docs/tools/eslint) | `eslint`・`typescript` | JS / TS のコードがある |
-| [lefthook](/ja/docs/tools/lefthook) | `lefthook`（`mise.toml`） | Git hook の自動実行 |
+| [lefthook](/ja/docs/tools/lefthook) | `lefthook`（`mise.toml`） | Git hook の自動実行（`dist/lefthook/recommended.yaml` 利用時は `@commitlint/cli`・`remark-cli`・`secretlint` と `mise.toml` の `shellcheck`・`zizmor`・`"github:kjanat/actionlint"` も導入） |
 | [oxfmt](/ja/docs/tools/oxfmt) | `oxfmt` | コード・設定の整形 |
 | [remark](/ja/docs/tools/remark) | `remark-cli` | Markdown の書式検査 |
+| secretlint | `secretlint` | 秘密情報のスキャン（設定ファイル不要で推奨ルールを実行） |
 | [Storybook](/ja/docs/tools/storybook) | `storybook`・`vite`・フレームワーク（例: `@storybook/tanstack-react`） | UI カタログ |
 | [TSConfig](/ja/docs/tools/tsconfig) | `typescript` | TypeScript を使用 |
 | [Vitest（VRT）](/ja/docs/tools/storybook) | `vitest`・`@vitest/browser-playwright`・`playwright` | Storybook VRT・A11y テスト |
@@ -54,6 +55,7 @@ mise use lefthook
     "lint": "pnpm eslint .",
     "lint:fix": "pnpm eslint . --fix",
     "lint:md": "pnpm remark .",
+    "lint:secret": "secretlint \"**/*\"",
     "oxfmt": "oxfmt",
     "remark": "remark --silently-ignore --no-stdout --quiet --ignore-path .gitignore --ignore-pattern .git",
     "storybook:build": "storybook build",

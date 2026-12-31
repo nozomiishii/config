@@ -21,8 +21,8 @@ on:
         default: true
       build-self:
         description: >-
-          Build this repository before running commitlint and remark (for
-          nozomiishii/config self-dogfooding only).
+          Build this repository before running checks (for nozomiishii/config
+          self-dogfooding only).
         type: boolean
         required: false
         default: false
@@ -34,102 +34,34 @@ defaults:
     shell: bash
 
 jobs:
-  # 全チェックを 1 job の step として直列実行する Preset workflow。
+  # 全チェックを 1 job 内の parallel ステップとして実行する Preset workflow。
+  # コマンド定義と除外設定は Lefthook フラグメントへ一本化し、CI からも LEFTHOOK_CONFIG で同じファイルを呼ぶ。
   required:
     runs-on: ${{ inputs.runs-on }}
     timeout-minutes: 10
     permissions:
       contents: read
-      pull-requests: write # write: format revert PR titles, read: fetch PR titles / list PR files (dorny/paths-filter)
+      pull-requests: write # write: format revert PR titles, read: fetch PR titles
       actions: read # required by zizmor persona audits
+    env:
+      LEFTHOOK_HOOKS_DIR: ${{ inputs.build-self && 'dist/lefthook/hooks/pre-commit' || 'node_modules/@nozomiishii/config/dist/lefthook/hooks/pre-commit' }}
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: Setup caller node and pnpm
-        id: caller-mise
-        if: ${{ !cancelled() }}
+      - name: Setup caller tools
         uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
         with:
           # self-hosted はマシンの ~/.local/share/mise が永続キャッシュとして機能するため、
           # 数百 MB の GitHub cache 保存がハング・job timeout の原因になる。GitHub-hosted のみ有効化する。
           cache: ${{ runner.environment == 'github-hosted' }}
-          cache_key_prefix: mise-caller-node-pnpm-v1
+          cache_key_prefix: mise-recommended-tools-v2
           add_shims_to_path: false
-          install_args: node pnpm
-
-      # jdx/mise-action の mise_toml 入力は working_directory を無視して cwd/mise.toml を上書きするため、
-      # ワークフロー固定ツールは RUNNER_TEMP 配下へ書き出して working_directory で渡す
-      - name: Prepare workflow tools config
-        if: ${{ !cancelled() && steps.caller-mise.outcome == 'success' }}
-        env:
-          # renovate: datasource=github-releases depName=astral-sh/uv
-          UV_VERSION: "0.14.0"
-          # renovate: datasource=github-releases depName=cli/cli
-          GH_VERSION: "2.108.0"
-          # renovate: datasource=github-releases depName=koalaman/shellcheck
-          SHELLCHECK_VERSION: "0.12.0"
-          # renovate: datasource=github-releases depName=kjanat/actionlint
-          ACTIONLINT_VERSION: "1.17.1"
-        run: |
-          set -euo pipefail
-          mise_dir="${RUNNER_TEMP}/mise-workflow"
-          mkdir -p "${mise_dir}"
-          cat > "${mise_dir}/mise.toml" <<EOF
-          [tools]
-          uv = "${UV_VERSION}"
-          gh = "${GH_VERSION}"
-          shellcheck = "${SHELLCHECK_VERSION}"
-          "github:kjanat/actionlint" = "${ACTIONLINT_VERSION}"
-          EOF
-          mise trust "${mise_dir}/mise.toml"
-
-      - name: Setup workflow tools
-        if: ${{ !cancelled() && steps.caller-mise.outcome == 'success' }}
-        uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
-        with:
-          working_directory: ${{ runner.temp }}/mise-workflow
-          cache: ${{ runner.environment == 'github-hosted' }}
-          cache_key_prefix: mise-workflow-tools-v1
-          add_shims_to_path: false
-
-      # checkout されるのは caller リポジトリのみのため、このリポジトリの
-      # .github/scripts/*.sh と .github/zizmor*.yaml を workspace 外の RUNNER_TEMP へ展開する
-      - name: Fetch workflow assets
-        if: ${{ !cancelled() }}
-        env:
-          WORKFLOW_REPO: ${{ job.workflow_repository }}
-          WORKFLOW_SHA: ${{ job.workflow_sha }}
-        run: |
-          set -euo pipefail
-          if [[ ! "${WORKFLOW_SHA}" =~ ^[0-9a-f]{40}$ ]]; then
-            echo "Invalid workflow SHA: ${WORKFLOW_SHA}" >&2
-            exit 1
-          fi
-          rm -rf "${RUNNER_TEMP}/workflows"
-          mkdir -p "${RUNNER_TEMP}/workflows"
-          curl -sSfL --retry 3 "https://codeload.github.com/${WORKFLOW_REPO}/tar.gz/${WORKFLOW_SHA}" \
-            | tar -xz -C "${RUNNER_TEMP}/workflows" --strip-components=1
-
-      # ----------------------------------------------------------------
-      # secret-scan (node_modules 配置前に実行してスキャン対象をソースのみに絞る)
-      # ----------------------------------------------------------------
-
-      - name: Run secretlint
-        if: ${{ !cancelled() }}
-        env:
-          # renovate: datasource=npm depName=@secretlint/quick-start
-          SECRETLINT_VERSION: "14.0.0"
-        run: bash "${RUNNER_TEMP}/workflows/.github/scripts/run-secretlint.sh"
-
-      # ----------------------------------------------------------------
-      # install root dependencies
-      # ----------------------------------------------------------------
+          install_args: node pnpm lefthook gh shellcheck zizmor github:kjanat/actionlint
 
       - name: Install root dependencies
-        if: ${{ !cancelled() && steps.caller-mise.outcome == 'success' && (github.event_name == 'pull_request' || inputs.remark) }}
         env:
           BUILD_SELF: ${{ inputs.build-self }}
         run: |
@@ -141,63 +73,51 @@ jobs:
             pnpm install --frozen-lockfile --ignore-scripts --filter .
           fi
 
-      # ----------------------------------------------------------------
-      # pull-request
-      # ----------------------------------------------------------------
+      - parallel:
+          - name: Run secretlint
+            env:
+              LEFTHOOK_CONFIG: ${{ env.LEFTHOOK_HOOKS_DIR }}/secretlint.yaml
+            run: lefthook run pre-commit --all-files --no-auto-install --no-stage-fixed --no-tty
 
-      - name: Format revert PR title
-        if: ${{ !cancelled() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.event.pull_request.title, 'Revert "') }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR_TITLE: ${{ github.event.pull_request.title }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          REPO: ${{ github.repository }}
-        run: bash "${RUNNER_TEMP}/workflows/.github/scripts/format-revert-pr-title.sh"
+          - name: Validate PR title
+            if: ${{ github.event_name == 'pull_request' }}
+            env:
+              GH_TOKEN: ${{ github.token }}
+              IS_SAME_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+              PR_TITLE: ${{ github.event.pull_request.title }}
+              PR_NUMBER: ${{ github.event.pull_request.number }}
+              REPO: ${{ github.repository }}
+            run: |
+              set -euo pipefail
+              # GitHub の Revert ボタンが生成する `Revert "..."` を conventional commits 形式へ変換する。
+              # GitHub 側にテンプレート変更機能はない: https://github.com/orgs/community/discussions/121757
+              if [[ "${IS_SAME_REPO}" == "true" && "${PR_TITLE}" == 'Revert "'* ]]; then
+                new_title="revert: ${PR_TITLE#Revert }"
+                gh pr edit "${PR_NUMBER}" --title "${new_title}" --repo "${REPO}"
+              fi
+              pr_title=$(gh pr view "${PR_NUMBER}" --repo "${REPO}" --json title --jq .title)
+              printf '%s' "${pr_title}" | env -u GH_TOKEN pnpm exec commitlint \
+                --help-url https://github.com/nozomiishii/config \
+                --verbose
 
-      - name: Validate PR title
-        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          REPO: ${{ github.repository }}
-        run: bash "${RUNNER_TEMP}/workflows/.github/scripts/validate-pr-title.sh"
+          - name: Run remark
+            if: ${{ inputs.remark }}
+            env:
+              LEFTHOOK_CONFIG: ${{ env.LEFTHOOK_HOOKS_DIR }}/remark.yaml
+            run: lefthook run pre-commit --all-files --no-auto-install --no-stage-fixed --no-tty
 
-      # ----------------------------------------------------------------
-      # markdown
-      # ----------------------------------------------------------------
+          - name: Run actionlint
+            env:
+              LEFTHOOK_CONFIG: ${{ env.LEFTHOOK_HOOKS_DIR }}/actionlint.yaml
+            run: lefthook run pre-commit --all-files --no-auto-install --no-stage-fixed --no-tty
 
-      - name: Run remark
-        if: ${{ !cancelled() && inputs.remark }}
-        run: bash "${RUNNER_TEMP}/workflows/.github/scripts/run-remark.sh"
+          - name: Run shellcheck
+            env:
+              LEFTHOOK_CONFIG: ${{ env.LEFTHOOK_HOOKS_DIR }}/shellcheck.yaml
+            run: lefthook run pre-commit --all-files --no-auto-install --no-stage-fixed --no-tty
 
-      # ----------------------------------------------------------------
-      # github-actions
-      # ----------------------------------------------------------------
-
-      - name: Detect workflow changes
-        id: changes
-        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
-        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
-        with:
-          filters: |
-            src:
-              - '.github/**/*.yaml'
-              - '.github/**/*.yml'
-              - '.github/**/*.sh'
-
-      - name: Run actionlint
-        if: ${{ !cancelled() && steps.changes.outputs.src == 'true' }}
-        run: actionlint -color
-
-      - name: Run shellcheck
-        if: ${{ !cancelled() && steps.changes.outputs.src == 'true' }}
-        run: bash "${RUNNER_TEMP}/workflows/.github/scripts/run-shellcheck.sh"
-
-      - name: Run zizmor
-        if: ${{ !cancelled() && steps.changes.outputs.src == 'true' }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO_PRIVATE: ${{ github.event.repository.private }}
-          # renovate: datasource=pypi depName=zizmor
-          ZIZMOR_VERSION: "1.33.1"
-        run: bash "${RUNNER_TEMP}/workflows/.github/scripts/run-zizmor.sh"
+          - name: Run zizmor
+            env:
+              GH_TOKEN: ${{ github.token }}
+              LEFTHOOK_CONFIG: ${{ env.LEFTHOOK_HOOKS_DIR }}/zizmor.yaml
+            run: lefthook run pre-commit --all-files --no-auto-install --no-stage-fixed --no-tty

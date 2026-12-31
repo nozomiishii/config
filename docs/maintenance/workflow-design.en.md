@@ -45,7 +45,7 @@ GitHub composes reusable workflow check names as `<caller-job-name> / <reusable-
 | --- | --- | --- | --- |
 | Single-tool | `pull-request.yaml` | Verb describing role (`validate`, `lint`, `scan`, `build`, etc.) | `pull-request / validate` |
 | Aggregator pattern | `github-actions.yaml` | Tool names (`actionlint`, `zizmor`, etc.) plus `required` | `github-actions / actionlint`, `github-actions / required` |
-| Preset | `recommended.yaml` | Single `required` job (tools run as sequential steps) | `recommended / required` |
+| Preset | `recommended.yaml` | Single `required` job (tools run in `parallel:` steps) | `recommended / required` |
 
 - Callers of `recommended.yaml` must name the job `recommended`, including Dogfood callers (`_<name>.yaml`).
 
@@ -53,11 +53,10 @@ GitHub composes reusable workflow check names as `<caller-job-name> / <reusable-
 
 Keep every check inside a single job running reliably:
 
-- Attach `if: ${{ !cancelled() }}` to check steps so an earlier failure does not skip later checks.
-  - Never use `always()`, which also runs on cancelled jobs.
+- Run independent check steps inside a `- parallel:` block so one failure does not skip sibling checks (for sequential steps that must keep running, use `if: ${{ !cancelled() }}` and never `always()`, which also runs on cancelled jobs).
 - Gate conditional checks (such as `paths-filter`) at the step `if` level so the job always completes and required checks never hang as pending.
 - Identify which tool failed from the step name inside the job.
-- Pin tool configs and versions via flags or environment variables rather than auto-discovery or `latest`.
+- Pin tool versions in the caller's `mise.toml` and `package.json` instead of relying on `latest`, and pass config paths explicitly so local and CI runs behave identically.
 - Add new checks as steps in the Preset first; split out a single-tool workflow only when standalone usage is needed.
 
 ## Aggregator Pattern Principles

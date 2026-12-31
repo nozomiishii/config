@@ -9,18 +9,18 @@ aliases:
   - lefthookフラグメント
 ---
 
-`node_modules/@nozomiishii/config/dist/lefthook/` 配下を 2 層構成で提供しています。利用側の `node_modules/.bin/` を呼ぶため、使うフックに対応する CLI を `devDependencies` に入れます。
+`node_modules/@nozomiishii/config/dist/lefthook/` 配下を 2 層構成で提供しています。Node 製 CLI は利用側の `node_modules/.bin/`、それ以外の CLI は `mise.toml` で導入したコマンドを呼ぶため、使うフックに対応する CLI を揃えます。
 
 ```text
 dist/lefthook/
-├── recommended.yaml            ← hooks/ 配下の全フラグメントを読込
+├── recommended.yaml            ← hooks/ の全フラグメントを読込
 └── hooks/
     └── <hook>/<name>.yaml      ← 個別フラグメント（一覧は下の表）
 ```
 
 ## 基本設定
 
-リポジトリルートに `lefthook.yaml` を置きます（`hooks/pre-commit/yaml.yaml` は `.yml` を止めるため拡張子は `.yaml` にします）。`recommended.yaml` を使う場合は、下の表で必要な CLI が記載されているものをあわせて導入します。`format` / `lint` ジョブは `oxfmt` / `eslint` を入れた場合だけ書きます。
+リポジトリルートに `lefthook.yaml` を置きます（`hooks/pre-commit/yaml.yaml` は `.yml` を止めるため拡張子は `.yaml` にします）。`recommended.yaml` を使う場合は、下の表で必要な CLI が記載されているものをあわせて導入します。`format` / `lint` ジョブは `oxfmt` / `eslint` を入れた場合だけ書きます。self-hosted runner を使う private リポジトリでは、リポジトリ側の `.github/zizmor.yaml` で `self-hosted-runner` を上書きします（[recommended: zizmor の構成](/ja/docs/workflows/recommended#zizmor-の構成)）。
 
 ```yaml
 # lefthook.yaml（全部まとめて使う場合）
@@ -54,8 +54,14 @@ extends:
 | --- | --- | --- | --- |
 | `hooks/commit-msg/commitlint.yaml` | `commit-msg` | `@commitlint/cli` | コミットメッセージ検査 |
 | `hooks/post-merge/update-node-modules.yaml` | `post-merge` | なし | lockfile 変更時に依存を更新 |
+| `hooks/pre-commit/actionlint.yaml` | `pre-commit` | `"github:kjanat/actionlint"`（`mise.toml`） | `.github/workflows/` 変更時にワークフロー構文を検査 |
 | `hooks/pre-commit/remark.yaml` | `pre-commit` | `remark-cli` | ステージ済み `.md` を検査 |
+| `hooks/pre-commit/secretlint.yaml` | `pre-commit` | `secretlint` | ステージ済みファイルの秘密情報をスキャン |
+| `hooks/pre-commit/shellcheck.yaml` | `pre-commit` | `shellcheck`（`mise.toml`） | `.github/**/*.sh` 変更時にシェルスクリプトを検査 |
 | `hooks/pre-commit/yaml.yaml` | `pre-commit` | なし | `.yml` 追加を止め `.yaml` 統一 |
+| `hooks/pre-commit/zizmor.yaml` | `pre-commit` | `zizmor`（`mise.toml`） | `.github/` 変更時に監査（`.github/zizmor.yaml` が無ければ `dist/zizmor/zizmor.yaml` を使用） |
+
+`pre-commit` フラグメントのうち 5 つ（`actionlint`・`remark`・`secretlint`・`shellcheck`・`zizmor`）は、CI の [recommended.yaml](/ja/docs/workflows/recommended) からも `LEFTHOOK_CONFIG` と `--all-files` でそのまま実行されます。ローカルでリポジトリ全体の `pre-commit` フックを一括実行したい場合は `lefthook run pre-commit --all-files` を使えます。
 
 ## 設定を書くときの注意点
 
@@ -87,7 +93,7 @@ extends:
   - node_modules/@nozomiishii/config/dist/lefthook/hooks/commit-msg/commitlint.yaml
 ```
 
-## 共有方式の選定理由と見直しのタイミング
+## `remotes` ではなく `extends` を選ぶ理由
 
 npm パッケージ名での `extends` は未対応（[evilmartians/lefthook#1356](https://github.com/evilmartians/lefthook/issues/1356)、追跡 [#3206](https://github.com/nozomiishii/config/issues/3206)）です。
 

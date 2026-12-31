@@ -14,15 +14,16 @@ Install needed CLIs → Add config files → Add scripts / mise → Add shared C
 
 ## Pick Tools and Peer Dependencies
 
-Install `@nozomiishii/config` together with the peer dependencies for the tools you use. Put `lefthook` in `mise.toml` `[tools]` and all other packages in `devDependencies`. Repositories calling the shared [recommended.yaml](/en/docs/workflows/recommended) workflow (including non-JS/TS repositories) declare `node`, `pnpm`, and `lefthook` in `mise.toml` and install `@nozomiishii/config`, `@commitlint/cli`, and `remark-cli` in root `package.json`.
+Install `@nozomiishii/config` together with the peer dependencies for the tools you use. Put `lefthook`, `gh`, `shellcheck`, `zizmor`, and `"github:kjanat/actionlint"` in `mise.toml` `[tools]`, and all other packages in `devDependencies`. Repositories calling the shared [recommended.yaml](/en/docs/workflows/recommended) workflow (including non-JS/TS repositories) declare `node`, `pnpm`, `lefthook`, `gh`, `shellcheck`, `zizmor`, and `"github:kjanat/actionlint"` in `mise.toml`, and install `@nozomiishii/config`, `@commitlint/cli`, `remark-cli`, and `secretlint` in root `package.json`.
 
 | Config | Peer dependencies / CLIs | When to enable |
 | --- | --- | --- |
 | [commitlint](/en/docs/tools/commitlint) | `@commitlint/cli` | Commit message checks |
 | [ESLint](/en/docs/tools/eslint) | `eslint`, `typescript` | JS / TS source code |
-| [lefthook](/en/docs/tools/lefthook) | `lefthook` (`mise.toml`) | Automatic Git hooks |
+| [lefthook](/en/docs/tools/lefthook) | `lefthook` (`mise.toml`) | Automatic Git hooks (`dist/lefthook/recommended.yaml` also requires `@commitlint/cli`, `remark-cli`, `secretlint`, and `shellcheck`, `zizmor`, `"github:kjanat/actionlint"` in `mise.toml`) |
 | [oxfmt](/en/docs/tools/oxfmt) | `oxfmt` | Formatting code and configs |
 | [remark](/en/docs/tools/remark) | `remark-cli` | Markdown linting |
+| secretlint | `secretlint` | Secret scanning (zero-config recommended rules) |
 | [Storybook](/en/docs/tools/storybook) | `storybook`, `vite`, framework (e.g. `@storybook/tanstack-react`) | UI catalog |
 | [TSConfig](/en/docs/tools/tsconfig) | `typescript` | TypeScript project |
 | [Vitest (VRT)](/en/docs/tools/storybook) | `vitest`, `@vitest/browser-playwright`, `playwright` | Storybook VRT & a11y tests |
@@ -50,6 +51,7 @@ Add only the scripts for the tools you installed. Pair `format` with `oxfmt`, `l
     "lint": "pnpm eslint .",
     "lint:fix": "pnpm eslint . --fix",
     "lint:md": "pnpm remark .",
+    "lint:secret": "secretlint \"**/*\"",
     "oxfmt": "oxfmt",
     "remark": "remark --silently-ignore --no-stdout --quiet --ignore-path .gitignore --ignore-pattern .git",
     "storybook:build": "storybook build",

@@ -6,7 +6,7 @@ tags:
   - git-hooks
 ---
 
-Provided under `node_modules/@nozomiishii/config/dist/lefthook/` in two layers. Each hook calls the CLI in consumer `node_modules/.bin/`, so install matching CLIs in `devDependencies`.
+Provided under `node_modules/@nozomiishii/config/dist/lefthook/` in two layers. Node CLIs run from consumer `node_modules/.bin/` (`devDependencies`) and other CLIs run from `mise.toml`, so install every CLI required by the hooks you enable.
 
 ```text
 dist/lefthook/
@@ -17,7 +17,7 @@ dist/lefthook/
 
 ## Basic Setup
 
-Place `lefthook.yaml` at the repository root (use `.yaml`, not `.yml`, because `hooks/pre-commit/yaml.yaml` rejects `.yml`). When using `recommended.yaml`, install every required CLI listed in the table below. Include the `format` and `lint` jobs only when `oxfmt` and `eslint` are installed.
+Place `lefthook.yaml` at the repository root (use `.yaml`, not `.yml`, because `hooks/pre-commit/yaml.yaml` rejects `.yml`). When using `recommended.yaml`, install every required CLI listed in the table below. Include the `format` and `lint` jobs only when `oxfmt` and `eslint` are installed. Private repositories using self-hosted runners add `.github/zizmor.yaml` to override `self-hosted-runner` ([recommended: zizmor Setup](/en/docs/workflows/recommended#zizmor-setup)).
 
 ```yaml
 # lefthook.yaml (load all fragments via recommended.yaml)
@@ -51,8 +51,14 @@ extends:
 | --- | --- | --- | --- |
 | `hooks/commit-msg/commitlint.yaml` | `commit-msg` | `@commitlint/cli` | Validate commit messages |
 | `hooks/post-merge/update-node-modules.yaml` | `post-merge` | None | Update dependencies when lockfiles change |
+| `hooks/pre-commit/actionlint.yaml` | `pre-commit` | `"github:kjanat/actionlint"` (`mise.toml`) | Lint workflows when `.github/workflows/` changes |
 | `hooks/pre-commit/remark.yaml` | `pre-commit` | `remark-cli` | Lint staged `.md` files |
+| `hooks/pre-commit/secretlint.yaml` | `pre-commit` | `secretlint` | Scan staged files for secrets |
+| `hooks/pre-commit/shellcheck.yaml` | `pre-commit` | `shellcheck` (`mise.toml`) | Lint staged `.github/**/*.sh` scripts |
 | `hooks/pre-commit/yaml.yaml` | `pre-commit` | None | Reject new `.yml` files in favor of `.yaml` |
+| `hooks/pre-commit/zizmor.yaml` | `pre-commit` | `zizmor` (`mise.toml`) | Audit `.github/` (uses `.github/zizmor.yaml` if present, otherwise `dist/zizmor/zizmor.yaml`) |
+
+Five `pre-commit` fragments (`actionlint`, `remark`, `secretlint`, `shellcheck`, `zizmor`) are also invoked directly from CI ([recommended.yaml](/en/docs/workflows/recommended)) via `LEFTHOOK_CONFIG` and `--all-files`. To run all `pre-commit` hooks across the entire repository locally, run `lefthook run pre-commit --all-files`.
 
 ## Common Pitfalls
 

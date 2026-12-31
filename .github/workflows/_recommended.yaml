@@ -19,9 +19,9 @@ jobs:
   recommended:
     permissions:
       contents: read # required by actions/checkout
-      pull-requests: write # write: format revert PR titles, read: validate PR titles / list PR files (dorny/paths-filter)
+      pull-requests: write # write: format revert PR titles, read: validate PR titles
       actions: read # required by zizmor persona audits and referenced_workflows resolution
     uses: $/.github/workflows/recommended.yaml
     with:
-      # 未公開の変更を PR 時点でそのまま検証するため、ビルド後に commitlint・remark を実行する
+      # 未公開の変更を PR 時点でそのまま検証するため、ビルド後の dist/ で各チェックを実行する
       build-self: true
