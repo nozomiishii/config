@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.7.0](https://github.com/nozomiishii/config/compare/v1.6.0...v1.7.0) (2027-01-01)
+
+### Features
+
+- gate Docs CD on shared check workflow ([#3286](https://github.com/nozomiishii/config/issues/3286)) ([4ded0a3](https://github.com/nozomiishii/config/commit/4ded0a3c9d09e5d7db6933ba7987fe9ab501eba9))
+- unify workflow naming convention ([#3296](https://github.com/nozomiishii/config/issues/3296)) ([4493230](https://github.com/nozomiishii/config/commit/44932309853ea7f0f50ea4c08dc42a27b988d196))
+
+### Miscellaneous
+
+- deduplicate AGENTS.md ESLint policy and refine doc headings ([#3291](https://github.com/nozomiishii/config/issues/3291)) ([5a3534a](https://github.com/nozomiishii/config/commit/5a3534a2072df954a5eba5e1cf6cc6e846062a2d))
+- merge ESLint troubleshooting into single ESLint docs page ([#3287](https://github.com/nozomiishii/config/issues/3287)) ([0ffb7b5](https://github.com/nozomiishii/config/commit/0ffb7b5b7e8c561797afcf521b864771aa8ef3ff))
+- update dependency @tanstack/eslint-plugin-query to v5.109.0 ([#3293](https://github.com/nozomiishii/config/issues/3293)) ([1117c14](https://github.com/nozomiishii/config/commit/1117c14a64ff5d24d5542251183498ace0446cf9))
+- update dependency oxfmt to v0.85.0 ([#3294](https://github.com/nozomiishii/config/issues/3294)) ([2ebdaf3](https://github.com/nozomiishii/config/commit/2ebdaf3d84c1dbe539631f034d4b0b969aafa21e))
+- update dependency typescript-eslint to v8.78.0 ([#3295](https://github.com/nozomiishii/config/issues/3295)) ([fc43534](https://github.com/nozomiishii/config/commit/fc43534fd13a99598a78156b2adaf63a75f98a9c))
+- update storybook to v11.1.2 ([#3292](https://github.com/nozomiishii/config/issues/3292)) ([34fa5e3](https://github.com/nozomiishii/config/commit/34fa5e30a0d98bda840b1242255718099a3e0dac))
+
 ## [1.6.0](https://github.com/nozomiishii/config/compare/v1.5.1...v1.6.0) (2026-12-31)
 
 ### Features
