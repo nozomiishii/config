@@ -39,7 +39,7 @@ jobs:
               - '.github/workflows/__docs-cd.yaml'
               - '.github/workflows/_docs-ci.yaml'
               - '.github/workflows/_docs-preview-cleanup.yaml'
-              - '.github/workflows/docs-check.reusable.yaml'
+              - '.github/workflows/docs-ci.reusable.yaml'
               - 'mise.toml'
               - 'mise.lock'
               - 'pnpm-lock.yaml'
@@ -56,8 +56,8 @@ jobs:
     needs: [changes]
     if: github.event_name == 'workflow_dispatch' || needs.changes.outputs.docs == 'true'
     permissions:
-      contents: read # docs-check.reusable.yaml の checkout に必要
-    uses: $/.github/workflows/docs-check.reusable.yaml
+      contents: read # docs-ci.reusable.yaml の checkout に必要
+    uses: $/.github/workflows/docs-ci.reusable.yaml
     secrets:
       OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
 

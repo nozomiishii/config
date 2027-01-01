@@ -9,7 +9,7 @@ on:
       - "apps/docs/**"
       - "docs/**"
       - ".github/workflows/__docs-cd.yaml"
-      - ".github/workflows/docs-check.reusable.yaml"
+      - ".github/workflows/docs-ci.reusable.yaml"
       - "mise.toml"
       - "mise.lock"
       - "pnpm-lock.yaml"
@@ -34,8 +34,8 @@ jobs:
   check:
     if: github.ref == 'refs/heads/main'
     permissions:
-      contents: read # docs-check.reusable.yaml の checkout に必要
-    uses: $/.github/workflows/docs-check.reusable.yaml
+      contents: read # docs-ci.reusable.yaml の checkout に必要
+    uses: $/.github/workflows/docs-ci.reusable.yaml
     secrets:
       OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
 
