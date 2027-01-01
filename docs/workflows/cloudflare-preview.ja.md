@@ -1,26 +1,26 @@
 ---
 title: "cloudflare-preview"
-description: "Cloudflare Workers の PR プレビュー作成・削除を行う cloudflare-preview.yaml と cloudflare-preview-cleanup.yaml の使い方と設計をまとめています。"
+description: "Cloudflare Workers の PR プレビュー作成・削除を行う _cloudflare-preview.yaml と _cloudflare-preview-cleanup.yaml の使い方と設計をまとめています。"
 tags:
   - github-actions
   - cloudflare
 aliases:
-  - cloudflare-preview.yaml
-  - cloudflare-preview-cleanup.yaml
+  - _cloudflare-preview.yaml
+  - _cloudflare-preview-cleanup.yaml
   - cloudflare-preview の設計
   - preview の D1 管理
   - PREVIEW_D1_ID
 ---
 
-Cloudflare Workers の PR プレビュー作成と削除を、[`cloudflare-preview.yaml`](https://github.com/nozomiishii/config/blob/main/.github/workflows/cloudflare-preview.yaml) と [`cloudflare-preview-cleanup.yaml`](https://github.com/nozomiishii/config/blob/main/.github/workflows/cloudflare-preview-cleanup.yaml) の 2 本の reusable workflow で提供しています。内部の長い処理は自己リポジトリ参照（`$/`）の Composite Actions に分けています。
+Cloudflare Workers の PR プレビュー作成と削除を、[`_cloudflare-preview.yaml`](https://github.com/nozomiishii/config/blob/main/.github/workflows/_cloudflare-preview.yaml) と [`_cloudflare-preview-cleanup.yaml`](https://github.com/nozomiishii/config/blob/main/.github/workflows/_cloudflare-preview-cleanup.yaml) の 2 本の reusable workflow で提供しています。内部の長い処理は自己リポジトリ参照（`$/`）の Composite Actions に分けています。
 
 ```text
-PR 作成・push → cloudflare-preview.yaml
+PR 作成・push → _cloudflare-preview.yaml
   ├─ $/.github/actions/cloudflare-preview-deploy   D1 作成・ビルド・deploy・古い D1 削除
   ├─ $/.github/actions/cloudflare-access-verify    Access 保護検証
   └─ $/.github/actions/pr-comment-upsert           PR コメント投稿・更新
 
-PR クローズ   → cloudflare-preview-cleanup.yaml
+PR クローズ   → _cloudflare-preview-cleanup.yaml
   └─ $/.github/actions/cloudflare-preview-cleanup  preview 削除・一時 D1 削除
 ```
 
@@ -34,7 +34,7 @@ cloudflare-preview:
   permissions:
     contents: read
     pull-requests: write
-  uses: nozomiishii/config/.github/workflows/cloudflare-preview.yaml@<sha> # vX.Y.Z
+  uses: nozomiishii/config/.github/workflows/_cloudflare-preview.yaml@<sha> # vX.Y.Z
   with:
     working-directory: apps/app
     d1-migrations-dir: drizzle # D1 を使わない場合は省略
@@ -59,7 +59,7 @@ jobs:
   cloudflare-preview-cleanup:
     permissions:
       contents: read
-    uses: nozomiishii/config/.github/workflows/cloudflare-preview-cleanup.yaml@<sha> # vX.Y.Z
+    uses: nozomiishii/config/.github/workflows/_cloudflare-preview-cleanup.yaml@<sha> # vX.Y.Z
     with:
       working-directory: apps/app
       d1: true # D1 を使わない場合は省略
@@ -77,17 +77,17 @@ jobs:
 | 1 つの workflow YAML に全処理を直書き | 見送り | bash が長くなり、処理の流れを追いにくい |
 | Composite Actions のみ公開して利用側で組み立て | 見送り | 利用側の各リポジトリに毎回ビルド・認証・デプロイの YAML を書く手間が残る |
 
-- 本リポジトリ自身も [`_docs-ci.yaml`](https://github.com/nozomiishii/config/blob/main/.github/workflows/_docs-ci.yaml) と [`_docs-preview-cleanup.yaml`](https://github.com/nozomiishii/config/blob/main/.github/workflows/_docs-preview-cleanup.yaml) で `apps/docs` のプレビューを Dogfood 検証しています。
+- 本リポジトリ自身も [`docs-ci.yaml`](https://github.com/nozomiishii/config/blob/main/.github/workflows/docs-ci.yaml) と [`docs-preview-cleanup.yaml`](https://github.com/nozomiishii/config/blob/main/.github/workflows/docs-preview-cleanup.yaml) で `apps/docs` のプレビューを検証しています。
 
 ## 運用仕様
 
-`inputs`・`secrets`・`outputs` の全定義と既定値（`runs-on` の既定値 `ubuntu-slim` や `cloudflare-preview.yaml` の `outputs.preview-url` を含む）は、[`cloudflare-preview.yaml`](https://github.com/nozomiishii/config/blob/main/.github/workflows/cloudflare-preview.yaml) と [`cloudflare-preview-cleanup.yaml`](https://github.com/nozomiishii/config/blob/main/.github/workflows/cloudflare-preview-cleanup.yaml) を参照してください。
+`inputs`・`secrets`・`outputs` の全定義と既定値（`runs-on` の既定値 `ubuntu-slim` や `_cloudflare-preview.yaml` の `outputs.preview-url` を含む）は、[`_cloudflare-preview.yaml`](https://github.com/nozomiishii/config/blob/main/.github/workflows/_cloudflare-preview.yaml) と [`_cloudflare-preview-cleanup.yaml`](https://github.com/nozomiishii/config/blob/main/.github/workflows/_cloudflare-preview-cleanup.yaml) を参照してください。
 
 - 呼び出し側リポジトリの `mise.toml` に `node`・`pnpm`・`op`・`jq`・`gh` が定義されており、対象アプリで `cf`（Cloudflare CLI）と `pnpm build --mode preview` を実行できる前提です。
   - ビルド時は `CLOUDFLARE_PREVIEW_BUILD=true` を渡します。`d1-migrations-dir` を指定したときは一時 D1 の `PREVIEW_D1_ID` と `PREVIEW_D1_NAME` も渡します。
 - Cloudflare 認証情報は `1password/load-secrets-action` で `op://<リポジトリ名>/cloudflare/CLOUDFLARE_API_TOKEN` と `CLOUDFLARE_ACCOUNT_ID` を読み込みます。
 - Worker 名と一時 D1 名のプレフィックスは `<working-directory>/package.json` の `name` から `@scope/` を除いた値で解決します。
-  - `cloudflare-preview-cleanup.yaml` は `workers` で複数 Worker をカンマ区切り指定でき、`workflow_dispatch` 実行時は `pr-number` で対象 PR を指定できます。
+  - `_cloudflare-preview-cleanup.yaml` は `workers` で複数 Worker をカンマ区切り指定でき、`workflow_dispatch` 実行時は `pr-number` で対象 PR を指定できます。
 - Worker シークレットは次の順で自動判定し、workflow の入力を増やしません。
   - `package.json` に `env:preview` スクリプトがあれば `pnpm --silent run env:preview` の `.env` 形式（`KEY="VALUE"`）の出力を `--secrets-file=/dev/stdin` へ渡します。動的トークン生成を伴うアプリ向けの逃げ道です。
   - `.env.preview` があれば `op inject -i .env.preview` の出力を渡します。

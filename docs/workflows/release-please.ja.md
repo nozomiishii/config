@@ -1,24 +1,24 @@
 ---
 title: "release-please"
-description: "1Password からの GitHub App トークン発行、Release Please 実行、生成された CHANGELOG.md の remark 整形までを 1 ジョブで行う release-please.yaml の使い方をまとめています。"
+description: "1Password からの GitHub App トークン発行、Release Please 実行、生成された CHANGELOG.md の remark 整形までを 1 ジョブで行う _release-please.yaml の使い方をまとめています。"
 tags:
   - github-actions
   - release-please
   - remark
 aliases:
-  - release-please.yaml
-  - release-please.yaml の設計
+  - _release-please.yaml
+  - _release-please.yaml の設計
   - format-changelog
   - CHANGELOG の自動整形
 ---
 
-[`release-please.yaml`](https://github.com/nozomiishii/config/blob/main/.github/workflows/release-please.yaml) は、1Password からの GitHub App トークン発行・[Release Please](https://github.com/googleapis/release-please) の実行・生成された `CHANGELOG.md` の `remark` AST 整形と push までを 1 ジョブ（`release-please / run`）で完結させる reusable workflow です。
+[`_release-please.yaml`](https://github.com/nozomiishii/config/blob/main/.github/workflows/_release-please.yaml) は、1Password からの GitHub App トークン発行・[Release Please](https://github.com/googleapis/release-please) の実行・生成された `CHANGELOG.md` の `remark` AST 整形と push までを 1 ジョブ（`release-please / run`）で完結させる reusable workflow です。
 
 ```mermaid
 flowchart LR
   T["1Password から GitHub App token 発行"] --> RP["release-please-action 実行"]
   RP -->|"prs 出力が空でないとき"| FMT["Release PR ブランチで CHANGELOG 整形・push"]
-  FMT -->|"App token push で pull_request 発火"| CI["recommended.yaml の Run remark を通過"]
+  FMT -->|"App token push で pull_request 発火"| CI["_recommended.yaml の Run remark を通過"]
 ```
 
 ## 呼び出し例
@@ -41,7 +41,7 @@ permissions: {}
 jobs:
   release-please:
     permissions: {}
-    uses: nozomiishii/config/.github/workflows/release-please.yaml@<sha> # vX.Y.Z
+    uses: nozomiishii/config/.github/workflows/_release-please.yaml@<sha> # vX.Y.Z
     secrets:
       OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
 ```
@@ -71,7 +71,7 @@ jobs:
 
 ## 呼び出し時の使い分け
 
-`inputs`・`secrets`・`outputs` の全定義と既定値（既定パス `.github/.release-please-config.json` / `.github/.release-please-manifest.json` を含む）は [`release-please.yaml`](https://github.com/nozomiishii/config/blob/main/.github/workflows/release-please.yaml) を参照してください。主な使い分けは次のとおりです。
+`inputs`・`secrets`・`outputs` の全定義と既定値（既定パス `.github/.release-please-config.json` / `.github/.release-please-manifest.json` を含む）は [`_release-please.yaml`](https://github.com/nozomiishii/config/blob/main/.github/workflows/_release-please.yaml) を参照してください。主な使い分けは次のとおりです。
 
 - `skip-github-release` と `skip-github-pull-request`
   - Release PR の更新と GitHub リリース作成を分けたいときに使い分けます。

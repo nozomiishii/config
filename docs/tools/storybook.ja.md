@@ -16,9 +16,9 @@ aliases:
   - storybookProject
   - toMatchScreenshot
   - -screenshots
-  - storybook-test.yaml
-  - storybook-preview.yaml
-  - storybook-deploy.yaml
+  - _storybook-test.yaml
+  - _storybook-preview.yaml
+  - _storybook-deploy.yaml
 ---
 
 Storybook・Vitest ブラウザ VRT・A11y 自動検査・MSW モックの共通設定を subpath で提供します。公式 API（`defineMain`・`definePreview`・`mergeConfig`）でそのまま展開して使います。
@@ -129,7 +129,7 @@ publicHoistPattern:
 
 ## VRT の運用フロー
 
-基準画像の更新は CI（[storybook-test.yaml](https://github.com/nozomiishii/config/blob/main/.github/workflows/storybook-test.yaml)）に任せ、手元では GitHub の `Files changed` で Before / After を確認します。
+基準画像の更新は CI（[_storybook-test.yaml](https://github.com/nozomiishii/config/blob/main/.github/workflows/_storybook-test.yaml)）に任せ、手元では GitHub の `Files changed` で Before / After を確認します。
 
 ```mermaid
 flowchart TD
@@ -238,16 +238,16 @@ src/routes/
 
 ```text
 PR 作成 / 更新
-├── storybook-test.yaml     → VRT・A11y 検証（同一 repo PR は画像更新を自動 commit）
-└── storybook-preview.yaml  → Workers preview 配信・Access 検証・URL コメント
+├── _storybook-test.yaml     → VRT・A11y 検証（同一 repo PR は画像更新を自動 commit）
+└── _storybook-preview.yaml  → Workers preview 配信・Access 検証・URL コメント
 
 main マージ
-└── storybook-deploy.yaml   → Workers 本番配信・Access 検証
+└── _storybook-deploy.yaml   → Workers 本番配信・Access 検証
 ```
 
-### `storybook-test.yaml`
+### `_storybook-test.yaml`
 
-[storybook-test.yaml](https://github.com/nozomiishii/config/blob/main/.github/workflows/storybook-test.yaml) は、同一リポジトリの PR では `--update` で検証し、差分があるときだけ GitHub App 経由で画像を自動 commit・push します。fork PR・`push`・`workflow_dispatch` では差分検知のみ実行します。
+[_storybook-test.yaml](https://github.com/nozomiishii/config/blob/main/.github/workflows/_storybook-test.yaml) は、同一リポジトリの PR では `--update` で検証し、差分があるときだけ GitHub App 経由で画像を自動 commit・push します。fork PR・`push`・`workflow_dispatch` では差分検知のみ実行します。
 
 - 前提: `OP_SERVICE_ACCOUNT_TOKEN`（`op://nozomiishii-ci/github/APP_ID`・`APP_PRIVATE_KEY`）・`mise.toml`（`node`・`pnpm`・`gh`）・`pnpm test --project storybook`
 - 自動 commit の push には `GITHUB_TOKEN` ではなく GitHub App（`nozomiishii-ci`）のトークンを使います。
@@ -258,7 +258,7 @@ main マージ
 storybook-test:
   permissions:
     contents: read
-  uses: nozomiishii/config/.github/workflows/storybook-test.yaml@<sha> # vX.Y.Z
+  uses: nozomiishii/config/.github/workflows/_storybook-test.yaml@<sha> # vX.Y.Z
   with:
     working-directory: apps/web
     runs-on: self-hosted
@@ -266,9 +266,9 @@ storybook-test:
     OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
 ```
 
-### `storybook-preview.yaml`
+### `_storybook-preview.yaml`
 
-[storybook-preview.yaml](https://github.com/nozomiishii/config/blob/main/.github/workflows/storybook-preview.yaml) は、同一リポジトリの PR ごとにビルド・Workers preview 配信・Access 検証・URL コメントを行います。fork PR や `pull_request` 以外のイベントではジョブをスキップします。
+[_storybook-preview.yaml](https://github.com/nozomiishii/config/blob/main/.github/workflows/_storybook-preview.yaml) は、同一リポジトリの PR ごとにビルド・Workers preview 配信・Access 検証・URL コメントを行います。fork PR や `pull_request` 以外のイベントではジョブをスキップします。
 
 - 前提: `OP_SERVICE_ACCOUNT_TOKEN`・`mise.toml`（`node`・`pnpm`・`op`・`jq`・`gh`）・`pnpm storybook:build`・`cf`・`.env.deploy`・`.storybook/cloudflare.config.ts`
 
@@ -277,7 +277,7 @@ storybook-preview:
   permissions:
     contents: read
     pull-requests: write
-  uses: nozomiishii/config/.github/workflows/storybook-preview.yaml@<sha> # vX.Y.Z
+  uses: nozomiishii/config/.github/workflows/_storybook-preview.yaml@<sha> # vX.Y.Z
   with:
     working-directory: apps/web
     runs-on: self-hosted
@@ -285,9 +285,9 @@ storybook-preview:
     OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
 ```
 
-### `storybook-deploy.yaml`
+### `_storybook-deploy.yaml`
 
-[storybook-deploy.yaml](https://github.com/nozomiishii/config/blob/main/.github/workflows/storybook-deploy.yaml) は、`main` マージ時にビルド・Workers 本番配信・Access 検証を行います。
+[_storybook-deploy.yaml](https://github.com/nozomiishii/config/blob/main/.github/workflows/_storybook-deploy.yaml) は、`main` マージ時にビルド・Workers 本番配信・Access 検証を行います。
 
 - 前提: `OP_SERVICE_ACCOUNT_TOKEN`・`mise.toml`（`node`・`pnpm`・`op`）・`pnpm storybook:build`・`cf`・`.env.deploy`・`.storybook/cloudflare.config.ts`・`verify-url`
 - CD で本番アプリと Storybook を同じワークフローから配信するときは、job 単位で `concurrency` group を分けます。
@@ -297,7 +297,7 @@ storybook-preview:
 storybook-deploy:
   permissions:
     contents: read
-  uses: nozomiishii/config/.github/workflows/storybook-deploy.yaml@<sha> # vX.Y.Z
+  uses: nozomiishii/config/.github/workflows/_storybook-deploy.yaml@<sha> # vX.Y.Z
   with:
     working-directory: apps/web
     verify-url: https://web-storybook.example.workers.dev/

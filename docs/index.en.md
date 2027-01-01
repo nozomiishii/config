@@ -43,17 +43,17 @@ Reusable GitHub Actions workflows are provided from `.github/workflows/`. Pin ca
 
 | Workflow | Purpose | Docs |
 | --- | --- | --- |
-| [`recommended.yaml`](https://github.com/nozomiishii/config/blob/main/.github/workflows/recommended.yaml) | PR title, secret scan, Markdown, and GitHub Actions checks in one job | [recommended](/en/docs/workflows/recommended) |
-| [`release-please.yaml`](https://github.com/nozomiishii/config/blob/main/.github/workflows/release-please.yaml) | Run Release Please and format generated `CHANGELOG.md` | [release-please](/en/docs/workflows/release-please) |
-| [`cloudflare-preview.yaml`](https://github.com/nozomiishii/config/blob/main/.github/workflows/cloudflare-preview.yaml) | Deploy Cloudflare Workers PR previews, verify Access, and comment URL | [cloudflare-preview](/en/docs/workflows/cloudflare-preview) |
-| [`cloudflare-preview-cleanup.yaml`](https://github.com/nozomiishii/config/blob/main/.github/workflows/cloudflare-preview-cleanup.yaml) | Delete Cloudflare previews and ephemeral D1 databases on PR close | [cloudflare-preview](/en/docs/workflows/cloudflare-preview) |
-| [`storybook-test.yaml`](https://github.com/nozomiishii/config/blob/main/.github/workflows/storybook-test.yaml) | Storybook VRT and a11y checks with automated baseline commits | [Storybook & Vitest](/en/docs/tools/storybook) |
-| [`storybook-preview.yaml`](https://github.com/nozomiishii/config/blob/main/.github/workflows/storybook-preview.yaml) | Deploy Storybook Workers previews, verify Access, and comment URL | [Storybook & Vitest](/en/docs/tools/storybook) |
-| [`storybook-deploy.yaml`](https://github.com/nozomiishii/config/blob/main/.github/workflows/storybook-deploy.yaml) | Deploy Storybook to Cloudflare Workers production and verify Access | [Storybook & Vitest](/en/docs/tools/storybook) |
+| [`_recommended.yaml`](https://github.com/nozomiishii/config/blob/main/.github/workflows/_recommended.yaml) | PR title, secret scan, Markdown, and GitHub Actions checks in one job | [recommended](/en/docs/workflows/recommended) |
+| [`_release-please.yaml`](https://github.com/nozomiishii/config/blob/main/.github/workflows/_release-please.yaml) | Run Release Please and format generated `CHANGELOG.md` | [release-please](/en/docs/workflows/release-please) |
+| [`_cloudflare-preview.yaml`](https://github.com/nozomiishii/config/blob/main/.github/workflows/_cloudflare-preview.yaml) | Deploy Cloudflare Workers PR previews, verify Access, and comment URL | [cloudflare-preview](/en/docs/workflows/cloudflare-preview) |
+| [`_cloudflare-preview-cleanup.yaml`](https://github.com/nozomiishii/config/blob/main/.github/workflows/_cloudflare-preview-cleanup.yaml) | Delete Cloudflare previews and ephemeral D1 databases on PR close | [cloudflare-preview](/en/docs/workflows/cloudflare-preview) |
+| [`_storybook-test.yaml`](https://github.com/nozomiishii/config/blob/main/.github/workflows/_storybook-test.yaml) | Storybook VRT and a11y checks with automated baseline commits | [Storybook & Vitest](/en/docs/tools/storybook) |
+| [`_storybook-preview.yaml`](https://github.com/nozomiishii/config/blob/main/.github/workflows/_storybook-preview.yaml) | Deploy Storybook Workers previews, verify Access, and comment URL | [Storybook & Vitest](/en/docs/tools/storybook) |
+| [`_storybook-deploy.yaml`](https://github.com/nozomiishii/config/blob/main/.github/workflows/_storybook-deploy.yaml) | Deploy Storybook to Cloudflare Workers production and verify Access | [Storybook & Vitest](/en/docs/tools/storybook) |
 
 ## Maintenance
 
 - [Setup Skill](https://github.com/nozomiishii/config/blob/main/skills/nozomiishii-config-setup/SKILL.md): `nozomiishii-config-setup` Agent Skill instructions for AI setup (ja)
 - [Package Design](/en/docs/maintenance/package-design): Single-package design, `peerDependenciesMeta`, and `src/` vs `dist/`
-- [Workflow Design](/en/docs/maintenance/workflow-design): 3-layer workflow layout, pattern selection, and job naming
+- [Workflow Design](/en/docs/maintenance/workflow-design): Workflow file naming, pattern selection, and job naming
 - [Release Operations](/en/docs/maintenance/release-operations): Release Please settings rationale and npm OIDC publishing

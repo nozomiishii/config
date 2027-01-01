@@ -1,6 +1,6 @@
 ---
 title: "recommended"
-description: "全リポジトリ共通チェックを 1 ジョブで実行する recommended.yaml の呼び出し方法、設計、actionlint 構成、caller の concurrency 設定をまとめています。"
+description: "全リポジトリ共通チェックを 1 ジョブで実行する _recommended.yaml の呼び出し方法、設計、actionlint 構成、caller の concurrency 設定をまとめています。"
 tags:
   - github-actions
   - commitlint
@@ -11,8 +11,8 @@ tags:
   - zizmor
   - renovate
 aliases:
-  - recommended.yaml
-  - recommended.yaml の設計
+  - _recommended.yaml
+  - _recommended.yaml の設計
   - actionlint の構成
   - kjanat/actionlint
   - caller の concurrency 設定
@@ -20,7 +20,7 @@ aliases:
   - github.event.action
 ---
 
-[`recommended.yaml`](https://github.com/nozomiishii/config/blob/main/.github/workflows/recommended.yaml) は、全リポジトリ共通のチェックを 1 ジョブ（`recommended / required`）内の `parallel:` ステップで並列実行する Preset workflow です。ファイル検査のコマンド定義は [lefthook](/ja/docs/tools/lefthook) フラグメントへ一本化し、CI からも `LEFTHOOK_CONFIG` で同じファイルを `--all-files` 実行するため、ローカルと CI で挙動が揃います。
+[`_recommended.yaml`](https://github.com/nozomiishii/config/blob/main/.github/workflows/_recommended.yaml) は、全リポジトリ共通のチェックを 1 ジョブ（`recommended / required`）内の `parallel:` ステップで並列実行する Preset workflow です。ファイル検査のコマンド定義は [lefthook](/ja/docs/tools/lefthook) フラグメントへ一本化し、CI からも `LEFTHOOK_CONFIG` で同じファイルを `--all-files` 実行するため、ローカルと CI で挙動が揃います。
 
 ## 呼び出し例
 
@@ -48,7 +48,7 @@ jobs:
       contents: read # actions/checkout
       pull-requests: write # write: Revert PR タイトルの変換, read: PR タイトルの取得
       actions: read # zizmor 監査に必要
-    uses: nozomiishii/config/.github/workflows/recommended.yaml@<sha> # vX.Y.Z
+    uses: nozomiishii/config/.github/workflows/_recommended.yaml@<sha> # vX.Y.Z
 ```
 
 ### 呼び出し側の前提

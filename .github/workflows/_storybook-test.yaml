@@ -11,7 +11,7 @@ on:
     # storybook-test:
     #   permissions:
     #     contents: read
-    #   uses: nozomiishii/config/.github/workflows/storybook-test.yaml@<sha> # vX.Y.Z
+    #   uses: nozomiishii/config/.github/workflows/_storybook-test.yaml@<sha> # vX.Y.Z
     #   with:
     #     working-directory: apps/home
     #     runs-on: self-hosted

@@ -1,27 +1,123 @@
 name: recommended
 
 on:
-  workflow_dispatch:
-  push:
-    branches:
-      - main
-  pull_request:
-    types: [opened, edited, reopened, synchronize]
-
-concurrency:
-  # split by action so edited and synchronize runs on the same commit do not cancel each other
-  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event.action }}
-  cancel-in-progress: true
+  workflow_call:
+    inputs:
+      runs-on:
+        description: >-
+          Runner label for the required job. Keep the default GitHub-hosted
+          runner in public repos; self-hosted runners on public repos are
+          discouraged by GitHub's security hardening guide.
+        type: string
+        required: false
+        default: ubuntu-slim
+      remark:
+        description: >-
+          Run remark Markdown lint. Set to false when the caller runs remark
+          in its own workflow (for example, against an unreleased local remark
+          preset package).
+        type: boolean
+        required: false
+        default: true
+      build-self:
+        description: >-
+          Build this repository before running checks. For nozomiishii/config
+          self-verification only.
+        type: boolean
+        required: false
+        default: false
 
 permissions: {}
 
+defaults:
+  run:
+    shell: bash
+
 jobs:
-  recommended:
+  # 全チェックを 1 job 内の parallel ステップとして実行する Preset workflow。
+  # コマンド定義と除外設定は Lefthook フラグメントへ一本化し、CI からも LEFTHOOK_CONFIG で同じファイルを呼ぶ。
+  required:
+    runs-on: ${{ inputs.runs-on }}
+    timeout-minutes: 10
     permissions:
-      contents: read # required by actions/checkout
-      pull-requests: write # write: format revert PR titles, read: validate PR titles
-      actions: read # required by zizmor persona audits and referenced_workflows resolution
-    uses: $/.github/workflows/recommended.yaml
-    with:
-      # 未公開の変更を PR 時点でそのまま検証するため、ビルド後の dist/ で各チェックを実行する
-      build-self: true
+      contents: read
+      pull-requests: write # write: format revert PR titles, read: fetch PR titles
+      actions: read # required by zizmor persona audits
+    env:
+      LEFTHOOK_HOOKS_DIR: ${{ inputs.build-self && 'dist/lefthook/hooks/pre-commit' || 'node_modules/@nozomiishii/config/dist/lefthook/hooks/pre-commit' }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup caller tools
+        uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
+        with:
+          # self-hosted はマシンの ~/.local/share/mise が永続キャッシュとして機能するため、
+          # 数百 MB の GitHub cache 保存がハング・job timeout の原因になる。GitHub-hosted のみ有効化する。
+          cache: ${{ runner.environment == 'github-hosted' }}
+          cache_key_prefix: mise-recommended-tools-v2
+          add_shims_to_path: false
+          install_args: node pnpm lefthook gh shellcheck zizmor github:kjanat/actionlint
+
+      - name: Install root dependencies
+        env:
+          BUILD_SELF: ${{ inputs.build-self }}
+        run: |
+          set -euo pipefail
+          if [[ "${BUILD_SELF}" == "true" ]]; then
+            # package.json の prepare が pnpm run build を実行するため、別での再ビルドは不要
+            pnpm install --frozen-lockfile --filter .
+          else
+            pnpm install --frozen-lockfile --ignore-scripts --filter .
+          fi
+
+      - parallel:
+          - name: Run secretlint
+            env:
+              LEFTHOOK_CONFIG: ${{ env.LEFTHOOK_HOOKS_DIR }}/secretlint.yaml
+            run: lefthook run pre-commit --all-files --no-auto-install --no-stage-fixed --no-tty
+
+          - name: Validate PR title
+            if: ${{ github.event_name == 'pull_request' }}
+            env:
+              GH_TOKEN: ${{ github.token }}
+              IS_SAME_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+              PR_TITLE: ${{ github.event.pull_request.title }}
+              PR_NUMBER: ${{ github.event.pull_request.number }}
+              REPO: ${{ github.repository }}
+            run: |
+              set -euo pipefail
+              # GitHub の Revert ボタンが生成する `Revert "..."` を conventional commits 形式へ変換する。
+              # GitHub 側にテンプレート変更機能はない: https://github.com/orgs/community/discussions/121757
+              if [[ "${IS_SAME_REPO}" == "true" && "${PR_TITLE}" == 'Revert "'* ]]; then
+                new_title="revert: ${PR_TITLE#Revert }"
+                gh pr edit "${PR_NUMBER}" --title "${new_title}" --repo "${REPO}"
+              fi
+              pr_title=$(gh pr view "${PR_NUMBER}" --repo "${REPO}" --json title --jq .title)
+              printf '%s' "${pr_title}" | env -u GH_TOKEN pnpm exec commitlint \
+                --help-url https://github.com/nozomiishii/config \
+                --verbose
+
+          - name: Run remark
+            if: ${{ inputs.remark }}
+            env:
+              LEFTHOOK_CONFIG: ${{ env.LEFTHOOK_HOOKS_DIR }}/remark.yaml
+            run: lefthook run pre-commit --all-files --no-auto-install --no-stage-fixed --no-tty
+
+          - name: Run actionlint
+            env:
+              LEFTHOOK_CONFIG: ${{ env.LEFTHOOK_HOOKS_DIR }}/actionlint.yaml
+            run: lefthook run pre-commit --all-files --no-auto-install --no-stage-fixed --no-tty
+
+          - name: Run shellcheck
+            env:
+              LEFTHOOK_CONFIG: ${{ env.LEFTHOOK_HOOKS_DIR }}/shellcheck.yaml
+            run: lefthook run pre-commit --all-files --no-auto-install --no-stage-fixed --no-tty
+
+          - name: Run zizmor
+            env:
+              GH_TOKEN: ${{ github.token }}
+              LEFTHOOK_CONFIG: ${{ env.LEFTHOOK_HOOKS_DIR }}/zizmor.yaml
+            run: lefthook run pre-commit --all-files --no-auto-install --no-stage-fixed --no-tty
