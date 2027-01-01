@@ -55,6 +55,15 @@ npx skills add nozomiishii/config --skill nozomiishii-config-setup -g
 | [`_storybook-preview.yaml`](https://github.com/nozomiishii/config/blob/main/.github/workflows/_storybook-preview.yaml) | Storybook の Workers プレビュー配信・Access 検証・URL コメント | [Storybook・Vitest](/ja/docs/tools/storybook) |
 | [`_storybook-deploy.yaml`](https://github.com/nozomiishii/config/blob/main/.github/workflows/_storybook-deploy.yaml) | Storybook の Workers 本番配信・Access 検証 | [Storybook・Vitest](/ja/docs/tools/storybook) |
 
+## 含まれるアクション
+
+`.github/actions/` から各リポジトリの CD ワークフロー内で組み合わせる Composite Actions を提供しています。
+
+| アクション | 主な用途 | ドキュメント |
+| --- | --- | --- |
+| [`_cloudflare-health-check`](https://github.com/nozomiishii/config/blob/main/.github/actions/_cloudflare-health-check/action.yaml) | デプロイ後の HTTPS 疎通確認（Cloudflare Access 対応） | [cloudflare-rollback](/ja/docs/workflows/cloudflare-rollback) |
+| [`_cloudflare-rollback`](https://github.com/nozomiishii/config/blob/main/.github/actions/_cloudflare-rollback/action.yaml) | Cloudflare Workers の直前 deployment へのロールバック | [cloudflare-rollback](/ja/docs/workflows/cloudflare-rollback) |
+
 ## メンテナンス
 
 - [導入スキル](https://github.com/nozomiishii/config/blob/main/skills/nozomiishii-config-setup/SKILL.md): AI 導入で参照する `nozomiishii-config-setup` 手順書

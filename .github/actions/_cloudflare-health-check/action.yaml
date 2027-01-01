@@ -1,0 +1,48 @@
+name: Check Cloudflare Worker health
+description: Verify that deployed HTTPS URLs return HTTP 200, optionally authenticating through Cloudflare Access.
+
+inputs:
+  urls:
+    description: HTTPS URLs to check (one per line).
+    required: true
+  access-env-file:
+    description: Path to a 1Password env file providing CF_ACCESS_CLIENT_ID and CF_ACCESS_CLIENT_SECRET, relative to working-directory.
+    required: false
+    default: ""
+  working-directory:
+    description: Directory containing access-env-file.
+    required: false
+    default: .
+  initial-delay:
+    description: Seconds to wait before the first attempt so edge propagation completes.
+    required: false
+    default: "10"
+  attempts:
+    description: Maximum number of health check attempts.
+    required: false
+    default: "6"
+  interval:
+    description: Seconds to wait between attempts.
+    required: false
+    default: "10"
+
+runs:
+  using: composite
+  steps:
+    - name: Check URLs
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        URLS: ${{ inputs.urls }}
+        ACCESS_ENV_FILE: ${{ inputs.access-env-file }}
+        INITIAL_DELAY: ${{ inputs.initial-delay }}
+        ATTEMPTS: ${{ inputs.attempts }}
+        INTERVAL: ${{ inputs.interval }}
+      run: |
+        set -euo pipefail
+        if [[ -n "$ACCESS_ENV_FILE" ]]; then
+          : "${OP_SERVICE_ACCOUNT_TOKEN:?}"
+          op run --env-file="$ACCESS_ENV_FILE" -- env -u OP_SERVICE_ACCOUNT_TOKEN bash "${GITHUB_ACTION_PATH}/check.sh"
+        else
+          bash "${GITHUB_ACTION_PATH}/check.sh"
+        fi

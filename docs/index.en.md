@@ -51,6 +51,15 @@ Reusable GitHub Actions workflows are provided from `.github/workflows/`. Pin ca
 | [`_storybook-preview.yaml`](https://github.com/nozomiishii/config/blob/main/.github/workflows/_storybook-preview.yaml) | Deploy Storybook Workers previews, verify Access, and comment URL | [Storybook & Vitest](/en/docs/tools/storybook) |
 | [`_storybook-deploy.yaml`](https://github.com/nozomiishii/config/blob/main/.github/workflows/_storybook-deploy.yaml) | Deploy Storybook to Cloudflare Workers production and verify Access | [Storybook & Vitest](/en/docs/tools/storybook) |
 
+## Included Actions
+
+Composite Actions under `.github/actions/` can be composed directly inside repository CD workflows.
+
+| Action | Purpose | Docs |
+| --- | --- | --- |
+| [`_cloudflare-health-check`](https://github.com/nozomiishii/config/blob/main/.github/actions/_cloudflare-health-check/action.yaml) | Post-deploy HTTPS health checks with optional Cloudflare Access auth | [cloudflare-rollback](/en/docs/workflows/cloudflare-rollback) |
+| [`_cloudflare-rollback`](https://github.com/nozomiishii/config/blob/main/.github/actions/_cloudflare-rollback/action.yaml) | Roll back a Cloudflare Worker to the previous deployment | [cloudflare-rollback](/en/docs/workflows/cloudflare-rollback) |
+
 ## Maintenance
 
 - [Setup Skill](https://github.com/nozomiishii/config/blob/main/skills/nozomiishii-config-setup/SKILL.md): `nozomiishii-config-setup` Agent Skill instructions for AI setup (ja)

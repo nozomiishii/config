@@ -65,6 +65,7 @@ jobs:
         run: pnpm --filter @nozomiishii/config-docs build
 
       - name: Deploy production
+        id: deploy
         working-directory: apps/docs
         env:
           OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
@@ -77,3 +78,17 @@ jobs:
             --prebuilt \
             --tag="$tag" \
             --message="$message"
+
+      - name: Health check
+        uses: $/.github/actions/_cloudflare-health-check
+        with:
+          urls: https://config.nozomiishii.dev/ja/docs
+
+      - name: Rollback production
+        if: ${{ failure() && steps.deploy.outcome == 'success' }}
+        uses: $/.github/actions/_cloudflare-rollback
+        with:
+          worker: config-docs
+          working-directory: apps/docs
+        env:
+          OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
