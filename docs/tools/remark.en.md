@@ -141,7 +141,7 @@ Using .remarkignore or no root .gitignore?
 
 - Root `.remarkrc.js` cannot centralize per-file exceptions; subdirectory configs must re-import the base preset.
 - `remark-lint` has no `--fix` flag.
-- Shared CI ([_recommended.yaml](/en/docs/workflows/recommended)) installs only root dependencies via `pnpm install --filter .`, so any custom plugins referenced by `.remarkrc.js` must live in root `devDependencies`.
+- Shared CI ([_recommended.yaml](/en/docs/workflows/recommended)) installs only root dependencies via `pnpm install --workspace-root`, so any custom plugins referenced by `.remarkrc.js` must live in root `devDependencies`.
 
 ## When to Revisit
 

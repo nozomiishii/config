@@ -89,7 +89,7 @@ jobs:
           cache: false
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: pnpm install
 
       - name: Build
         working-directory: ${{ inputs.working-directory }}

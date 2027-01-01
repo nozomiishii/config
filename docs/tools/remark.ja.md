@@ -149,7 +149,7 @@ export default {
 
 - ルート `.remarkrc.js` 1 箇所で特定ファイルの例外一覧管理はできません。サブフォルダ側は自動継承しないためベースを再読み込みします。
 - `remark-lint` には `--fix` がありません。
-- 共通 CI（[_recommended.yaml](/ja/docs/workflows/recommended)）は `pnpm install --filter .` でルート依存のみを導入するため、`.remarkrc.js` から参照するカスタムプラグインはルートの `devDependencies` に置きます。
+- 共通 CI（[_recommended.yaml](/ja/docs/workflows/recommended)）は `pnpm install --workspace-root` でルート依存のみを導入するため、`.remarkrc.js` から参照するカスタムプラグインはルートの `devDependencies` に置きます。
 
 ## 見直しのタイミング
 

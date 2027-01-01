@@ -95,7 +95,7 @@ GITHUB_WORKSPACE/（caller リポジトリ）
 - `jdx/mise-action` の `install_args` で、caller の `mise.toml` から必要な 7 ツール（`node pnpm lefthook gh shellcheck zizmor github:kjanat/actionlint`）だけを導入します。
   - `xcodegen` や `tofu` のようなリポジトリ固有のツールは入れません。
   - `cache` は `runner.environment == 'github-hosted'` のときだけ有効にします。self-hosted runner では永続領域 `~/.local/share/mise` が効くため、GitHub Cache の保存によるハングを防ぎます。
-- ルート依存の導入は `pnpm install --frozen-lockfile --ignore-scripts --filter .` で行います。
+- ルート依存の導入は `pnpm install --ignore-scripts --workspace-root` で行います。
   - モノレポでもルートのみを導入し、lifecycle script の実行を防ぎます。`build-self: true` のときだけ `--ignore-scripts` を外し、`package.json` の `prepare` でビルドします。
 - 5 つのファイル検査（`secretlint`・`remark`・`actionlint`・`shellcheck`・`zizmor`）は、`LEFTHOOK_CONFIG` に各フラグメントファイルを指定して `lefthook run pre-commit --all-files --no-auto-install --no-stage-fixed --no-tty` を実行します。
   - `--all-files` でフック内の `{staged_files}` が全 Git 追跡ファイルへ切り替わり、`file_types: [not symlink]` と `exclude` もローカルとまったく同じ条件で効きます。

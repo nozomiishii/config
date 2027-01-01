@@ -87,7 +87,7 @@ GITHUB_WORKSPACE/ (caller repository)
 - `jdx/mise-action` installs only the 7 tools needed from the caller's `mise.toml` via `install_args: node pnpm lefthook gh shellcheck zizmor github:kjanat/actionlint`.
   - Repo-specific tools such as `xcodegen` or `tofu` are skipped.
   - Enable `cache` only when `runner.environment == 'github-hosted'`. Self-hosted runners already persist `~/.local/share/mise`, and saving large GitHub Caches on them can hang.
-- Root dependencies install via `pnpm install --frozen-lockfile --ignore-scripts --filter .`.
+- Root dependencies install via `pnpm install --ignore-scripts --workspace-root`.
   - Installs only root dependencies even in monorepos and blocks lifecycle scripts. Only `build-self: true` drops `--ignore-scripts` so `prepare` builds `@nozomiishii/config`.
 - The 5 file-based checks (`secretlint`, `remark`, `actionlint`, `shellcheck`, `zizmor`) run `lefthook run pre-commit --all-files --no-auto-install --no-stage-fixed --no-tty` with `LEFTHOOK_CONFIG` pointing at each fragment file.
   - `--all-files` substitutes `{staged_files}` with all Git-tracked files while preserving `file_types: [not symlink]` and `exclude` rules identically to local runs.
