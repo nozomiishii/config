@@ -2,10 +2,9 @@
 
 ## [1.9.0](https://github.com/nozomiishii/config/compare/v1.8.0...v1.9.0) (2027-01-01)
 
-
 ### Features
 
-* add _cloudflare-deploy reusable workflow ([#3300](https://github.com/nozomiishii/config/issues/3300)) ([6488455](https://github.com/nozomiishii/config/commit/64884558f13271dc6f899686f319ae78c4d141b5))
+- add \_cloudflare-deploy reusable workflow ([#3300](https://github.com/nozomiishii/config/issues/3300)) ([6488455](https://github.com/nozomiishii/config/commit/64884558f13271dc6f899686f319ae78c4d141b5))
 
 ## [1.8.0](https://github.com/nozomiishii/config/compare/v1.7.0...v1.8.0) (2027-01-01)
 
