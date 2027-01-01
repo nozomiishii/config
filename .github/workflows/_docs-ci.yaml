@@ -8,16 +8,9 @@ on:
 
 permissions: {}
 
-env:
-  CF_SEND_TELEMETRY: "false"
-
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
-
-defaults:
-  run:
-    shell: bash
 
 jobs:
   changes:
@@ -46,6 +39,7 @@ jobs:
               - '.github/workflows/__docs-cd.yaml'
               - '.github/workflows/_docs-ci.yaml'
               - '.github/workflows/_docs-preview-cleanup.yaml'
+              - '.github/workflows/docs-ci.reusable.yaml'
               - 'mise.toml'
               - 'mise.lock'
               - 'pnpm-lock.yaml'
@@ -58,79 +52,17 @@ jobs:
               - '.github/workflows/storybook-test.yaml'
               - '.github/actions/storybook-*/**'
 
-  docs:
-    needs: [changes]
-    if: github.event_name == 'workflow_dispatch' || needs.changes.outputs.docs == 'true'
-    runs-on: ubuntu-slim
-    timeout-minutes: 15
-    permissions:
-      contents: read # actions/checkout でリポジトリのコードを取得するため
-
-    steps:
-      - name: Check out
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Setup mise
-        uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
-
-      - name: Install dependencies
-        run: pnpm install
-
-      # apps/docs/tsconfig.json が eslint.config.ts を含み ../../src/eslint を読むため先に生成する
-      - name: Generate ESLint types
-        run: pnpm run typegen
-
-      - name: Build docs
-        run: pnpm --filter @nozomiishii/config-docs build
-
-      - name: Check generated route tree
-        run: git diff --exit-code apps/docs/src/routeTree.gen.ts
-
-      - name: Docs type check
-        run: pnpm --filter @nozomiishii/config-docs typecheck
-
-      - name: Dry-run Cloudflare deploy
-        run: pnpm --filter @nozomiishii/config-docs exec cf deploy --prebuilt --dry-run
-
-  storybook:
-    needs: [changes]
-    if: github.event_name == 'workflow_dispatch' || needs.changes.outputs.docs == 'true'
-    # Storybook の docgen worker は TypeScript プログラム全体を読み込み ubuntu-slim (5 GB) で OOM するため ubuntu-latest を使う
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    permissions:
-      contents: read # actions/checkout でリポジトリのコードを取得するため
-
-    steps:
-      - name: Check out
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Setup mise
-        uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
-
-      - name: Install dependencies
-        run: pnpm install
-
-      - name: Build Storybook
-        run: pnpm --filter @nozomiishii/config-docs storybook:build
-
-  storybook-test:
+  check:
     needs: [changes]
     if: github.event_name == 'workflow_dispatch' || needs.changes.outputs.docs == 'true'
     permissions:
-      contents: read
-    uses: $/.github/workflows/storybook-test.yaml
-    with:
-      working-directory: apps/docs
+      contents: read # docs-ci.reusable.yaml の checkout に必要
+    uses: $/.github/workflows/docs-ci.reusable.yaml
     secrets:
       OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
 
   cloudflare-preview:
-    needs: [changes, docs]
+    needs: [changes, check]
     if: github.event_name == 'pull_request' && needs.changes.outputs.docs == 'true'
     permissions:
       contents: read # actions/checkout でリポジトリのコードを取得するため
@@ -144,7 +76,7 @@ jobs:
   required:
     # name 変更時は infra 側の required_status_checks も更新する
     name: Docs CI / required
-    needs: [changes, docs, cloudflare-preview, storybook, storybook-test]
+    needs: [changes, check, cloudflare-preview]
     if: always()
     runs-on: ubuntu-slim
     timeout-minutes: 1
