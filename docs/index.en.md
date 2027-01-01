@@ -57,8 +57,8 @@ Composite Actions under `.github/actions/` can be composed directly inside repos
 
 | Action | Purpose | Docs |
 | --- | --- | --- |
-| [`cloudflare-health-check`](https://github.com/nozomiishii/config/blob/main/.github/actions/cloudflare-health-check/action.yaml) | Post-deploy HTTPS health checks with optional Cloudflare Access auth | [cloudflare-rollback](/en/docs/workflows/cloudflare-rollback) |
-| [`cloudflare-rollback`](https://github.com/nozomiishii/config/blob/main/.github/actions/cloudflare-rollback/action.yaml) | Roll back a Cloudflare Worker to the previous deployment | [cloudflare-rollback](/en/docs/workflows/cloudflare-rollback) |
+| [`_cloudflare-health-check`](https://github.com/nozomiishii/config/blob/main/.github/actions/_cloudflare-health-check/action.yaml) | Post-deploy HTTPS health checks with optional Cloudflare Access auth | [cloudflare-rollback](/en/docs/workflows/cloudflare-rollback) |
+| [`_cloudflare-rollback`](https://github.com/nozomiishii/config/blob/main/.github/actions/_cloudflare-rollback/action.yaml) | Roll back a Cloudflare Worker to the previous deployment | [cloudflare-rollback](/en/docs/workflows/cloudflare-rollback) |
 
 ## Maintenance
 

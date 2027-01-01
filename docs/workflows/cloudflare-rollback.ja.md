@@ -5,6 +5,8 @@ tags:
   - github-actions
   - cloudflare
 aliases:
+  - _cloudflare-health-check
+  - _cloudflare-rollback
   - cloudflare-health-check
   - cloudflare-rollback
   - 本番ロールバック
@@ -15,8 +17,8 @@ Cloudflare Workers の本番デプロイ直後に疎通確認を行い、失敗�
 ```text
 本番 CD ジョブ
   ├─ Deploy production          各リポジトリ固有の D1 migration・cf deploy
-  ├─ cloudflare-health-check    指定 URL の HTTP 200 確認（リトライ付き）
-  └─ cloudflare-rollback        Health check 失敗時のみ 1 つ前の deployment へ戻す
+  ├─ _cloudflare-health-check   指定 URL の HTTP 200 確認（リトライ付き）
+  └─ _cloudflare-rollback       Health check 失敗時のみ 1 つ前の deployment へ戻す
 ```
 
 ## 呼び出し例
@@ -31,7 +33,7 @@ Cloudflare Workers の本番デプロイ直後に疎通確認を行い、失敗�
   run: bash .github/scripts/deploy-production.sh
 
 - name: Health check
-  uses: nozomiishii/config/.github/actions/cloudflare-health-check@<sha> # vX.Y.Z
+  uses: nozomiishii/config/.github/actions/_cloudflare-health-check@<sha> # vX.Y.Z
   with:
     urls: |
       https://example.com/ja
@@ -39,7 +41,7 @@ Cloudflare Workers の本番デプロイ直後に疎通確認を行い、失敗�
 
 - name: Rollback production
   if: ${{ failure() && steps.deploy.outcome == 'success' }}
-  uses: nozomiishii/config/.github/actions/cloudflare-rollback@<sha> # vX.Y.Z
+  uses: nozomiishii/config/.github/actions/_cloudflare-rollback@<sha> # vX.Y.Z
   with:
     worker: my-worker
     working-directory: apps/app
@@ -53,7 +55,7 @@ Cloudflare Workers の本番デプロイ直後に疎通確認を行い、失敗�
 
 ```yaml
 - name: Health check
-  uses: nozomiishii/config/.github/actions/cloudflare-health-check@<sha> # vX.Y.Z
+  uses: nozomiishii/config/.github/actions/_cloudflare-health-check@<sha> # vX.Y.Z
   with:
     urls: |
       https://my-worker.example.workers.dev/ja
@@ -65,11 +67,11 @@ Cloudflare Workers の本番デプロイ直後に疎通確認を行い、失敗�
 
 ## 仕様
 
-全入力定義と既定値は [`cloudflare-health-check/action.yaml`](https://github.com/nozomiishii/config/blob/main/.github/actions/cloudflare-health-check/action.yaml) と [`cloudflare-rollback/action.yaml`](https://github.com/nozomiishii/config/blob/main/.github/actions/cloudflare-rollback/action.yaml) を参照してください。
+全入力定義と既定値は [`_cloudflare-health-check/action.yaml`](https://github.com/nozomiishii/config/blob/main/.github/actions/_cloudflare-health-check/action.yaml) と [`_cloudflare-rollback/action.yaml`](https://github.com/nozomiishii/config/blob/main/.github/actions/_cloudflare-rollback/action.yaml) を参照してください。
 
-- `cloudflare-health-check` はエッジ反映の遅延で旧版へ当たって誤通過するのを防ぐため、既定で `10` 秒待ってから最大 `6` 回（`10` 秒間隔）確認します。
+- `_cloudflare-health-check` はエッジ反映の遅延で旧版へ当たって誤通過するのを防ぐため、既定で `10` 秒待ってから最大 `6` 回（`10` 秒間隔）確認します。
 - リダイレクトを追わず HTTP ステータス `200` のみを成功とします。Cloudflare Access の Service Token 不備時に返るログイン画面への `302` を成功と誤認しないためです。
-- `cloudflare-rollback` は `cf workers deployments list --per-page 2` で 2 件目（`.deployments[1]`）の版を取り出し、`cf workers deployments create --bypass-deployment-checks` で 100% 配信を戻します。
+- `_cloudflare-rollback` は `cf workers deployments list --per-page 2` で 2 件目（`.deployments[1]`）の版を取り出し、`cf workers deployments create --bypass-deployment-checks` で 100% 配信を戻します。
   - `--bypass-deployment-checks`（API の `force=true`）により、デプロイごとにシークレットが更新されるアプリ（Apple JWT 等）でエラー `10220` に阻まれずに戻せます。
 - `Rollback production` の条件を `if: ${{ failure() && steps.deploy.outcome == 'success' }}` にすると、ビルドやデプロイ自体が失敗したときはロールバックせず、デプロイ成功後のヘルスチェック失敗時だけ実行されます。
 - 本リポジトリ自身も [`docs-cd.yaml`](https://github.com/nozomiishii/config/blob/main/.github/workflows/docs-cd.yaml) で両アクションを利用しています。
@@ -82,4 +84,4 @@ Cloudflare Workers の本番デプロイ直後に疎通確認を行い、失敗�
 
 ## 見直しのタイミング
 
-`cf` CLI に公式の `rollback` サブコマンドが追加されたら、[`cloudflare-rollback/rollback.sh`](https://github.com/nozomiishii/config/blob/main/.github/actions/cloudflare-rollback/rollback.sh) 内の API 呼び出しを差し替えるかアクションの簡略化を検討します。
+`cf` CLI に公式の `rollback` サブコマンドが追加されたら、[`_cloudflare-rollback/rollback.sh`](https://github.com/nozomiishii/config/blob/main/.github/actions/_cloudflare-rollback/rollback.sh) 内の API 呼び出しを差し替えるかアクションの簡略化を検討します。

@@ -80,13 +80,13 @@ jobs:
             --message="$message"
 
       - name: Health check
-        uses: $/.github/actions/cloudflare-health-check
+        uses: $/.github/actions/_cloudflare-health-check
         with:
           urls: https://config.nozomiishii.dev/ja/docs
 
       - name: Rollback production
         if: ${{ failure() && steps.deploy.outcome == 'success' }}
-        uses: $/.github/actions/cloudflare-rollback
+        uses: $/.github/actions/_cloudflare-rollback
         with:
           worker: config-docs
           working-directory: apps/docs

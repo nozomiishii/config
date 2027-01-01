@@ -30,11 +30,11 @@ jobs:
             docs:
               - 'apps/docs/**'
               - 'docs/**'
+              - '.github/actions/_cloudflare-health-check/**'
+              - '.github/actions/_cloudflare-rollback/**'
               - '.github/actions/cloudflare-access-verify/**'
-              - '.github/actions/cloudflare-health-check/**'
               - '.github/actions/cloudflare-preview-cleanup/**'
               - '.github/actions/cloudflare-preview-deploy/**'
-              - '.github/actions/cloudflare-rollback/**'
               - '.github/actions/pr-comment-upsert/**'
               - '.github/workflows/_cloudflare-preview-cleanup.yaml'
               - '.github/workflows/_cloudflare-preview.yaml'

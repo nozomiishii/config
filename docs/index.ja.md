@@ -61,8 +61,8 @@ npx skills add nozomiishii/config --skill nozomiishii-config-setup -g
 
 | アクション | 主な用途 | ドキュメント |
 | --- | --- | --- |
-| [`cloudflare-health-check`](https://github.com/nozomiishii/config/blob/main/.github/actions/cloudflare-health-check/action.yaml) | デプロイ後の HTTPS 疎通確認（Cloudflare Access 対応） | [cloudflare-rollback](/ja/docs/workflows/cloudflare-rollback) |
-| [`cloudflare-rollback`](https://github.com/nozomiishii/config/blob/main/.github/actions/cloudflare-rollback/action.yaml) | Cloudflare Workers の直前 deployment へのロールバック | [cloudflare-rollback](/ja/docs/workflows/cloudflare-rollback) |
+| [`_cloudflare-health-check`](https://github.com/nozomiishii/config/blob/main/.github/actions/_cloudflare-health-check/action.yaml) | デプロイ後の HTTPS 疎通確認（Cloudflare Access 対応） | [cloudflare-rollback](/ja/docs/workflows/cloudflare-rollback) |
+| [`_cloudflare-rollback`](https://github.com/nozomiishii/config/blob/main/.github/actions/_cloudflare-rollback/action.yaml) | Cloudflare Workers の直前 deployment へのロールバック | [cloudflare-rollback](/ja/docs/workflows/cloudflare-rollback) |
 
 ## メンテナンス
 

@@ -24,6 +24,8 @@ GitHub Actions は `.github/workflows/` 配下にサブディレクトリを持�
 | `<name>.yaml` | このリポジトリ自身のイベントで動くワークフロー | アルファベット順 | `recommended.yaml`、`ci.yaml`、`docs-ci.yaml`、`docs-cd.yaml`、`release.yaml` |
 | `<name>.reusable.yaml` | このリポジトリ内だけで複数ワークフローから呼ぶ reusable workflow | 関連ワークフローの隣 | `docs-ci.reusable.yaml` |
 
+`.github/actions/` 配下の Composite Actions も同じ規則で、外部リポジトリから直接 `uses:` で呼ぶ公開アクションを `_<name>/`、公開ワークフロー内部からのみ呼ぶ部品を `<name>/` にします。
+
 ## パターンの選び方
 
 1 つの workflow に束ねるツール数と目的に応じて、3 パターンから選びます。

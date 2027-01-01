@@ -11,8 +11,8 @@ Composite Actions for running post-deploy HTTP health checks and rolling back a 
 ```text
 Production CD job
   ├─ Deploy production          repo-specific D1 migrations and cf deploy
-  ├─ cloudflare-health-check    verify target HTTPS URLs return HTTP 200 (with retries)
-  └─ cloudflare-rollback        revert to the previous deployment when health check fails
+  ├─ _cloudflare-health-check   verify target HTTPS URLs return HTTP 200 (with retries)
+  └─ _cloudflare-rollback       revert to the previous deployment when health check fails
 ```
 
 ## Caller Examples
@@ -27,7 +27,7 @@ Production CD job
   run: bash .github/scripts/deploy-production.sh
 
 - name: Health check
-  uses: nozomiishii/config/.github/actions/cloudflare-health-check@<sha> # vX.Y.Z
+  uses: nozomiishii/config/.github/actions/_cloudflare-health-check@<sha> # vX.Y.Z
   with:
     urls: |
       https://example.com/ja
@@ -35,7 +35,7 @@ Production CD job
 
 - name: Rollback production
   if: ${{ failure() && steps.deploy.outcome == 'success' }}
-  uses: nozomiishii/config/.github/actions/cloudflare-rollback@<sha> # vX.Y.Z
+  uses: nozomiishii/config/.github/actions/_cloudflare-rollback@<sha> # vX.Y.Z
   with:
     worker: my-worker
     working-directory: apps/app
@@ -49,7 +49,7 @@ Pass a 1Password env file (`CF_ACCESS_CLIENT_ID` and `CF_ACCESS_CLIENT_SECRET`) 
 
 ```yaml
 - name: Health check
-  uses: nozomiishii/config/.github/actions/cloudflare-health-check@<sha> # vX.Y.Z
+  uses: nozomiishii/config/.github/actions/_cloudflare-health-check@<sha> # vX.Y.Z
   with:
     urls: |
       https://my-worker.example.workers.dev/ja
@@ -61,11 +61,11 @@ Pass a 1Password env file (`CF_ACCESS_CLIENT_ID` and `CF_ACCESS_CLIENT_SECRET`) 
 
 ## Behavior
 
-See [`cloudflare-health-check/action.yaml`](https://github.com/nozomiishii/config/blob/main/.github/actions/cloudflare-health-check/action.yaml) and [`cloudflare-rollback/action.yaml`](https://github.com/nozomiishii/config/blob/main/.github/actions/cloudflare-rollback/action.yaml) for the complete list of inputs and defaults.
+See [`_cloudflare-health-check/action.yaml`](https://github.com/nozomiishii/config/blob/main/.github/actions/_cloudflare-health-check/action.yaml) and [`_cloudflare-rollback/action.yaml`](https://github.com/nozomiishii/config/blob/main/.github/actions/_cloudflare-rollback/action.yaml) for the complete list of inputs and defaults.
 
-- `cloudflare-health-check` waits `10` seconds by default before the first attempt so edge propagation completes, then retries up to `6` times (`10` seconds apart).
+- `_cloudflare-health-check` waits `10` seconds by default before the first attempt so edge propagation completes, then retries up to `6` times (`10` seconds apart).
 - Redirects are not followed and only HTTP `200` counts as healthy, avoiding false positives when invalid Cloudflare Access service tokens redirect (`302`) to the login page.
-- `cloudflare-rollback` reads the second entry (`.deployments[1]`) from `cf workers deployments list --per-page 2` and restores 100% traffic via `cf workers deployments create --bypass-deployment-checks`.
+- `_cloudflare-rollback` reads the second entry (`.deployments[1]`) from `cf workers deployments list --per-page 2` and restores 100% traffic via `cf workers deployments create --bypass-deployment-checks`.
   - Passing `--bypass-deployment-checks` (`force=true`) avoids error `10220` for Workers whose secrets rotate on every deploy (such as generated Apple JWTs).
 - Guarding the rollback step with `if: ${{ failure() && steps.deploy.outcome == 'success' }}` ensures rollbacks run only when a deploy succeeded and subsequent health checks failed.
 - This repository uses both actions in [`docs-cd.yaml`](https://github.com/nozomiishii/config/blob/main/.github/workflows/docs-cd.yaml).
@@ -78,4 +78,4 @@ See [`cloudflare-health-check/action.yaml`](https://github.com/nozomiishii/confi
 
 ## When to Revisit
 
-When the `cf` CLI adds a native `rollback` subcommand, simplify or replace the API calls inside [`cloudflare-rollback/rollback.sh`](https://github.com/nozomiishii/config/blob/main/.github/actions/cloudflare-rollback/rollback.sh).
+When the `cf` CLI adds a native `rollback` subcommand, simplify or replace the API calls inside [`_cloudflare-rollback/rollback.sh`](https://github.com/nozomiishii/config/blob/main/.github/actions/_cloudflare-rollback/rollback.sh).

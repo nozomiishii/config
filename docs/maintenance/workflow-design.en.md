@@ -18,6 +18,8 @@ GitHub Actions does not allow subdirectories inside `.github/workflows/`, so fil
 | `<name>.yaml` | Event-triggered workflow running in this repository | Alphabetical | `recommended.yaml`, `ci.yaml`, `docs-ci.yaml`, `docs-cd.yaml`, `release.yaml` |
 | `<name>.reusable.yaml` | Internal reusable workflow called only within the same repository | Next to related workflows | `docs-ci.reusable.yaml` |
 
+Composite Actions under `.github/actions/` follow the same rule: public actions called directly from external repositories via `uses:` are named `_<name>/`, while internal helpers used only by workflows in this repository are named `<name>/`.
+
 ## Choosing a Pattern
 
 Pick one of three patterns based on how many tools a workflow bundles and how failures should surface.
