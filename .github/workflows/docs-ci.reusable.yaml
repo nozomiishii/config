@@ -75,7 +75,7 @@ jobs:
   storybook-test:
     permissions:
       contents: read
-    uses: $/.github/workflows/storybook-test.yaml
+    uses: $/.github/workflows/_storybook-test.yaml
     with:
       working-directory: apps/docs
     secrets:

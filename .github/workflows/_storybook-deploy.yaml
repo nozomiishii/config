@@ -1,21 +1,20 @@
-name: Storybook Preview
+name: Storybook Deploy
 
 on:
   workflow_call:
     # 前提:
-    # - pull_request イベントから呼び出すこと。fork PR では deploy ジョブをスキップする。
-    # - 利用側の mise.toml に node・pnpm・op・jq・gh が定義されており、pnpm storybook:build と cf CLI が使えること。
+    # - 利用側の mise.toml に node・pnpm・op が定義されており、pnpm storybook:build と cf CLI が使えること。
     # - working-directory に .env.deploy、cf-config-dir に cloudflare.config.ts があること。
     #
     # @example
     # ```yaml
-    # storybook-preview:
+    # storybook-deploy:
     #   permissions:
     #     contents: read
-    #     pull-requests: write
-    #   uses: nozomiishii/config/.github/workflows/storybook-preview.yaml@<sha> # vX.Y.Z
+    #   uses: nozomiishii/config/.github/workflows/_storybook-deploy.yaml@<sha> # vX.Y.Z
     #   with:
     #     working-directory: apps/home
+    #     verify-url: https://home-storybook.nozomiishii.workers.dev/
     #     runs-on: self-hosted
     #   secrets:
     #     OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
@@ -36,13 +35,17 @@ on:
         required: false
         type: string
         default: "storybook-static"
+      verify-url:
+        description: "Deployed Storybook URL to verify Cloudflare Access protection"
+        required: true
+        type: string
       figma-access-token:
         description: "1Password reference to the Figma token for figspec stories"
         required: false
         type: string
         default: ""
       runs-on:
-        description: "Runner label for the Storybook preview job"
+        description: "Runner label for the Storybook deploy job"
         required: false
         type: string
         default: "ubuntu-latest"
@@ -58,14 +61,10 @@ env:
 
 jobs:
   deploy:
-    if: >-
-      github.event_name == 'pull_request' &&
-      github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ${{ inputs.runs-on }}
     timeout-minutes: 20
     permissions:
       contents: read # required by actions/checkout
-      pull-requests: write # required by gh pr comment to post the Storybook URL
     defaults:
       run:
         shell: bash
@@ -102,56 +101,30 @@ jobs:
           STORYBOOK_FIGMA_ACCESS_TOKEN: ${{ steps.figma.outputs.STORYBOOK_FIGMA_ACCESS_TOKEN }}
         run: pnpm storybook:build
 
-      - name: Deploy preview
-        id: preview
+      - name: Deploy production
         env:
           OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
-          # Cloudflare ダッシュボードで PR タイトル・URL 表示が消えるため、環境変数名に PR_NUMBER を使わない
-          PREVIEW_PR_NUMBER: ${{ github.event.pull_request.number }}
           CF_CONFIG_DIR: ${{ inputs.cf-config-dir }}
           ASSETS_DIR: ${{ inputs.assets-dir }}
-          CF_PREVIEW_OUTPUT_PATH: ${{ runner.temp }}/cf-storybook-preview-output.json
         run: |
           set -euo pipefail
-          : "${PREVIEW_PR_NUMBER:?This workflow must run on pull_request events}"
           # cd -- "" がエラーにならない環境があるため空入力を防ぐ
           : "${CF_CONFIG_DIR:?}"
           : "${ASSETS_DIR:?}"
-          preview_name="pr${PREVIEW_PR_NUMBER}"
           assets_path=$(cd -- "$ASSETS_DIR" && pwd)
           env_deploy="$(pwd)/.env.deploy"
+          tag=$(git rev-parse --short HEAD)
+          # Version History の message はリンクにならないので、コピーして開ける PR の URL にする
+          message=$(git log -1 --format=%s | sed -E "s|\\(#([0-9]+)\\)\$|(https://github.com/${GITHUB_REPOSITORY}/pull/\\1)|")
 
           (
             cd -- "$CF_CONFIG_DIR"
-            op run --env-file="$env_deploy" -- env -u OP_SERVICE_ACCOUNT_TOKEN pnpm exec cf previews deploy "$assets_path" \
-              --preview-name "$preview_name"
-          ) > "$CF_PREVIEW_OUTPUT_PATH"
-
-          urls=$(
-            jq -er '
-              [.preview_urls[], .deployment_urls[]]
-              | if length == 0 or any(type != "string" or (test("^https://[^\\r\\n]+\\z") | not))
-                then error("Expected non-empty HTTPS URL strings in preview_urls and deployment_urls")
-                else .[]
-                end
-            ' -- "$CF_PREVIEW_OUTPUT_PATH"
+            op run --env-file="$env_deploy" -- env -u OP_SERVICE_ACCOUNT_TOKEN pnpm exec cf deploy "$assets_path" \
+              --tag "$tag" \
+              --message="$message"
           )
-          preview_url=$(jq -er '.preview_urls[0] | strings | select(test("^https://[^\\r\\n]+\\z"))' -- "$CF_PREVIEW_OUTPUT_PATH")
-          {
-            echo "preview-url=$preview_url"
-            echo "urls<<EOF"
-            echo "$urls"
-            echo "EOF"
-          } >> "$GITHUB_OUTPUT"
 
-      - name: Fail if the preview URLs are reachable without Access
+      - name: Fail if the deployed URL is reachable without Access
         uses: $/.github/actions/cloudflare-access-verify
         with:
-          urls: ${{ steps.preview.outputs.urls }}
-
-      - name: Comment Storybook URL
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          STORYBOOK_URL: ${{ steps.preview.outputs.preview-url }}
-        run: 'gh pr comment "$PR_NUMBER" --body "🏰 Storybook URL: $STORYBOOK_URL"'
+          urls: ${{ inputs.verify-url }}

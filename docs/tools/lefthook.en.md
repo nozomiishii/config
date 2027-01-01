@@ -58,7 +58,7 @@ extends:
 | `hooks/pre-commit/yaml.yaml` | `pre-commit` | None | Reject new `.yml` files in favor of `.yaml` |
 | `hooks/pre-commit/zizmor.yaml` | `pre-commit` | `zizmor` (`mise.toml`) | Audit `.github/` (uses `.github/zizmor.yaml` if present, otherwise `dist/zizmor/zizmor.yaml`) |
 
-Five `pre-commit` fragments (`actionlint`, `remark`, `secretlint`, `shellcheck`, `zizmor`) are also invoked directly from CI ([recommended.yaml](/en/docs/workflows/recommended)) via `LEFTHOOK_CONFIG` and `--all-files`. To run all `pre-commit` hooks across the entire repository locally, run `lefthook run pre-commit --all-files`.
+Five `pre-commit` fragments (`actionlint`, `remark`, `secretlint`, `shellcheck`, `zizmor`) are also invoked directly from CI ([_recommended.yaml](/en/docs/workflows/recommended)) via `LEFTHOOK_CONFIG` and `--all-files`. To run all `pre-commit` hooks across the entire repository locally, run `lefthook run pre-commit --all-files`.
 
 ## Common Pitfalls
 

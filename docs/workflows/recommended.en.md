@@ -1,6 +1,6 @@
 ---
 title: "recommended"
-description: "Usage, architecture, actionlint setup, and caller concurrency settings for recommended.yaml."
+description: "Usage, architecture, actionlint setup, and caller concurrency settings for _recommended.yaml."
 tags:
   - github-actions
   - commitlint
@@ -12,7 +12,7 @@ tags:
   - renovate
 ---
 
-[`recommended.yaml`](https://github.com/nozomiishii/config/blob/main/.github/workflows/recommended.yaml) is a Preset workflow that runs shared repository checks in parallel via `parallel:` steps inside a single `recommended / required` job. File-based checks live in [lefthook](/en/docs/tools/lefthook) fragments and are invoked from CI via `LEFTHOOK_CONFIG` with `--all-files` so local and CI behavior match.
+[`_recommended.yaml`](https://github.com/nozomiishii/config/blob/main/.github/workflows/_recommended.yaml) is a Preset workflow that runs shared repository checks in parallel via `parallel:` steps inside a single `recommended / required` job. File-based checks live in [lefthook](/en/docs/tools/lefthook) fragments and are invoked from CI via `LEFTHOOK_CONFIG` with `--all-files` so local and CI behavior match.
 
 ## Caller Example
 
@@ -40,7 +40,7 @@ jobs:
       contents: read # actions/checkout
       pull-requests: write # write: format revert PR titles, read: validate PR titles
       actions: read # required by zizmor persona audits
-    uses: nozomiishii/config/.github/workflows/recommended.yaml@<sha> # vX.Y.Z
+    uses: nozomiishii/config/.github/workflows/_recommended.yaml@<sha> # vX.Y.Z
 ```
 
 ### Caller Prerequisites
@@ -59,7 +59,7 @@ To run the same checks as local Git hooks, place `lefthook.yaml` at the root ext
 | --- | --- | --- |
 | `runs-on` | `ubuntu-slim` | Set to `self-hosted` only in private repos; keep the GitHub-hosted default in public repos per [GitHub's security hardening guide](https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions#hardening-for-self-hosted-runners) |
 | `remark` | `true` | Set to `false` only when the caller runs `remark` in its own workflow |
-| `build-self` | `false` | Self-dogfooding flag for `nozomiishii/config`. Runs `prepare` build during `pnpm install` and reads built `dist/lefthook/` fragments |
+| `build-self` | `false` | Self-verification flag for `nozomiishii/config`. Runs `prepare` build during `pnpm install` and reads built `dist/lefthook/` fragments |
 
 ## Included Checks
 

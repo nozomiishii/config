@@ -61,7 +61,7 @@ extends:
 | `hooks/pre-commit/yaml.yaml` | `pre-commit` | なし | `.yml` 追加を止め `.yaml` 統一 |
 | `hooks/pre-commit/zizmor.yaml` | `pre-commit` | `zizmor`（`mise.toml`） | `.github/` 変更時に監査（`.github/zizmor.yaml` が無ければ `dist/zizmor/zizmor.yaml` を使用） |
 
-`pre-commit` フラグメントのうち 5 つ（`actionlint`・`remark`・`secretlint`・`shellcheck`・`zizmor`）は、CI の [recommended.yaml](/ja/docs/workflows/recommended) からも `LEFTHOOK_CONFIG` と `--all-files` でそのまま実行されます。ローカルでリポジトリ全体の `pre-commit` フックを一括実行したい場合は `lefthook run pre-commit --all-files` を使えます。
+`pre-commit` フラグメントのうち 5 つ（`actionlint`・`remark`・`secretlint`・`shellcheck`・`zizmor`）は、CI の [_recommended.yaml](/ja/docs/workflows/recommended) からも `LEFTHOOK_CONFIG` と `--all-files` でそのまま実行されます。ローカルでリポジトリ全体の `pre-commit` フックを一括実行したい場合は `lefthook run pre-commit --all-files` を使えます。
 
 ## 設定を書くときの注意点
 

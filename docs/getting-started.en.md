@@ -14,7 +14,7 @@ Install needed tools → Add config files → Add scripts / mise → Add shared 
 
 ## Install Needed Tools
 
-Install `@nozomiishii/config` together with the peer dependencies for the tools you use. Put `lefthook`, `gh`, `shellcheck`, `zizmor`, and `"github:kjanat/actionlint"` in `mise.toml` `[tools]`, and all other packages in `devDependencies`. Repositories calling the shared [recommended.yaml](/en/docs/workflows/recommended) workflow (including non-JS/TS repositories) declare `node`, `pnpm`, `lefthook`, `gh`, `shellcheck`, `zizmor`, and `"github:kjanat/actionlint"` in `mise.toml`, and install `@nozomiishii/config`, `@commitlint/cli`, `remark-cli`, and `secretlint` in root `package.json`.
+Install `@nozomiishii/config` together with the peer dependencies for the tools you use. Put `lefthook`, `gh`, `shellcheck`, `zizmor`, and `"github:kjanat/actionlint"` in `mise.toml` `[tools]`, and all other packages in `devDependencies`. Repositories calling the shared [_recommended.yaml](/en/docs/workflows/recommended) workflow (including non-JS/TS repositories) declare `node`, `pnpm`, `lefthook`, `gh`, `shellcheck`, `zizmor`, and `"github:kjanat/actionlint"` in `mise.toml`, and install `@nozomiishii/config`, `@commitlint/cli`, `remark-cli`, and `secretlint` in root `package.json`.
 
 | Config | Peer dependencies / CLIs | When to enable |
 | --- | --- | --- |

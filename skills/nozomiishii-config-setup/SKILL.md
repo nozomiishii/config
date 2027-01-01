@@ -21,13 +21,13 @@ AI エージェント向けには生 Markdown を返す `llms.txt` / `llms.mdx` 
 
 - ドキュメント一覧（各ツール・ワークフローページの `.md` URL を取得）: [llms.txt](https://config.nozomiishii.dev/llms.txt)
 - 導入手順・peer 依存・推奨 `scripts`・`mise.toml`: [getting-started.md](https://config.nozomiishii.dev/llms.mdx/ja/docs/getting-started.md)
-- 共通 CI ワークフロー（`recommended.yaml`）: [recommended.md](https://config.nozomiishii.dev/llms.mdx/ja/docs/workflows/recommended.md)
+- 共通 CI ワークフロー（`_recommended.yaml`）: [recommended.md](https://config.nozomiishii.dev/llms.mdx/ja/docs/workflows/recommended.md)
 - オフライン環境では、インストール済みの `node_modules/@nozomiishii/config/package.json`（`exports`・`peerDependencies`）と `dist/` から確認できる範囲のみ参照する。オンラインドキュメントへアクセスできず推奨 `scripts`・`mise.toml`・ツール固有の設定手順を確認できない場合は、推測で補わずユーザーへ確認して止める。
 
 ## 導入の流れ
 
 - 対象リポジトリの構成を確認し、[getting-started.md](https://config.nozomiishii.dev/llms.mdx/ja/docs/getting-started.md) の表に沿って `@nozomiishii/config` と使うツールの peer 依存・CLI だけを導入する。
-  - 共通 CI（`recommended.yaml`）を使う場合は JS / TS 以外のリポジトリも含め、[getting-started.md](https://config.nozomiishii.dev/llms.mdx/ja/docs/getting-started.md) と [recommended.md](https://config.nozomiishii.dev/llms.mdx/ja/docs/workflows/recommended.md) の前提に沿って必要なツールを導入する。
+  - 共通 CI（`_recommended.yaml`）を使う場合は JS / TS 以外のリポジトリも含め、[getting-started.md](https://config.nozomiishii.dev/llms.mdx/ja/docs/getting-started.md) と [recommended.md](https://config.nozomiishii.dev/llms.mdx/ja/docs/workflows/recommended.md) の前提に沿って必要なツールを導入する。
 - 導入したツールに対応する設定ファイルだけを、[llms.txt](https://config.nozomiishii.dev/llms.txt) から辿れる各ツールページの手順どおりに配置する。
   - ツール固有の要件や注意点も各ページで確認して反映する。
 - [getting-started.md](https://config.nozomiishii.dev/llms.mdx/ja/docs/getting-started.md) に沿って `package.json` の `scripts` と、必要なら `mise.toml` の `[tasks.setup]` を追加する。

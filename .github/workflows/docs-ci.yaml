@@ -34,11 +34,11 @@ jobs:
               - '.github/actions/cloudflare-preview-cleanup/**'
               - '.github/actions/cloudflare-preview-deploy/**'
               - '.github/actions/pr-comment-upsert/**'
-              - '.github/workflows/cloudflare-preview-cleanup.yaml'
-              - '.github/workflows/cloudflare-preview.yaml'
-              - '.github/workflows/__docs-cd.yaml'
-              - '.github/workflows/_docs-ci.yaml'
-              - '.github/workflows/_docs-preview-cleanup.yaml'
+              - '.github/workflows/_cloudflare-preview-cleanup.yaml'
+              - '.github/workflows/_cloudflare-preview.yaml'
+              - '.github/workflows/docs-cd.yaml'
+              - '.github/workflows/docs-ci.yaml'
+              - '.github/workflows/docs-preview-cleanup.yaml'
               - '.github/workflows/docs-ci.reusable.yaml'
               - 'mise.toml'
               - 'mise.lock'
@@ -49,7 +49,7 @@ jobs:
               - 'src/eslint/**'
               - 'src/storybook/**'
               - 'src/vitest/**'
-              - '.github/workflows/storybook-test.yaml'
+              - '.github/workflows/_storybook-test.yaml'
               - '.github/actions/storybook-*/**'
 
   check:
@@ -67,7 +67,7 @@ jobs:
     permissions:
       contents: read # actions/checkout でリポジトリのコードを取得するため
       pull-requests: write # preview URL を PR にコメントするため
-    uses: $/.github/workflows/cloudflare-preview.yaml
+    uses: $/.github/workflows/_cloudflare-preview.yaml
     with:
       working-directory: apps/docs
     secrets:

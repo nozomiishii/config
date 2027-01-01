@@ -1,19 +1,19 @@
 ---
 title: "release-please"
-description: "Usage and design of release-please.yaml, which loads GitHub App credentials from 1Password, runs Release Please, and formats generated CHANGELOG.md files."
+description: "Usage and design of _release-please.yaml, which loads GitHub App credentials from 1Password, runs Release Please, and formats generated CHANGELOG.md files."
 tags:
   - github-actions
   - release-please
   - remark
 ---
 
-[`release-please.yaml`](https://github.com/nozomiishii/config/blob/main/.github/workflows/release-please.yaml) issues a GitHub App token from 1Password, runs [Release Please](https://github.com/googleapis/release-please), and formats generated `CHANGELOG.md` files with `remark` in a single `release-please / run` job.
+[`_release-please.yaml`](https://github.com/nozomiishii/config/blob/main/.github/workflows/_release-please.yaml) issues a GitHub App token from 1Password, runs [Release Please](https://github.com/googleapis/release-please), and formats generated `CHANGELOG.md` files with `remark` in a single `release-please / run` job.
 
 ```mermaid
 flowchart LR
   T["Issue GitHub App token from 1Password"] --> RP["Run release-please-action"]
   RP -->|"when prs output is non-empty"| FMT["Format CHANGELOG via remark and push"]
-  FMT -->|"App token push triggers pull_request"| CI["Passes Run remark in recommended.yaml"]
+  FMT -->|"App token push triggers pull_request"| CI["Passes Run remark in _recommended.yaml"]
 ```
 
 ## Caller Example
@@ -36,7 +36,7 @@ permissions: {}
 jobs:
   release-please:
     permissions: {}
-    uses: nozomiishii/config/.github/workflows/release-please.yaml@<sha> # vX.Y.Z
+    uses: nozomiishii/config/.github/workflows/_release-please.yaml@<sha> # vX.Y.Z
     secrets:
       OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
 ```
@@ -66,7 +66,7 @@ Raw `release-please` output contains `*` bullets, double blank lines, and bold t
 
 ## Calling Options
 
-See [`release-please.yaml`](https://github.com/nozomiishii/config/blob/main/.github/workflows/release-please.yaml) for the full list of inputs, secrets, outputs, and defaults (including default `.github/.release-please-config.json` and `.github/.release-please-manifest.json` paths). Key options:
+See [`_release-please.yaml`](https://github.com/nozomiishii/config/blob/main/.github/workflows/_release-please.yaml) for the full list of inputs, secrets, outputs, and defaults (including default `.github/.release-please-config.json` and `.github/.release-please-manifest.json` paths). Key options:
 
 - `skip-github-release` and `skip-github-pull-request`
   - Separate Release PR updates from GitHub Release creation when needed.

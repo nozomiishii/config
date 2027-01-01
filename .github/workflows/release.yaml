@@ -18,11 +18,11 @@ defaults:
     shell: bash
 
 jobs:
-  # npm Trusted Publishers (OIDC) が release.yaml を参照するため、ファイル名は 3 層規則の例外として維持する
+  # npm Trusted Publishers (OIDC) は release.yaml のファイル名を参照する
   release-please:
     if: github.actor != 'nektos/act'
     permissions: {}
-    uses: $/.github/workflows/release-please.yaml
+    uses: $/.github/workflows/_release-please.yaml
     secrets:
       OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
 

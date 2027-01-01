@@ -118,7 +118,7 @@ publicHoistPattern:
 
 ## VRT Workflow
 
-Let CI ([storybook-test.yaml](https://github.com/nozomiishii/config/blob/main/.github/workflows/storybook-test.yaml)) update baseline screenshots, and review Before / After diffs in GitHub `Files changed`.
+Let CI ([_storybook-test.yaml](https://github.com/nozomiishii/config/blob/main/.github/workflows/_storybook-test.yaml)) update baseline screenshots, and review Before / After diffs in GitHub `Files changed`.
 
 ```mermaid
 flowchart TD
@@ -227,16 +227,16 @@ src/routes/
 
 ```text
 PR open / update
-├── storybook-test.yaml     → VRT & a11y checks (auto-commits updates on same-repo PRs)
-└── storybook-preview.yaml  → Workers preview deploy, Access check, URL comment
+├── _storybook-test.yaml     → VRT & a11y checks (auto-commits updates on same-repo PRs)
+└── _storybook-preview.yaml  → Workers preview deploy, Access check, URL comment
 
 Merge to main
-└── storybook-deploy.yaml   → Workers production deploy, Access check
+└── _storybook-deploy.yaml   → Workers production deploy, Access check
 ```
 
-### `storybook-test.yaml`
+### `_storybook-test.yaml`
 
-[storybook-test.yaml](https://github.com/nozomiishii/config/blob/main/.github/workflows/storybook-test.yaml) runs `--update` on same-repo PRs and auto-commits updated screenshots via GitHub App only when diffs exist; checks diffs only on fork PRs, `push`, or `workflow_dispatch`.
+[_storybook-test.yaml](https://github.com/nozomiishii/config/blob/main/.github/workflows/_storybook-test.yaml) runs `--update` on same-repo PRs and auto-commits updated screenshots via GitHub App only when diffs exist; checks diffs only on fork PRs, `push`, or `workflow_dispatch`.
 
 - Prerequisites: `OP_SERVICE_ACCOUNT_TOKEN` (`op://nozomiishii-ci/github/APP_ID`, `APP_PRIVATE_KEY`), `mise.toml` (`node`, `pnpm`, `gh`), `pnpm test --project storybook`
 - Screenshot commits are pushed with the GitHub App (`nozomiishii-ci`) token instead of `GITHUB_TOKEN`.
@@ -247,7 +247,7 @@ Merge to main
 storybook-test:
   permissions:
     contents: read
-  uses: nozomiishii/config/.github/workflows/storybook-test.yaml@<sha> # vX.Y.Z
+  uses: nozomiishii/config/.github/workflows/_storybook-test.yaml@<sha> # vX.Y.Z
   with:
     working-directory: apps/web
     runs-on: self-hosted
@@ -255,9 +255,9 @@ storybook-test:
     OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
 ```
 
-### `storybook-preview.yaml`
+### `_storybook-preview.yaml`
 
-[storybook-preview.yaml](https://github.com/nozomiishii/config/blob/main/.github/workflows/storybook-preview.yaml) builds Storybook on same-repo PRs, deploys a Workers preview, verifies Access, and comments the URL. On fork PRs or non-`pull_request` events, the job is skipped.
+[_storybook-preview.yaml](https://github.com/nozomiishii/config/blob/main/.github/workflows/_storybook-preview.yaml) builds Storybook on same-repo PRs, deploys a Workers preview, verifies Access, and comments the URL. On fork PRs or non-`pull_request` events, the job is skipped.
 
 - Prerequisites: `OP_SERVICE_ACCOUNT_TOKEN`, `mise.toml` (`node`, `pnpm`, `op`, `jq`, `gh`), `pnpm storybook:build`, `cf`, `.env.deploy`, `.storybook/cloudflare.config.ts`
 
@@ -266,7 +266,7 @@ storybook-preview:
   permissions:
     contents: read
     pull-requests: write
-  uses: nozomiishii/config/.github/workflows/storybook-preview.yaml@<sha> # vX.Y.Z
+  uses: nozomiishii/config/.github/workflows/_storybook-preview.yaml@<sha> # vX.Y.Z
   with:
     working-directory: apps/web
     runs-on: self-hosted
@@ -274,9 +274,9 @@ storybook-preview:
     OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
 ```
 
-### `storybook-deploy.yaml`
+### `_storybook-deploy.yaml`
 
-[storybook-deploy.yaml](https://github.com/nozomiishii/config/blob/main/.github/workflows/storybook-deploy.yaml) builds Storybook on `main` merges, deploys to Workers production, and verifies Access.
+[_storybook-deploy.yaml](https://github.com/nozomiishii/config/blob/main/.github/workflows/_storybook-deploy.yaml) builds Storybook on `main` merges, deploys to Workers production, and verifies Access.
 
 - Prerequisites: `OP_SERVICE_ACCOUNT_TOKEN`, `mise.toml` (`node`, `pnpm`, `op`), `pnpm storybook:build`, `cf`, `.env.deploy`, `.storybook/cloudflare.config.ts`, `verify-url`
 - Separate job-level `concurrency` groups when deploying both production app and Storybook from the same CD workflow.
@@ -286,7 +286,7 @@ storybook-preview:
 storybook-deploy:
   permissions:
     contents: read
-  uses: nozomiishii/config/.github/workflows/storybook-deploy.yaml@<sha> # vX.Y.Z
+  uses: nozomiishii/config/.github/workflows/_storybook-deploy.yaml@<sha> # vX.Y.Z
   with:
     working-directory: apps/web
     verify-url: https://web-storybook.example.workers.dev/

@@ -29,7 +29,7 @@ export { default } from "@nozomiishii/config/remark";
 
 - 自動修正を行わない検査専用で、全ルールを `error` 登録し `--frail` なしで失敗させます。
 - 実行は利用側の `remark-cli` に任せます。JS / TS リンタから独立しているため、Oxlint 移行後も ESLint を残さずに済みます。
-- 必要な CLI が `remark-cli` だけなので、`eslint` や `typescript` を持たないリポジトリでも共通 CI（[recommended.yaml](/ja/docs/workflows/recommended)）から同じ設定で実行できます。
+- 必要な CLI が `remark-cli` だけなので、`eslint` や `typescript` を持たないリポジトリでも共通 CI（[_recommended.yaml](/ja/docs/workflows/recommended)）から同じ設定で実行できます。
 - `unified` ベースのため MDX や Obsidian 構文もプラグインで拡張できます。
 
 ## 見送った案
@@ -149,7 +149,7 @@ export default {
 
 - ルート `.remarkrc.js` 1 箇所で特定ファイルの例外一覧管理はできません。サブフォルダ側は自動継承しないためベースを再読み込みします。
 - `remark-lint` には `--fix` がありません。
-- 共通 CI（[recommended.yaml](/ja/docs/workflows/recommended)）は `pnpm install --filter .` でルート依存のみを導入するため、`.remarkrc.js` から参照するカスタムプラグインはルートの `devDependencies` に置きます。
+- 共通 CI（[_recommended.yaml](/ja/docs/workflows/recommended)）は `pnpm install --filter .` でルート依存のみを導入するため、`.remarkrc.js` から参照するカスタムプラグインはルートの `devDependencies` に置きます。
 
 ## 見直しのタイミング
 

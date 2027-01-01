@@ -18,7 +18,7 @@ AI に導入を任せる場合はトップの [概要](/ja/docs) にあるプロ
 
 ## 必要なツールを導入する
 
-`@nozomiishii/config` 本体と、使うツールの peer 依存を追加します。`lefthook`・`gh`・`shellcheck`・`zizmor`・`"github:kjanat/actionlint"` は `mise.toml` の `[tools]`、それ以外は `devDependencies` に入れます。共通 CI の [recommended.yaml](/ja/docs/workflows/recommended) を使うリポジトリでは、JS / TS 以外のリポジトリも含めて `mise.toml` に `node`・`pnpm`・`lefthook`・`gh`・`shellcheck`・`zizmor`・`"github:kjanat/actionlint"`、ルート `package.json` に `@nozomiishii/config`・`@commitlint/cli`・`remark-cli`・`secretlint` を入れます。
+`@nozomiishii/config` 本体と、使うツールの peer 依存を追加します。`lefthook`・`gh`・`shellcheck`・`zizmor`・`"github:kjanat/actionlint"` は `mise.toml` の `[tools]`、それ以外は `devDependencies` に入れます。共通 CI の [_recommended.yaml](/ja/docs/workflows/recommended) を使うリポジトリでは、JS / TS 以外のリポジトリも含めて `mise.toml` に `node`・`pnpm`・`lefthook`・`gh`・`shellcheck`・`zizmor`・`"github:kjanat/actionlint"`、ルート `package.json` に `@nozomiishii/config`・`@commitlint/cli`・`remark-cli`・`secretlint` を入れます。
 
 | 設定 | 追加する peer 依存・CLI | 目安 |
 | --- | --- | --- |

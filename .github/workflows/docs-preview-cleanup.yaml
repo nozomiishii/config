@@ -17,7 +17,7 @@ jobs:
   cloudflare-preview-cleanup:
     permissions:
       contents: read # actions/checkout でリポジトリのコードを取得するため
-    uses: $/.github/workflows/cloudflare-preview-cleanup.yaml
+    uses: $/.github/workflows/_cloudflare-preview-cleanup.yaml
     with:
       working-directory: apps/docs
       pr-number: ${{ inputs.pr_number }}
