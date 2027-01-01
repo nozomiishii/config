@@ -1,0 +1,130 @@
+name: cloudflare-deploy
+
+on:
+  workflow_call:
+    inputs:
+      working-directory:
+        description: Directory of the Cloudflare Worker app.
+        type: string
+        required: false
+        default: .
+      d1-migrations-dir:
+        description: >-
+          D1 migrations directory relative to working-directory (for example,
+          drizzle or migrations). Omit when the Worker does not use D1.
+        type: string
+        required: false
+        default: ""
+      env-file:
+        description: Path to a 1Password env file providing CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID, relative to working-directory.
+        type: string
+        required: false
+        default: .env.deploy
+      health-check-urls:
+        description: HTTPS URLs to check after deployment (one per line). Omit to skip post-deploy health checks and automatic rollback.
+        type: string
+        required: false
+        default: ""
+      access-env-file:
+        description: Path to a 1Password env file providing CF_ACCESS_CLIENT_ID and CF_ACCESS_CLIENT_SECRET, relative to working-directory.
+        type: string
+        required: false
+        default: ""
+      health-check-initial-delay:
+        description: Seconds to wait before the first health check attempt.
+        type: string
+        required: false
+        default: "10"
+      health-check-attempts:
+        description: Maximum number of health check attempts.
+        type: string
+        required: false
+        default: "6"
+      health-check-interval:
+        description: Seconds to wait between health check attempts.
+        type: string
+        required: false
+        default: "10"
+      runs-on:
+        description: >-
+          Runner label for the deploy job. Keep the default GitHub-hosted
+          runner in public repos; specify self-hosted only in private repos.
+        type: string
+        required: false
+        default: ubuntu-slim
+    secrets:
+      OP_SERVICE_ACCOUNT_TOKEN:
+        description: 1Password service account token for Cloudflare credentials, optional Worker secrets, and optional Access tokens.
+        required: true
+
+permissions: {}
+
+env:
+  CF_SEND_TELEMETRY: "false"
+
+jobs:
+  # 設計の詳細は docs/workflows/cloudflare-deploy.ja.md を参照。
+  deploy:
+    runs-on: ${{ inputs.runs-on }}
+    timeout-minutes: 20
+    concurrency:
+      group: cloudflare-deploy-${{ github.repository }}-${{ inputs.working-directory }}
+      cancel-in-progress: false
+    permissions:
+      contents: read # actions/checkout
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup mise
+        uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
+        with:
+          # デプロイ系 workflow は cache poisoning を避けるためキャッシュを使わない
+          cache: false
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build
+        working-directory: ${{ inputs.working-directory }}
+        run: pnpm build
+
+      - name: Deploy production
+        id: deploy
+        uses: $/.github/actions/cloudflare-deploy
+        env:
+          OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
+        with:
+          working-directory: ${{ inputs.working-directory }}
+          d1-migrations-dir: ${{ inputs.d1-migrations-dir }}
+          env-file: ${{ inputs.env-file }}
+          access-env-file: ${{ inputs.access-env-file }}
+
+      - name: Health check
+        if: ${{ inputs.health-check-urls != '' }}
+        uses: $/.github/actions/_cloudflare-health-check
+        env:
+          OP_SERVICE_ACCOUNT_TOKEN: ${{ inputs.access-env-file != '' && secrets.OP_SERVICE_ACCOUNT_TOKEN || '' }}
+        with:
+          urls: ${{ inputs.health-check-urls }}
+          access-env-file: ${{ inputs.access-env-file }}
+          working-directory: ${{ inputs.working-directory }}
+          initial-delay: ${{ inputs.health-check-initial-delay }}
+          attempts: ${{ inputs.health-check-attempts }}
+          interval: ${{ inputs.health-check-interval }}
+
+      - name: Rollback production
+        if: ${{ failure() && steps.deploy.outcome == 'success' && inputs.health-check-urls != '' }}
+        uses: $/.github/actions/_cloudflare-rollback
+        env:
+          OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
+        with:
+          worker: ${{ steps.deploy.outputs.worker-name }}
+          working-directory: ${{ inputs.working-directory }}
+          env-file: ${{ inputs.env-file }}
