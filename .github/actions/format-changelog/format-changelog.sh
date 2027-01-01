@@ -54,7 +54,7 @@ for branch in "${branches[@]}"; do
   fi
 
   # PR 内の lockfile 変更と整合させたうえで、GitHub App トークンを隔離してルート依存のみ導入する
-  env -u GH_TOKEN pnpm install --ignore-scripts --filter .
+  env -u GH_TOKEN pnpm install --ignore-scripts --workspace-root
 
   pkg_json="node_modules/@nozomiishii/config/package.json"
   if [[ ! -f "${pkg_json}" ]]; then

@@ -68,9 +68,9 @@ jobs:
           set -euo pipefail
           if [[ "${BUILD_SELF}" == "true" ]]; then
             # package.json の prepare が pnpm run build を実行するため、別での再ビルドは不要
-            pnpm install --filter .
+            pnpm install --workspace-root
           else
-            pnpm install --ignore-scripts --filter .
+            pnpm install --ignore-scripts --workspace-root
           fi
 
       - parallel:

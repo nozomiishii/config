@@ -60,7 +60,7 @@ Raw `release-please` output contains `*` bullets, double blank lines, and bold t
 
 - `release-please`'s [changelog.ts](https://github.com/googleapis/release-please/blob/main/src/updaters/changelog.ts#L22-L39) inserts new releases above the first `\n###? v?[0-9[]` heading, so rewriting bullets and bold text does not affect future releases.
 - When no Release PR is created or updated, `prs` is empty and all checkout, mise, and formatting steps are skipped.
-- After fetching the Release PR branch, root dependencies install via `env -u GH_TOKEN pnpm install --ignore-scripts --filter .`, and the `format-changelog` Composite Action (`.github/actions/format-changelog/`) formats every tracked `CHANGELOG.md` (including monorepo packages) using `remark-gfm` and `unwrap-strong.js`.
+- After fetching the Release PR branch, root dependencies install via `env -u GH_TOKEN pnpm install --ignore-scripts --workspace-root`, and the `format-changelog` Composite Action (`.github/actions/format-changelog/`) formats every tracked `CHANGELOG.md` (including monorepo packages) using `remark-gfm` and `unwrap-strong.js`.
 - `env -u GH_TOKEN` and `--ignore-scripts` isolate the GitHub App token and block lifecycle scripts during Node/pnpm execution.
 - Commits `chore: format CHANGELOG.md` with `--no-verify` and pushes only when formatting produces a diff.
 
