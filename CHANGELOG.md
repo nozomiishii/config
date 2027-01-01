@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.8.0](https://github.com/nozomiishii/config/compare/v1.7.0...v1.8.0) (2027-01-01)
+
+### Features
+
+- add Cloudflare production rollback actions ([#3298](https://github.com/nozomiishii/config/issues/3298)) ([651d539](https://github.com/nozomiishii/config/commit/651d539811e7a5aa0c4e676dcf708f60f04ac647))
+
 ## [1.7.0](https://github.com/nozomiishii/config/compare/v1.6.0...v1.7.0) (2027-01-01)
 
 ### Features
