@@ -45,6 +45,7 @@ Reusable GitHub Actions workflows are provided from `.github/workflows/`. Pin ca
 | --- | --- | --- |
 | [`_recommended.yaml`](https://github.com/nozomiishii/config/blob/main/.github/workflows/_recommended.yaml) | PR title, secret scan, Markdown, and GitHub Actions checks in one job | [recommended](/en/docs/workflows/recommended) |
 | [`_release-please.yaml`](https://github.com/nozomiishii/config/blob/main/.github/workflows/_release-please.yaml) | Run Release Please and format generated `CHANGELOG.md` | [release-please](/en/docs/workflows/release-please) |
+| [`_cloudflare-deploy.yaml`](https://github.com/nozomiishii/config/blob/main/.github/workflows/_cloudflare-deploy.yaml) | Build, migrate D1, deploy, health-check, and roll back Cloudflare Workers in production | [cloudflare-deploy](/en/docs/workflows/cloudflare-deploy) |
 | [`_cloudflare-preview.yaml`](https://github.com/nozomiishii/config/blob/main/.github/workflows/_cloudflare-preview.yaml) | Deploy Cloudflare Workers PR previews, verify Access, and comment URL | [cloudflare-preview](/en/docs/workflows/cloudflare-preview) |
 | [`_cloudflare-preview-cleanup.yaml`](https://github.com/nozomiishii/config/blob/main/.github/workflows/_cloudflare-preview-cleanup.yaml) | Delete Cloudflare previews and ephemeral D1 databases on PR close | [cloudflare-preview](/en/docs/workflows/cloudflare-preview) |
 | [`_storybook-test.yaml`](https://github.com/nozomiishii/config/blob/main/.github/workflows/_storybook-test.yaml) | Storybook VRT and a11y checks with automated baseline commits | [Storybook & Vitest](/en/docs/tools/storybook) |
@@ -57,8 +58,8 @@ Composite Actions under `.github/actions/` can be composed directly inside repos
 
 | Action | Purpose | Docs |
 | --- | --- | --- |
-| [`_cloudflare-health-check`](https://github.com/nozomiishii/config/blob/main/.github/actions/_cloudflare-health-check/action.yaml) | Post-deploy HTTPS health checks with optional Cloudflare Access auth | [cloudflare-rollback](/en/docs/workflows/cloudflare-rollback) |
-| [`_cloudflare-rollback`](https://github.com/nozomiishii/config/blob/main/.github/actions/_cloudflare-rollback/action.yaml) | Roll back a Cloudflare Worker to the previous deployment | [cloudflare-rollback](/en/docs/workflows/cloudflare-rollback) |
+| [`_cloudflare-health-check`](https://github.com/nozomiishii/config/blob/main/.github/actions/_cloudflare-health-check/action.yaml) | Post-deploy HTTPS health checks with optional Cloudflare Access auth | [cloudflare-deploy](/en/docs/workflows/cloudflare-deploy) |
+| [`_cloudflare-rollback`](https://github.com/nozomiishii/config/blob/main/.github/actions/_cloudflare-rollback/action.yaml) | Roll back a Cloudflare Worker to the previous deployment | [cloudflare-deploy](/en/docs/workflows/cloudflare-deploy) |
 
 ## Maintenance
 

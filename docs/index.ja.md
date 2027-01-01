@@ -49,6 +49,7 @@ npx skills add nozomiishii/config --skill nozomiishii-config-setup -g
 | --- | --- | --- |
 | [`_recommended.yaml`](https://github.com/nozomiishii/config/blob/main/.github/workflows/_recommended.yaml) | PR タイトル・秘密情報・Markdown・GitHub Actions の一括検証 | [recommended](/ja/docs/workflows/recommended) |
 | [`_release-please.yaml`](https://github.com/nozomiishii/config/blob/main/.github/workflows/_release-please.yaml) | Release Please 実行と `CHANGELOG.md` の自動整形 | [release-please](/ja/docs/workflows/release-please) |
+| [`_cloudflare-deploy.yaml`](https://github.com/nozomiishii/config/blob/main/.github/workflows/_cloudflare-deploy.yaml) | Cloudflare Workers の本番ビルド・D1 migration・配信・疎通確認・自動ロールバック | [cloudflare-deploy](/ja/docs/workflows/cloudflare-deploy) |
 | [`_cloudflare-preview.yaml`](https://github.com/nozomiishii/config/blob/main/.github/workflows/_cloudflare-preview.yaml) | Cloudflare Workers の PR プレビュー配信・Access 検証・URL コメント | [cloudflare-preview](/ja/docs/workflows/cloudflare-preview) |
 | [`_cloudflare-preview-cleanup.yaml`](https://github.com/nozomiishii/config/blob/main/.github/workflows/_cloudflare-preview-cleanup.yaml) | PR クローズ時の Cloudflare プレビューと一時 D1 の削除 | [cloudflare-preview](/ja/docs/workflows/cloudflare-preview) |
 | [`_storybook-test.yaml`](https://github.com/nozomiishii/config/blob/main/.github/workflows/_storybook-test.yaml) | Storybook の VRT・A11y 検証と基準画像の自動更新 | [Storybook・Vitest](/ja/docs/tools/storybook) |
@@ -61,8 +62,8 @@ npx skills add nozomiishii/config --skill nozomiishii-config-setup -g
 
 | アクション | 主な用途 | ドキュメント |
 | --- | --- | --- |
-| [`_cloudflare-health-check`](https://github.com/nozomiishii/config/blob/main/.github/actions/_cloudflare-health-check/action.yaml) | デプロイ後の HTTPS 疎通確認（Cloudflare Access 対応） | [cloudflare-rollback](/ja/docs/workflows/cloudflare-rollback) |
-| [`_cloudflare-rollback`](https://github.com/nozomiishii/config/blob/main/.github/actions/_cloudflare-rollback/action.yaml) | Cloudflare Workers の直前 deployment へのロールバック | [cloudflare-rollback](/ja/docs/workflows/cloudflare-rollback) |
+| [`_cloudflare-health-check`](https://github.com/nozomiishii/config/blob/main/.github/actions/_cloudflare-health-check/action.yaml) | デプロイ後の HTTPS 疎通確認（Cloudflare Access 対応） | [cloudflare-deploy](/ja/docs/workflows/cloudflare-deploy) |
+| [`_cloudflare-rollback`](https://github.com/nozomiishii/config/blob/main/.github/actions/_cloudflare-rollback/action.yaml) | Cloudflare Workers の直前 deployment へのロールバック | [cloudflare-deploy](/ja/docs/workflows/cloudflare-deploy) |
 
 ## メンテナンス
 

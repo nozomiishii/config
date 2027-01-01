@@ -1,0 +1,38 @@
+name: Deploy Cloudflare Worker production
+description: Resolve production secrets, apply optional D1 migrations, and deploy a built Cloudflare Worker with cf.
+
+inputs:
+  working-directory:
+    description: Directory of the Cloudflare Worker app.
+    required: false
+    default: .
+  d1-migrations-dir:
+    description: D1 migrations directory relative to working-directory. Omit when D1 is not used.
+    required: false
+    default: ""
+  env-file:
+    description: Path to a 1Password env file providing CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID, relative to working-directory.
+    required: false
+    default: .env.deploy
+  access-env-file:
+    description: Optional 1Password env file validated before D1 migrations and deploy when health checks authenticate through Cloudflare Access.
+    required: false
+    default: ""
+
+outputs:
+  worker-name:
+    description: Worker name resolved from the Build Output worker.config.json.
+    value: ${{ steps.deploy.outputs.worker-name }}
+
+runs:
+  using: composite
+  steps:
+    - name: Deploy production
+      id: deploy
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        D1_MIGRATIONS_DIR: ${{ inputs.d1-migrations-dir }}
+        ENV_FILE: ${{ inputs.env-file }}
+        ACCESS_ENV_FILE: ${{ inputs.access-env-file }}
+      run: bash "${GITHUB_ACTION_PATH}/deploy.sh"
