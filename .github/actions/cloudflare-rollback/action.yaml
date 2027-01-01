@@ -1,0 +1,26 @@
+name: Rollback Cloudflare Worker
+description: Roll back a Cloudflare Worker to the previous deployment using cf.
+
+inputs:
+  worker:
+    description: Cloudflare Worker name to roll back.
+    required: true
+  working-directory:
+    description: Directory containing env-file and package.json (with cf).
+    required: false
+    default: .
+  env-file:
+    description: Path to a 1Password env file providing CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID, relative to working-directory.
+    required: false
+    default: .env.deploy
+
+runs:
+  using: composite
+  steps:
+    - name: Rollback Worker deployment
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        WORKER: ${{ inputs.worker }}
+        ENV_FILE: ${{ inputs.env-file }}
+      run: bash "${GITHUB_ACTION_PATH}/rollback.sh"
