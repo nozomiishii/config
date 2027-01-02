@@ -268,7 +268,7 @@ storybook-test:
 
 ### `_storybook-preview.yaml`
 
-[_storybook-preview.yaml](https://github.com/nozomiishii/config/blob/main/.github/workflows/_storybook-preview.yaml) は、同一リポジトリの PR ごとにビルド・Workers preview 配信・Access 検証・URL コメントを行います。fork PR や `pull_request` 以外のイベントではジョブをスキップします。
+[_storybook-preview.yaml](https://github.com/nozomiishii/config/blob/main/.github/workflows/_storybook-preview.yaml) は、同一リポジトリの PR ごとにビルド・Workers preview 配信・Access 検証を行い、初回のみ preview URL を PR へコメントします。fork PR や `pull_request` 以外のイベントではジョブをスキップします。
 
 - 前提: `OP_SERVICE_ACCOUNT_TOKEN`・`mise.toml`（`node`・`pnpm`・`op`・`jq`・`gh`）・`pnpm storybook:build`・`cf`・`.env.deploy`・`.storybook/cloudflare.config.ts`
 

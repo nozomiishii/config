@@ -13,7 +13,7 @@ PR open / push → _cloudflare-preview.yaml
   ├─ $/.github/actions/cloudflare-d1-migrations-guard reject edits to merged D1 migrations (when D1 is enabled)
   ├─ $/.github/actions/cloudflare-preview-deploy      create D1, build, deploy, prune old D1
   ├─ $/.github/actions/cloudflare-access-verify       verify Access protection
-  └─ $/.github/actions/pr-comment-upsert              post / update PR comment
+  └─ $/.github/actions/pr-comment-once                post PR comment once
 
 PR close       → _cloudflare-preview-cleanup.yaml
   └─ $/.github/actions/cloudflare-preview-cleanup     delete preview & ephemeral D1

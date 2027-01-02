@@ -19,7 +19,7 @@ PR 作成・push → _cloudflare-preview.yaml
   ├─ $/.github/actions/cloudflare-d1-migrations-guard 取り込み済み D1 migration の書き換え検知（D1 指定時）
   ├─ $/.github/actions/cloudflare-preview-deploy      D1 作成・ビルド・deploy・古い D1 削除
   ├─ $/.github/actions/cloudflare-access-verify       Access 保護検証
-  └─ $/.github/actions/pr-comment-upsert              PR コメント投稿・更新
+  └─ $/.github/actions/pr-comment-once                PR コメント初回投稿
 
 PR クローズ   → _cloudflare-preview-cleanup.yaml
   └─ $/.github/actions/cloudflare-preview-cleanup     preview 削除・一時 D1 削除

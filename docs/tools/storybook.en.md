@@ -257,7 +257,7 @@ storybook-test:
 
 ### `_storybook-preview.yaml`
 
-[_storybook-preview.yaml](https://github.com/nozomiishii/config/blob/main/.github/workflows/_storybook-preview.yaml) builds Storybook on same-repo PRs, deploys a Workers preview, verifies Access, and comments the URL. On fork PRs or non-`pull_request` events, the job is skipped.
+[_storybook-preview.yaml](https://github.com/nozomiishii/config/blob/main/.github/workflows/_storybook-preview.yaml) builds Storybook on same-repo PRs, deploys a Workers preview, verifies Access, and posts the preview URL comment once per PR. On fork PRs or non-`pull_request` events, the job is skipped.
 
 - Prerequisites: `OP_SERVICE_ACCOUNT_TOKEN`, `mise.toml` (`node`, `pnpm`, `op`, `jq`, `gh`), `pnpm storybook:build`, `cf`, `.env.deploy`, `.storybook/cloudflare.config.ts`
 

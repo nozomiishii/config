@@ -65,7 +65,7 @@ jobs:
     timeout-minutes: 20
     permissions:
       contents: read # required by actions/checkout
-      pull-requests: write # required by gh pr comment to post the Storybook URL
+      pull-requests: write # required by pr-comment-once to post the Storybook URL
     defaults:
       run:
         shell: bash
@@ -150,8 +150,11 @@ jobs:
           urls: ${{ steps.preview.outputs.urls }}
 
       - name: Comment Storybook URL
+        uses: $/.github/actions/pr-comment-once
         env:
           GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          STORYBOOK_URL: ${{ steps.preview.outputs.preview-url }}
-        run: 'gh pr comment "$PR_NUMBER" --body "🏰 Storybook URL: $STORYBOOK_URL"'
+        with:
+          pr-number: ${{ github.event.pull_request.number }}
+          marker: storybook-preview:${{ inputs.working-directory }}
+          prefix: "🏰 Storybook URL"
+          url: ${{ steps.preview.outputs.preview-url }}
