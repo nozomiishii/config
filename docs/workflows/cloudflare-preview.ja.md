@@ -16,12 +16,13 @@ Cloudflare Workers の PR プレビュー作成と削除を、[`_cloudflare-prev
 
 ```text
 PR 作成・push → _cloudflare-preview.yaml
-  ├─ $/.github/actions/cloudflare-preview-deploy   D1 作成・ビルド・deploy・古い D1 削除
-  ├─ $/.github/actions/cloudflare-access-verify    Access 保護検証
-  └─ $/.github/actions/pr-comment-upsert           PR コメント投稿・更新
+  ├─ $/.github/actions/cloudflare-d1-migrations-guard 取り込み済み D1 migration の書き換え検知（D1 指定時）
+  ├─ $/.github/actions/cloudflare-preview-deploy      D1 作成・ビルド・deploy・古い D1 削除
+  ├─ $/.github/actions/cloudflare-access-verify       Access 保護検証
+  └─ $/.github/actions/pr-comment-upsert              PR コメント投稿・更新
 
 PR クローズ   → _cloudflare-preview-cleanup.yaml
-  └─ $/.github/actions/cloudflare-preview-cleanup  preview 削除・一時 D1 削除
+  └─ $/.github/actions/cloudflare-preview-cleanup     preview 削除・一時 D1 削除
 ```
 
 ## 呼び出し例
@@ -96,6 +97,7 @@ jobs:
   - 同一 PR・同一 `working-directory` の実行は `concurrency`（`cancel-in-progress: false`）で直列化し、連続 push で別実行の D1 を誤削除しません。
   - シークレット展開を D1 作成より前に済ませ、シークレット取得失敗時に不要な D1 を作らないようにしています。
   - DB 名は `<app>-pr<PR番号>-run<実行番号>-<試行回数>`（例: `app-pr12-run345-1`）で作成し、`<d1-migrations-dir>/*/migration.sql` を優先して適用します。該当ファイルが無いときは `<d1-migrations-dir>/*.sql` を使います。
+  - `d1-migrations-dir` を指定したときはビルド前に `cloudflare-d1-migrations-guard` が `HEAD^1..HEAD` の差分を確認し、既に取り込み済みの `<dir>/*/migration.sql`・`<dir>/*.sql` の変更・削除・リネームをエラーで止めます（新規追加や `snapshot.json` の変更は許容します）。
   - 新しい D1 で `cf previews deploy --prebuilt --mode=preview` を配信した直後に、同じ PR の古い一時 D1 を削除します。
   - PR 中に古い D1 が溜まらないため、日次 cron による全 PR 走査を持たず、PR クローズ時に該当 PR 番号の preview と D1 だけを削除します。preview 未作成の PR でも止まらないよう、`cf previews delete` の失敗は無視します。
 - `cloudflare-access-verify` はログにプレビュー URL 本体を出力せず、番号表記で結果を示します。

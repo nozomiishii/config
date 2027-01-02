@@ -10,12 +10,13 @@ Cloudflare Workers PR preview deployments and cleanup are exposed as two reusabl
 
 ```text
 PR open / push → _cloudflare-preview.yaml
-  ├─ $/.github/actions/cloudflare-preview-deploy   create D1, build, deploy, prune old D1
-  ├─ $/.github/actions/cloudflare-access-verify    verify Access protection
-  └─ $/.github/actions/pr-comment-upsert           post / update PR comment
+  ├─ $/.github/actions/cloudflare-d1-migrations-guard reject edits to merged D1 migrations (when D1 is enabled)
+  ├─ $/.github/actions/cloudflare-preview-deploy      create D1, build, deploy, prune old D1
+  ├─ $/.github/actions/cloudflare-access-verify       verify Access protection
+  └─ $/.github/actions/pr-comment-upsert              post / update PR comment
 
 PR close       → _cloudflare-preview-cleanup.yaml
-  └─ $/.github/actions/cloudflare-preview-cleanup  delete preview & ephemeral D1
+  └─ $/.github/actions/cloudflare-preview-cleanup     delete preview & ephemeral D1
 ```
 
 ## Caller Examples
@@ -90,6 +91,7 @@ See [`_cloudflare-preview.yaml`](https://github.com/nozomiishii/config/blob/main
   - Runs for the same PR and `working-directory` serialize via `concurrency` (`cancel-in-progress: false`) so rapid pushes never delete an active run's D1.
   - Worker secrets resolve before creating the D1 database so secret failures never leave orphan D1 databases behind.
   - Databases are named `<app>-pr<pr>-run<run>-<attempt>` (e.g. `app-pr12-run345-1`) and apply all migrations matching `<d1-migrations-dir>/*/migration.sql`, falling back to `<d1-migrations-dir>/*.sql` when none exist.
+  - When `d1-migrations-dir` is set, `cloudflare-d1-migrations-guard` inspects `HEAD^1..HEAD` before build and fails if any already-merged `<dir>/*/migration.sql` or `<dir>/*.sql` file is modified, deleted, or renamed (new migrations and `snapshot.json` changes remain allowed).
   - Immediately after deploying the new preview with `cf previews deploy --prebuilt --mode=preview`, older ephemeral D1 databases for the same PR are deleted.
   - Because stale D1s do not accumulate during a PR, no daily cron sweep is needed; PR close removes only that PR's preview and D1. Errors from `cf previews delete` are ignored so PRs without a deployed preview still succeed.
 - `cloudflare-access-verify` omits raw preview URLs from logs and reports results by index.

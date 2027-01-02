@@ -10,10 +10,11 @@ Cloudflare Workers production builds, D1 migrations, deployments, post-deploy he
 
 ```text
 push to main → _cloudflare-deploy.yaml
-  ├─ Build                              pnpm build
-  ├─ $/.github/actions/cloudflare-deploy        resolve secrets, D1 migrations, cf deploy
-  ├─ $/.github/actions/_cloudflare-health-check verify target HTTPS URLs return HTTP 200
-  └─ $/.github/actions/_cloudflare-rollback     revert to previous deployment on health check failure
+  ├─ $/.github/actions/cloudflare-d1-migrations-guard reject edits to merged D1 migrations (when D1 is enabled)
+  ├─ Build                                            pnpm build
+  ├─ $/.github/actions/cloudflare-deploy              resolve secrets, D1 migrations, cf deploy
+  ├─ $/.github/actions/_cloudflare-health-check       verify target HTTPS URLs return HTTP 200
+  └─ $/.github/actions/_cloudflare-rollback           revert to previous deployment on health check failure
 ```
 
 ## Caller Examples
@@ -73,7 +74,7 @@ See [`_cloudflare-deploy.yaml`](https://github.com/nozomiishii/config/blob/main/
   - If `package.json` defines an `env:production` script, pipe `pnpm --silent run env:production` (`.env` `KEY="VALUE"` format) into `--secrets-file=/dev/stdin` for apps generating dynamic tokens (such as Apple JWTs).
   - Otherwise, if `.env.production` exists, pipe `op inject -i .env.production`.
   - Otherwise, omit `--secrets-file`.
-- When `d1-migrations-dir` is set, apply `<dir>/*/migration.sql` (falling back to `<dir>/*.sql`) to every D1 binding declared in `worker.config.json`.
+- When `d1-migrations-dir` is set, `cloudflare-d1-migrations-guard` inspects `HEAD^1..HEAD` before build and fails if any already-merged `<dir>/*/migration.sql` or `<dir>/*.sql` file is modified, deleted, or renamed. During deploy, `<dir>/*/migration.sql` (falling back to `<dir>/*.sql`) is applied to every D1 binding declared in `worker.config.json`.
 - `_cloudflare-health-check` waits `10` seconds by default before the first attempt so edge propagation completes, then retries up to `6` times (`10` seconds apart). Redirects are not followed and only HTTP `200` counts as healthy, preventing false positives from `302` Access login redirects.
 - `_cloudflare-rollback` reads the second entry (`.deployments[1]`) from `cf workers deployments list --per-page 2` and restores 100% traffic via `cf workers deployments create --bypass-deployment-checks`.
   - Passing `--bypass-deployment-checks` (`force=true`) avoids error `10220` for Workers whose secrets rotate on every deploy.
