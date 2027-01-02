@@ -5,6 +5,7 @@ import remarkLint from "remark-lint";
 import remarkLintFencedCodeFlag from "remark-lint-fenced-code-flag";
 import remarkLintHeadingIncrement from "remark-lint-heading-increment";
 import remarkLintNoMultipleToplevelHeadings from "remark-lint-no-multiple-toplevel-headings";
+import { gmailUrlFormat } from "./rules/gmail-url-format";
 import { noEmDash } from "./rules/no-em-dash";
 import { noOrderedList } from "./rules/no-ordered-list";
 import { noRawEncodedUrl } from "./rules/no-raw-encoded-url";
@@ -25,6 +26,7 @@ const preset: Preset = {
     [remarkLintFencedCodeFlag, ["error"]],
     [remarkLintHeadingIncrement, ["error"]],
     [remarkLintNoMultipleToplevelHeadings, ["error"]],
+    [gmailUrlFormat, ["error"]],
     [noEmDash, ["error"]],
     [noOrderedList, ["error"]],
     [noRawEncodedUrl, ["error"]],
@@ -35,6 +37,7 @@ const preset: Preset = {
 export default preset;
 
 export {
+  gmailUrlFormat,
   noEmDash,
   noOrderedList,
   noRawEncodedUrl,
