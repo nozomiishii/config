@@ -1,5 +1,27 @@
 # Changelog
 
+## [1.10.0](https://github.com/nozomiishii/config/compare/v1.9.0...v1.10.0) (2027-01-02)
+
+### Features
+
+- add gmail-url-format remark lint rule ([#3314](https://github.com/nozomiishii/config/issues/3314)) ([540f14f](https://github.com/nozomiishii/config/commit/540f14f9b6bac96d59ddef0ee1c8f7b0b0cefc10))
+- add no-numbered-heading remark lint rule ([#3315](https://github.com/nozomiishii/config/issues/3315)) ([861a5a1](https://github.com/nozomiishii/config/commit/861a5a1fbb8298b623a2d1929882f087c2452534))
+- guard merged D1 migrations in Cloudflare preview and deploy workflows ([#3318](https://github.com/nozomiishii/config/issues/3318)) ([c6e0cc2](https://github.com/nozomiishii/config/commit/c6e0cc271d9cd7ca39ce90618328f81e8f3a8012))
+- post PR preview URL comments once via pr-comment action ([#3319](https://github.com/nozomiishii/config/issues/3319)) ([c00713b](https://github.com/nozomiishii/config/commit/c00713b8c21a05493a328d3838671abb92f26f44))
+
+### Miscellaneous
+
+- clean up pnpm install flags in CI workflows ([#3302](https://github.com/nozomiishii/config/issues/3302)) ([e0d8f91](https://github.com/nozomiishii/config/commit/e0d8f919f6b0b5bd28839884315b03b89e5376b7))
+- remove workflow_dispatch from CI workflows ([#3306](https://github.com/nozomiishii/config/issues/3306)) ([35738f3](https://github.com/nozomiishii/config/commit/35738f3520e2e3127921dd777fee0a643ad61f7a))
+- rename paths-filter key to src in docs CI ([#3305](https://github.com/nozomiishii/config/issues/3305)) ([cead7a9](https://github.com/nozomiishii/config/commit/cead7a948f57d7db8af2e63b20414bb95d53ce65))
+- update dependency @stylistic/eslint-plugin to v6.1.2 ([#3307](https://github.com/nozomiishii/config/issues/3307)) ([e72191f](https://github.com/nozomiishii/config/commit/e72191fe6cc87fb4537db36b14fd47f79df4ea74))
+- update dependency @vitest/eslint-plugin to v1.6.30 ([#3308](https://github.com/nozomiishii/config/issues/3308)) ([aa4ad55](https://github.com/nozomiishii/config/commit/aa4ad55b92068536af362d63db6687548bb26de2))
+- update dependency eslint-plugin-jsdoc to v65.11.0 ([#3311](https://github.com/nozomiishii/config/issues/3311)) ([1de949e](https://github.com/nozomiishii/config/commit/1de949eaedc94eb575da36ee85e5df2015b64725))
+- update dependency fumadocs-core to v17.0.8 ([#3309](https://github.com/nozomiishii/config/issues/3309)) ([1933eb5](https://github.com/nozomiishii/config/commit/1933eb53fe52e4549cbd6ab68b621c753f0eed2e))
+- update dependency fumadocs-ui to v17.0.8 ([#3310](https://github.com/nozomiishii/config/issues/3310)) ([770b663](https://github.com/nozomiishii/config/commit/770b663b4802676a6b32578ff4fb269566ed9861))
+- update dependency typescript-eslint to v8.79.0 ([#3312](https://github.com/nozomiishii/config/issues/3312)) ([49cb380](https://github.com/nozomiishii/config/commit/49cb3806541f9909fb5cc272efeeb2e4025ae636))
+- update jdx/mise-action action to v5.8.0 ([#3313](https://github.com/nozomiishii/config/issues/3313)) ([d74c6a0](https://github.com/nozomiishii/config/commit/d74c6a0ba27d226d8d3b324ff00e0de0532cde79))
+
 ## [1.9.0](https://github.com/nozomiishii/config/compare/v1.8.0...v1.9.0) (2027-01-01)
 
 ### Features
