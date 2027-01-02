@@ -43,6 +43,7 @@ export { default } from "@nozomiishii/config/remark";
 | [`no-strong`](#no-strong) | Custom | Disallow bold text |
 | [`no-em-dash`](#no-em-dash) | Custom | Disallow em dashes |
 | [`no-raw-encoded-url`](#no-raw-encoded-url) | Custom | Disallow raw percent-encoded URLs |
+| [`gmail-url-format`](#gmail-url-format) | Custom | Require email-scoped `Rfc822msgid` or `#inbox` Gmail URLs |
 
 ### `fenced-code-flag`
 
@@ -105,6 +106,17 @@ Export: `noRawEncodedUrl`. Reviewers cannot tell where encoded URLs point; use l
 ```markdown
 OK: [Example page](https://example.com/%E3%81%82)
 NG: https://example.com/%E3%81%82
+```
+
+### `gmail-url-format`
+
+Export: `gmailUrlFormat`. Prevents account mix-ups and unstable search links by requiring email-scoped `Rfc822msgid` (or `#inbox`) Gmail URLs in both Markdown links and YAML frontmatter.
+
+```text
+OK: https://mail.google.com/mail/u/user@gmail.com#search/Rfc822msgid%3Aabc%40example.com
+OK: https://mail.google.com/mail/u/user@gmail.com#inbox
+NG: https://mail.google.com/mail/u/0/#inbox
+NG: https://mail.google.com/mail/u/user@gmail.com#all/1a24127a9afb9c3c
 ```
 
 ## Disabling a Rule Locally

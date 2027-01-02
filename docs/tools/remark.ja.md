@@ -51,6 +51,7 @@ export { default } from "@nozomiishii/config/remark";
 | [`no-strong`](#no-strong) | カスタム | 太字を禁止 |
 | [`no-em-dash`](#no-em-dash) | カスタム | em dash を禁止 |
 | [`no-raw-encoded-url`](#no-raw-encoded-url) | カスタム | パーセントエンコード済み URL の直貼りを禁止 |
+| [`gmail-url-format`](#gmail-url-format) | カスタム | メールアドレス指定の `Rfc822msgid` / `#inbox` 以外の Gmail URL を禁止 |
 
 ### `fenced-code-flag`
 
@@ -113,6 +114,17 @@ export: `noRawEncodedUrl`。開かずに内容が判別できないためラベ�
 ```markdown
 OK: [日本語ページ](https://example.com/%E3%81%82)
 NG: https://example.com/%E3%81%82
+```
+
+### `gmail-url-format`
+
+export: `gmailUrlFormat`。複数アカウントでの取り違えや検索結果のぶれを防ぐため、本文リンクと frontmatter の Gmail URL はメールアドレス指定の `Rfc822msgid` 形式（受信トレイは `#inbox`）に統一します。
+
+```text
+OK: https://mail.google.com/mail/u/user@gmail.com#search/Rfc822msgid%3Aabc%40example.com
+OK: https://mail.google.com/mail/u/user@gmail.com#inbox
+NG: https://mail.google.com/mail/u/0/#inbox
+NG: https://mail.google.com/mail/u/user@gmail.com#all/1a24127a9afb9c3c
 ```
 
 ## 一部だけルールを無効化する
