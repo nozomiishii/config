@@ -10,7 +10,7 @@ import {
 } from "fumadocs-ui/layouts/notebook/page";
 import defaultMdxComponents from "fumadocs-ui/mdx";
 import { Suspense, use } from "react";
-import { docsClient, source } from "@/lib/source";
+import { docsClient, source } from "../../../lib/source";
 
 export const Route = createFileRoute("/$lang/docs/$")({
   component: Page,

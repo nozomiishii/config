@@ -3,8 +3,8 @@ import { createRootRoute, HeadContent, Outlet, Scripts, useParams } from "@tanst
 import { i18nProvider, uiTranslations } from "fumadocs-ui/i18n";
 import { RootProvider } from "fumadocs-ui/provider/tanstack";
 import * as React from "react";
-import { i18n } from "@/lib/i18n";
-import appCss from "@/styles/app.css?url";
+import { i18n } from "../lib/i18n";
+import appCss from "../styles/app.css?url";
 
 export const Route = createRootRoute({
   component: RootComponent,

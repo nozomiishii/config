@@ -7,7 +7,6 @@ export default defineConfig({
       runWorkerFirst: ["/ja/docs", "/ja/docs/*", "/en/docs", "/en/docs/*"],
     },
     compatibilityDate: "2026-12-25",
-    compatibilityFlags: ["nodejs_compat"],
     entrypoint: "./src/server.ts",
     name: "config-docs",
     // workersDev: false のまま PR preview URL を発行するため明示的に有効化する（Access で保護済み）

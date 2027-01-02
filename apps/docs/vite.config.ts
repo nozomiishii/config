@@ -33,7 +33,6 @@ export default defineConfig({
     alias: {
       tslib: "tslib/tslib.es6.js",
     },
-    tsconfigPaths: true,
   },
   server: {
     port: 3000,
