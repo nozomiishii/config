@@ -48,6 +48,7 @@ export { default } from "@nozomiishii/config/remark";
 | [`heading-increment`](#heading-increment) | 公式 | 見出しレベルの飛ばしを禁止 |
 | [`no-multiple-toplevel-headings`](#no-multiple-toplevel-headings) | 公式 | `#` 見出しの 2 個以上を禁止 |
 | [`no-ordered-list`](#no-ordered-list) | カスタム | 番号付きリストを禁止 |
+| [`no-numbered-heading`](#no-numbered-heading) | カスタム | 見出しの連番を禁止 |
 | [`no-strong`](#no-strong) | カスタム | 太字を禁止 |
 | [`no-em-dash`](#no-em-dash) | カスタム | em dash を禁止 |
 | [`no-raw-encoded-url`](#no-raw-encoded-url) | カスタム | パーセントエンコード済み URL の直貼りを禁止 |
@@ -87,6 +88,15 @@ export: `noOrderedList`。順番は上から読めば分かり、差し替え時
 ```markdown
 OK: - 手順A
 NG: 1. 手順A / 1) 手順A
+```
+
+### `no-numbered-heading`
+
+export: `noNumberedHeading`。順序は配置順で分かり、見出しを差し替えたときの番号ズレも防げるため先頭の連番（`1. `・`1) `・`1.2. `・`1．`・`1、`）を禁止します。バージョン表記（`## 2.0 の変更点` など）は対象外です。
+
+```markdown
+OK: ## セットアップ / ## 2.0 の変更点
+NG: ## 1. セットアップ / ## 1) セットアップ / ## 1．セットアップ
 ```
 
 ### `no-strong`

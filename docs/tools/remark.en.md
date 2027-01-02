@@ -40,6 +40,7 @@ export { default } from "@nozomiishii/config/remark";
 | [`heading-increment`](#heading-increment) | Official | Disallow skipping heading levels |
 | [`no-multiple-toplevel-headings`](#no-multiple-toplevel-headings) | Official | Disallow multiple `#` headings per file |
 | [`no-ordered-list`](#no-ordered-list) | Custom | Disallow ordered lists |
+| [`no-numbered-heading`](#no-numbered-heading) | Custom | Disallow numbered headings |
 | [`no-strong`](#no-strong) | Custom | Disallow bold text |
 | [`no-em-dash`](#no-em-dash) | Custom | Disallow em dashes |
 | [`no-raw-encoded-url`](#no-raw-encoded-url) | Custom | Disallow raw percent-encoded URLs |
@@ -79,6 +80,15 @@ Export: `noOrderedList`. Top-to-bottom order is clear without numbers, avoiding 
 ```markdown
 OK: - Step A
 NG: 1. Step A / 1) Step A
+```
+
+### `no-numbered-heading`
+
+Export: `noNumberedHeading`. Express order by heading position and avoid renumbering diffs by disallowing leading numbers (`1. `, `1) `, `1.2. `, `1．`, `1、`). Version headings such as `## 2.0 Changes` are allowed.
+
+```markdown
+OK: ## Setup / ## 2.0 Changes
+NG: ## 1. Setup / ## 1) Setup / ## 1．Setup
 ```
 
 ### `no-strong`
