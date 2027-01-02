@@ -9,7 +9,7 @@ inputs:
     description: Unique marker identifier for the comment (for example, cloudflare-preview:app or storybook-preview:.).
     required: true
   prefix:
-    description: Label placed before the URL (for example, ☁️ Preview (app) or 🏰 Storybook URL).
+    description: Label placed before the URL (for example, ☁️ app or 🏰 Storybook).
     required: true
   url:
     description: Preview URL to post.

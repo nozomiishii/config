@@ -119,6 +119,6 @@ jobs:
         with:
           pr-number: ${{ github.event.pull_request.number }}
           marker: cloudflare-preview:${{ steps.preview.outputs.app-name }}
-          prefix: "☁️ Preview (${{ steps.preview.outputs.app-name }})"
+          prefix: "☁️ ${{ steps.preview.outputs.app-name }}"
           url: ${{ steps.preview.outputs.preview-url }}
           url-path: ${{ inputs.url-path }}

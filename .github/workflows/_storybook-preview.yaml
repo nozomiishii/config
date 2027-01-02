@@ -156,5 +156,5 @@ jobs:
         with:
           pr-number: ${{ github.event.pull_request.number }}
           marker: storybook-preview:${{ inputs.working-directory }}
-          prefix: "🏰 Storybook URL"
+          prefix: "🏰 Storybook"
           url: ${{ steps.preview.outputs.preview-url }}
