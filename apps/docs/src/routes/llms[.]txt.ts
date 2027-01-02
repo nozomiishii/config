@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { docsLlms, SITE_ORIGIN, source } from "@/lib/source";
+import { docsLlms, SITE_ORIGIN, source } from "../lib/source";
 
 function stripLeadingHeading(markdown: string): string {
   return markdown.replace(/^# [^\n]*\n+/, "").trimEnd();

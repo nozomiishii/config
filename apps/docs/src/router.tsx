@@ -4,7 +4,7 @@ import { routeTree } from "./routeTree.gen";
 export function getRouter() {
   return createTanStackRouter({
     defaultNotFoundComponent: lazyRouteComponent(
-      () => import("@/components/not-found"),
+      () => import("./components/not-found"),
       "NotFound",
     ),
     defaultPreload: "intent",
