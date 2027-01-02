@@ -7,6 +7,7 @@ import remarkLintHeadingIncrement from "remark-lint-heading-increment";
 import remarkLintNoMultipleToplevelHeadings from "remark-lint-no-multiple-toplevel-headings";
 import { gmailUrlFormat } from "./rules/gmail-url-format";
 import { noEmDash } from "./rules/no-em-dash";
+import { noNumberedHeading } from "./rules/no-numbered-heading";
 import { noOrderedList } from "./rules/no-ordered-list";
 import { noRawEncodedUrl } from "./rules/no-raw-encoded-url";
 import { noStrong } from "./rules/no-strong";
@@ -28,6 +29,7 @@ const preset: Preset = {
     [remarkLintNoMultipleToplevelHeadings, ["error"]],
     [gmailUrlFormat, ["error"]],
     [noEmDash, ["error"]],
+    [noNumberedHeading, ["error"]],
     [noOrderedList, ["error"]],
     [noRawEncodedUrl, ["error"]],
     [noStrong, ["error"]],
@@ -39,6 +41,7 @@ export default preset;
 export {
   gmailUrlFormat,
   noEmDash,
+  noNumberedHeading,
   noOrderedList,
   noRawEncodedUrl,
   noStrong,
