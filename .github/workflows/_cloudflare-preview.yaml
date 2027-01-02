@@ -113,7 +113,7 @@ jobs:
           urls: ${{ steps.preview.outputs.urls }}
 
       - name: Comment preview URL
-        uses: $/.github/actions/pr-comment-once
+        uses: $/.github/actions/pr-comment
         env:
           GH_TOKEN: ${{ github.token }}
         with:
