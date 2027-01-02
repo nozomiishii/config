@@ -31,6 +31,7 @@ jobs:
               - '.github/actions/_cloudflare-health-check/**'
               - '.github/actions/_cloudflare-rollback/**'
               - '.github/actions/cloudflare-access-verify/**'
+              - '.github/actions/cloudflare-d1-migrations-guard/**'
               - '.github/actions/cloudflare-deploy/**'
               - '.github/actions/cloudflare-preview-cleanup/**'
               - '.github/actions/cloudflare-preview-deploy/**'

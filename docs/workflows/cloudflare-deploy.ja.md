@@ -17,10 +17,11 @@ Cloudflare Workers の本番デプロイから疎通確認・失敗時の自動�
 
 ```text
 main への push → _cloudflare-deploy.yaml
-  ├─ Build                              pnpm build
-  ├─ $/.github/actions/cloudflare-deploy        シークレット展開・D1 migration・cf deploy
-  ├─ $/.github/actions/_cloudflare-health-check 指定 URL の HTTP 200 確認（リトライ付き）
-  └─ $/.github/actions/_cloudflare-rollback     Health check 失敗時のみ 1 つ前の deployment へ戻す
+  ├─ $/.github/actions/cloudflare-d1-migrations-guard 取り込み済み D1 migration の書き換え検知（D1 指定時）
+  ├─ Build                                            pnpm build
+  ├─ $/.github/actions/cloudflare-deploy              シークレット展開・D1 migration・cf deploy
+  ├─ $/.github/actions/_cloudflare-health-check       指定 URL の HTTP 200 確認（リトライ付き）
+  └─ $/.github/actions/_cloudflare-rollback           Health check 失敗時のみ 1 つ前の deployment へ戻す
 ```
 
 ## 呼び出し例
@@ -80,7 +81,7 @@ cloudflare-deploy:
   - `package.json` に `env:production` スクリプトがあれば `pnpm --silent run env:production` の `.env` 形式（`KEY="VALUE"`）の出力を `--secrets-file=/dev/stdin` へ渡します。動的トークン（Apple JWT 等）を生成するアプリ向けです。
   - `.env.production` があれば `op inject -i .env.production` の出力を渡します。
   - どちらも無ければ `--secrets-file` を付けません。
-- `d1-migrations-dir` を指定したときは `<dir>/*/migration.sql` を優先し、該当ファイルが無ければ `<dir>/*.sql` を全 D1 へ適用します。
+- `d1-migrations-dir` を指定したときはビルド前に `cloudflare-d1-migrations-guard` が `HEAD^1..HEAD` の差分を確認し、既に取り込み済みの `<dir>/*/migration.sql`・`<dir>/*.sql` の変更・削除・リネームを止めます。適用時は `<dir>/*/migration.sql` を優先し、該当ファイルが無ければ `<dir>/*.sql` を全 D1 へ適用します。
 - `_cloudflare-health-check` はエッジ反映の遅延で旧版へ当たって誤通過するのを防ぐため、既定で `10` 秒待ってから最大 `6` 回（`10` 秒間隔）確認します。リダイレクトを追わず HTTP `200` のみを成功とします（Access の Service Token 不備時に返る `302` を成功と誤認しないため）。
 - `_cloudflare-rollback` は `cf workers deployments list --per-page 2` で 2 件目（`.deployments[1]`）を取り出し、`cf workers deployments create --bypass-deployment-checks` で 100% 配信を戻します。
   - `--bypass-deployment-checks`（API の `force=true`）により、デプロイごとにシークレットが更新されるアプリでもエラー `10220` に阻まれずに戻せます。

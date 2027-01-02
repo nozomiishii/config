@@ -81,6 +81,15 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # D1 migration の書き換え確認で 1 つ前のコミット (HEAD^1) と比べる
+          fetch-depth: ${{ inputs.d1-migrations-dir != '' && 2 || 1 }}
+
+      - name: Fail if merged D1 migrations changed
+        if: ${{ inputs.d1-migrations-dir != '' }}
+        uses: $/.github/actions/cloudflare-d1-migrations-guard
+        with:
+          working-directory: ${{ inputs.working-directory }}
+          d1-migrations-dir: ${{ inputs.d1-migrations-dir }}
 
       - name: Setup mise
         uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0

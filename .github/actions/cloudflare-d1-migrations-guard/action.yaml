@@ -1,0 +1,21 @@
+name: Guard merged D1 migrations
+description: Fail when a commit modifies, deletes, or renames an already-merged D1 SQL migration file.
+
+inputs:
+  working-directory:
+    description: Directory of the Cloudflare Worker app.
+    required: false
+    default: .
+  d1-migrations-dir:
+    description: D1 migrations directory relative to working-directory (for example, drizzle or migrations).
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Check merged D1 migrations
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        D1_MIGRATIONS_DIR: ${{ inputs.d1-migrations-dir }}
+      run: bash "${GITHUB_ACTION_PATH}/check.sh"
