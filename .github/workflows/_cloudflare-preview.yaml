@@ -54,7 +54,7 @@ jobs:
       cancel-in-progress: false
     permissions:
       contents: read # actions/checkout
-      pull-requests: write # PR への preview URL コメント投稿・更新
+      pull-requests: write # PR への preview URL コメント投稿
     outputs:
       preview-url: ${{ steps.preview.outputs.preview-url }}
     defaults:
@@ -112,12 +112,13 @@ jobs:
         with:
           urls: ${{ steps.preview.outputs.urls }}
 
-      - name: Upsert PR comment
-        uses: $/.github/actions/pr-comment-upsert
+      - name: Comment preview URL
+        uses: $/.github/actions/pr-comment
         env:
           GH_TOKEN: ${{ github.token }}
         with:
           pr-number: ${{ github.event.pull_request.number }}
-          app-name: ${{ steps.preview.outputs.app-name }}
-          preview-url: ${{ steps.preview.outputs.preview-url }}
+          marker: cloudflare-preview:${{ steps.preview.outputs.app-name }}
+          prefix: "☁️ ${{ steps.preview.outputs.app-name }}"
+          url: ${{ steps.preview.outputs.preview-url }}
           url-path: ${{ inputs.url-path }}

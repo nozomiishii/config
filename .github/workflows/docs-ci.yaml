@@ -35,7 +35,7 @@ jobs:
               - '.github/actions/cloudflare-deploy/**'
               - '.github/actions/cloudflare-preview-cleanup/**'
               - '.github/actions/cloudflare-preview-deploy/**'
-              - '.github/actions/pr-comment-upsert/**'
+              - '.github/actions/pr-comment/**'
               - '.github/workflows/_cloudflare-deploy.yaml'
               - '.github/workflows/_cloudflare-preview-cleanup.yaml'
               - '.github/workflows/_cloudflare-preview.yaml'

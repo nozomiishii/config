@@ -1,0 +1,52 @@
+name: Post PR comment once
+description: Post a marker-tagged preview URL comment on a pull request only when not already posted.
+
+inputs:
+  pr-number:
+    description: Pull request number.
+    required: true
+  marker:
+    description: Unique marker identifier for the comment (for example, cloudflare-preview:app or storybook-preview:.).
+    required: true
+  prefix:
+    description: Label placed before the URL (for example, ☁️ app or 🏰 Storybook).
+    required: true
+  url:
+    description: Preview URL to post.
+    required: true
+  url-path:
+    description: Optional path appended to url (for example, /docs).
+    required: false
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - name: Post PR comment once
+      shell: bash
+      env:
+        PR_NUMBER: ${{ inputs.pr-number }}
+        MARKER: ${{ inputs.marker }}
+        PREFIX: ${{ inputs.prefix }}
+        PREVIEW_URL: ${{ inputs.url }}
+        URL_PATH: ${{ inputs.url-path }}
+      run: |
+        set -euo pipefail
+
+        # url-path があれば末尾へ連結し、識別マーカー付きコメント本文を組み立てる
+        url="$PREVIEW_URL"
+        if [[ -n "$URL_PATH" ]]; then
+          url="${PREVIEW_URL%/}/${URL_PATH#/}"
+        fi
+        marker="<!-- ${MARKER} -->"
+        body=$(printf '%s\n%s: %s' "$marker" "$PREFIX" "$url")
+
+        # 同じ PR に github-actions[bot] の同マーカーコメントが既にあれば何もしない
+        exists=$(
+          gh api "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/comments" --paginate |
+            jq -rs --arg m "$marker" 'add // [] | any(.user.login == "github-actions[bot]" and ((.body // "") | startswith($m)))'
+        )
+        if [[ "$exists" == "true" ]]; then
+          exit 0
+        fi
+        gh api -X POST "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/comments" -f body="$body" >/dev/null
